@@ -12,7 +12,14 @@ export const APK_URL = `https://github.com/${REPO}/releases/download/apk-ultima/
 export const buildOf = text => Number(/0\.1\.(\d+)/.exec(String(text ?? ""))?.[1] ?? 0);
 
 let shown = false;
-export function showUpdatePopup({ version = "", onUpdate, note } = {}) {
+// elenco puntato delle novità dentro un riquadro
+function changeList(items) {
+  const list = document.createElement("ul");
+  list.className = "update-changes";
+  for (const text of items) { const li = document.createElement("li"); li.textContent = text; list.append(li); }
+  return list;
+}
+export function showUpdatePopup({ version = "", onUpdate, note, changes = [] } = {}) {
   if (shown || document.querySelector(".update-pop")) return null;
   shown = true;
   const box = document.createElement("div");
@@ -33,7 +40,12 @@ export function showUpdatePopup({ version = "", onUpdate, note } = {}) {
   later.type = "button"; later.className = "update-later"; later.textContent = t("Più tardi");
   now.addEventListener("click", () => { now.disabled = true; now.textContent = t("Aggiornamento…"); onUpdate?.(); });
   later.addEventListener("click", () => box.remove());
-  card.append(title, text, small, now, later);
+  card.append(title, text);
+  if (changes.length) {
+    const head = document.createElement("b"); head.className = "update-what"; head.textContent = t("Cosa cambia:");
+    card.append(head, changeList(changes));
+  }
+  card.append(small, now, later);
   box.append(card);
   document.body.append(box);
   return box;
@@ -47,7 +59,10 @@ export function watchWebUpdates(swUrl = "./sw.js") {
   let asked = false, reloading = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (asked && !reloading) { reloading = true; location.reload(); } });
   navigator.serviceWorker.register(swUrl).then(reg => {
-    const offer = worker => showUpdatePopup({ onUpdate: () => { asked = true; worker.postMessage("aggiorna"); } });
+    const offer = async worker => {
+      const changes = await fetchChanges("./novita.json?nuove");
+      showUpdatePopup({ changes, onUpdate: () => { asked = true; worker.postMessage("aggiorna"); } });
+    };
     const track = worker => worker?.addEventListener("statechange", () => {
       if (worker.state === "installed" && navigator.serviceWorker.controller) offer(worker);
     });
@@ -72,7 +87,7 @@ export async function checkApkUpdate(fetcher = fetch) {
     const release = await res.json();
     const latest = buildOf(release.name);
     if (latest <= mine || !release.assets?.some(a => a.name === "VEILBREAK.apk")) return null;
-    return { version: `0.1.${latest}`, url: APK_URL };
+    return { version: `0.1.${latest}`, url: APK_URL, changes: changesFromNotes(release.body, await installedId().catch(() => null)) };
   } catch { return null; }
 }
 
@@ -81,7 +96,81 @@ export async function offerApkUpdate() {
   if (!found) return;
   showUpdatePopup({
     version: found.version,
+    changes: found.changes,
     note: t("Si scarica il nuovo APK: aprilo e tocca Aggiorna. I tuoi progressi restano salvati."),
     onUpdate: () => { location.href = found.url; setTimeout(() => document.querySelector(".update-pop")?.remove(), 4000); },
   });
+}
+
+// ---------- Novità (fase 6) ----------
+// novita.json: elenco delle versioni, la più recente per prima: { id, data, titolo, voci[] }.
+// Le note della release su GitHub contengono le voci come righe «- …» (le scrive la compilazione).
+// Righe «### id · titolo» aprono una versione; ci si ferma alla versione già installata (installedId).
+export function changesFromNotes(body, installedId = null) {
+  const out = [];
+  for (const raw of String(body ?? "").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (line.startsWith("### ")) { if (installedId && line.slice(4).split(" ")[0] === installedId) break; continue; }
+    if (line.startsWith("- ")) out.push(line.slice(2));
+  }
+  return out.slice(0, 10);
+}
+const installedId = async () => (await loadChangelog())[0]?.id ?? null;
+async function fetchChanges(url) {
+  try {
+    const list = await (await fetch(url, { cache: "no-store" })).json();
+    const mine = await installedId();
+    const i = list.findIndex(e => e.id === mine);
+    return (i < 0 ? list.slice(0, 1) : list.slice(0, i)).flatMap(e => e.voci ?? []).slice(0, 10);
+  } catch { return []; }
+}
+const seenKey = "veilbreak-novita-viste";
+// Le voci da mostrare dopo un aggiornamento: quelle più nuove dell'ultima vista. Alla prima installazione nessuna.
+export function unseenEntries(list, seen) {
+  if (!Array.isArray(list) || !list.length) return [];
+  if (!seen) return [];
+  const i = list.findIndex(e => e.id === seen);
+  return i < 0 ? list.slice(0, 1) : list.slice(0, i);
+}
+export function showChangelog(entries, { title = t("Novità di questa versione") } = {}) {
+  if (!entries.length || document.querySelector(".update-pop")) return null;
+  const box = document.createElement("div");
+  box.className = "update-pop news-pop";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", title);
+  const card = document.createElement("div");
+  card.className = "update-card news-card";
+  const head = document.createElement("strong"); head.textContent = title;
+  card.append(head);
+  for (const entry of entries) {
+    const sec = document.createElement("section");
+    const h = document.createElement("b"); h.className = "update-what"; h.textContent = entry.titolo;
+    const d = document.createElement("small"); d.textContent = entry.data;
+    sec.append(h, d, changeList(entry.voci ?? []));
+    card.append(sec);
+  }
+  const ok = document.createElement("button");
+  ok.type = "button"; ok.className = "primary update-now"; ok.textContent = t("Ho capito");
+  ok.addEventListener("click", () => box.remove());
+  card.append(ok);
+  box.append(card);
+  box.addEventListener("click", e => { if (e.target === box) box.remove(); });
+  document.body.append(box);
+  return box;
+}
+export async function loadChangelog() {
+  try { return await (await fetch("./novita.json")).json(); } catch { return []; }
+}
+// all'avvio: se c'è stato un aggiornamento, mostra le novità una volta sola
+export async function showNewsAfterUpdate(store = globalThis.localStorage) {
+  const list = await loadChangelog();
+  if (!list.length) return;
+  let seen = null;
+  try {
+    seen = store.getItem(seenKey);
+    // chi giocava già prima che esistessero le novità le vede subito (solo l'ultima versione)
+    if (!seen && store.getItem("veilbreak-profile")) seen = "prima-delle-novita";
+    store.setItem(seenKey, list[0].id);
+  } catch { return; }
+  showChangelog(unseenEntries(list, seen));
 }

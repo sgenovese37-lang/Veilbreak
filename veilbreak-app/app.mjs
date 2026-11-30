@@ -35,7 +35,7 @@ import { weekKey } from "./missions.mjs";
 import { suggestDeck, analyzeDeck, curveLabels } from "./advisor.mjs";
 import { scenes, cast } from "./scene.mjs";
 import { startEmbers } from "./embers.mjs";
-import { watchWebUpdates, offerApkUpdate } from "./aggiornamenti.mjs";
+import { watchWebUpdates, offerApkUpdate, showNewsAfterUpdate, showChangelog, loadChangelog } from "./aggiornamenti.mjs";
 
 const get = id => document.getElementById(id);
 // Lingua: i testi fissi della pagina si traducono subito; cambiando lingua la pagina si ricarica.
@@ -2545,7 +2545,10 @@ if (navigator.webdriver) window.__vb = {
 };
 renderExtraModes();
 showSection("match");
-if (introEnabled() && !navigator.webdriver) playIntro({ onEnter: () => playMusic(musicTheme()) });
+// Fase 6: dopo un aggiornamento, «Novità di questa versione» (una volta sola, dopo l'introduzione)
+if (introEnabled() && !navigator.webdriver) playIntro({ onEnter: () => { playMusic(musicTheme()); setTimeout(showNewsAfterUpdate, 600); } });
+else setTimeout(showNewsAfterUpdate, 900);
+get("news-open").onclick = async () => { get("settings-panel").close?.(); showChangelog((await loadChangelog()).slice(0, 5), { title: t("Novità") }); };
 // interfaccia pronta (e introduzione già sopra): via la copertina di avvio
 {
   const boot = document.getElementById("boot");

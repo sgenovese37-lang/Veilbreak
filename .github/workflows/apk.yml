@@ -67,8 +67,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Novità mostrate nel popup «AGGIORNA ORA»: le voci più recenti di novita.json
+          node -e 'for (const n of require("./veilbreak-app/novita.json").slice(0, 6)) { console.log("### " + n.id + " · " + n.titolo); for (const v of n.voci) console.log("- " + v); }' > note.txt
+          echo "" >> note.txt
+          echo "Compilato da ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Scarica VEILBREAK.apk sul telefono Android e aprilo per installarlo (consenti l'installazione da questa fonte quando richiesto)." >> note.txt
           gh release delete apk-ultima --yes --cleanup-tag || true
           gh release create apk-ultima VEILBREAK.apk \
             --target "$GITHUB_SHA" --prerelease \
             --title "VEILBREAK 0.1.${GITHUB_RUN_NUMBER}" \
-            --notes "Compilato da ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Scarica VEILBREAK.apk sul telefono Android e aprilo per installarlo (consenti l'installazione da questa fonte quando richiesto)."
+            --notes-file note.txt

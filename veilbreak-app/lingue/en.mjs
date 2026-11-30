@@ -1046,5 +1046,8 @@ export default {
  "Si scarica il nuovo APK: aprilo e tocca Aggiorna. I tuoi progressi restano salvati.": "The new APK will download: open it and tap Update. Your progress stays saved.",
  "Soccorso del Velo": "Veil's Aid",
  "{who} è molto indietro sul tavolo: pesca una carta in più.": "{who} is far behind on the board: draws an extra card.",
- "Una creatura alleata ottiene +1 Attacco e +1 Difesa in modo permanente. Cura 1 punto vita al tuo eroe.": "An allied creature gets +1 Attack and +1 Defense permanently. Restore 1 life to your hero."
+ "Una creatura alleata ottiene +1 Attacco e +1 Difesa in modo permanente. Cura 1 punto vita al tuo eroe.": "An allied creature gets +1 Attack and +1 Defense permanently. Restore 1 life to your hero.",
+ "Cosa cambia:": "What's new:",
+ "Novità di questa versione": "What's new in this version",
+ "Novità": "What's new"
 };

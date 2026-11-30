@@ -1046,5 +1046,8 @@ export default {
  "Si scarica il nuovo APK: aprilo e tocca Aggiorna. I tuoi progressi restano salvati.": "Se descargará el nuevo APK: ábrelo y toca Actualizar. Tu progreso queda guardado.",
  "Soccorso del Velo": "Auxilio del Velo",
  "{who} è molto indietro sul tavolo: pesca una carta in più.": "{who} va muy por detrás en el tablero: roba una carta más.",
- "Una creatura alleata ottiene +1 Attacco e +1 Difesa in modo permanente. Cura 1 punto vita al tuo eroe.": "Una criatura aliada obtiene +1 de Ataque y +1 de Defensa de forma permanente. Cura 1 punto de vida a tu héroe."
+ "Una creatura alleata ottiene +1 Attacco e +1 Difesa in modo permanente. Cura 1 punto vita al tuo eroe.": "Una criatura aliada obtiene +1 de Ataque y +1 de Defensa de forma permanente. Cura 1 punto de vida a tu héroe.",
+ "Cosa cambia:": "Novedades:",
+ "Novità di questa versione": "Novedades de esta versión",
+ "Novità": "Novedades"
 };

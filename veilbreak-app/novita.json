@@ -1,0 +1,34 @@
+[
+  {
+    "id": "2026-11-30-c",
+    "data": "30 novembre 2026",
+    "titolo": "Le novità ti avvisano",
+    "voci": [
+      "Prima di aggiornare vedi l’elenco di cosa cambia; dopo l’aggiornamento compare «Novità di questa versione».",
+      "Nelle Impostazioni c’è il pulsante «Novità» per rileggere le ultime versioni."
+    ]
+  },
+  {
+    "id": "2026-11-30-b",
+    "data": "30 novembre 2026",
+    "titolo": "Nuovo stile, nuova musica, nuovo logo",
+    "voci": [
+      "Ogni fazione ha il suo colore: Senza Santi rosso, Patto Neon blu, Sottocittà verde, Corte di Hollow viola.",
+      "Buste del Negozio ridisegnate come carte da collezione, con cornice d’argento e stemma.",
+      "Musica più cupa e ritmata: archi gravi, tamburi da guerra e un tema che ritorna.",
+      "Nuovo logo dell’app."
+    ]
+  },
+  {
+    "id": "2026-11-30-a",
+    "data": "30 novembre 2026",
+    "titolo": "Partite più combattute",
+    "voci": [
+      "Il computer ragiona prima di giocare e si adatta a come giochi.",
+      "Soccorso del Velo: se sei molto indietro sul tavolo peschi una carta in più.",
+      "Le cure possono portare l’eroe oltre i 25 punti vita.",
+      "Costruzione del mazzo guidata in 4 passi, limite di 2 fazioni sempre in vista.",
+      "Contatore dei premi sul pulsante Missioni e pulsante AGGIORNA ORA per gli aggiornamenti."
+    ]
+  }
+]

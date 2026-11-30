@@ -47,3 +47,23 @@ test("Soccorso del Velo: chi è molto indietro sul tavolo pesca una carta in pi�
   assert.equal(g.players[0].rescues, 1);
   assert.equal(g.players[0].hand.length, Math.min(10, hand + 2), "pescata normale + soccorso");
 });
+
+import { changesFromNotes, unseenEntries } from "../aggiornamenti.mjs";
+import { readFileSync } from "node:fs";
+
+test("novità: dalle note della release solo le versioni non ancora installate", () => {
+  const body = "### c · Terza\n- uno\n- due\n### b · Seconda\n- tre\n### a · Prima\n- quattro\n\nCompilato da …";
+  assert.deepEqual(changesFromNotes(body, "b"), ["uno", "due"]);
+  assert.deepEqual(changesFromNotes(body, "a"), ["uno", "due", "tre"]);
+  assert.deepEqual(changesFromNotes(body, null), ["uno", "due", "tre", "quattro"]);
+});
+
+test("novità dopo l'aggiornamento: niente alla prima installazione, poi solo le nuove", () => {
+  const list = [{ id: "c" }, { id: "b" }, { id: "a" }];
+  assert.deepEqual(unseenEntries(list, null), []);
+  assert.deepEqual(unseenEntries(list, "c"), []);
+  assert.deepEqual(unseenEntries(list, "a").map(e => e.id), ["c", "b"]);
+  const novita = JSON.parse(readFileSync(new URL("../novita.json", import.meta.url)));
+  assert.ok(novita.every(e => e.id && e.titolo && e.voci.length), "ogni versione ha id, titolo e voci");
+  assert.equal(new Set(novita.map(e => e.id)).size, novita.length, "id tutti diversi");
+});

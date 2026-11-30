@@ -1046,5 +1046,8 @@ export default {
  "Si scarica il nuovo APK: aprilo e tocca Aggiorna. I tuoi progressi restano salvati.": "Die neue APK wird heruntergeladen: öffne sie und tippe auf Aktualisieren. Dein Fortschritt bleibt gespeichert.",
  "Soccorso del Velo": "Hilfe des Schleiers",
  "{who} è molto indietro sul tavolo: pesca una carta in più.": "{who} liegt auf dem Spielfeld weit zurück: zieht eine zusätzliche Karte.",
- "Una creatura alleata ottiene +1 Attacco e +1 Difesa in modo permanente. Cura 1 punto vita al tuo eroe.": "Eine verbündete Kreatur erhält dauerhaft +1 Angriff und +1 Verteidigung. Heile deinen Helden um 1 Lebenspunkt."
+ "Una creatura alleata ottiene +1 Attacco e +1 Difesa in modo permanente. Cura 1 punto vita al tuo eroe.": "Eine verbündete Kreatur erhält dauerhaft +1 Angriff und +1 Verteidigung. Heile deinen Helden um 1 Lebenspunkt.",
+ "Cosa cambia:": "Was ist neu:",
+ "Novità di questa versione": "Neu in dieser Version",
+ "Novità": "Neuigkeiten"
 };
