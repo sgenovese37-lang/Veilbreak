@@ -962,6 +962,86 @@ async function showAction(action) {
   }
 }
 
+// ---------- Fase 6: freccia di mira tratteggiata (incantesimi, potere, attacchi) ----------
+// Parte dalla carta, dal potere o dalla creatura scelti e segue il dito; sopra un bersaglio valido
+// diventa rossa e mostra un mirino. Con il tocco semplice (senza trascinare) punta al centro del campo nemico.
+const aim = { svg: null, from: null, to: null, snap: null, moved: false };
+function aimLayer() {
+  if (aim.svg) return aim.svg;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "aim-layer");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = '<defs><filter id="aim-glow" filterUnits="userSpaceOnUse" x="-100" y="-100" width="5000" height="5000"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+    + '<path class="aim-line" filter="url(#aim-glow)"/><path class="aim-head" filter="url(#aim-glow)"/><circle class="aim-ring" r="0"/><circle class="aim-ring inner" r="0"/>';
+  document.body.append(svg);
+  aim.svg = svg;
+  return svg;
+}
+function drawAim() {
+  if (!aim.from || !aim.to) return;
+  const svg = aimLayer();
+  svg.classList.add("on");
+  svg.classList.toggle("locked", Boolean(aim.snap));
+  const { x: x1, y: y1 } = aim.from;
+  let { x: x2, y: y2 } = aim.to;
+  if (aim.snap) { const r = aim.snap.getBoundingClientRect(); x2 = r.left + r.width / 2; y2 = r.top + r.height / 2; }
+  // curva: il punto di controllo sta sopra la metà, spostato di lato come un arco
+  const mx = (x1 + x2) / 2 + (x2 - x1) * 0.15, my = Math.min(y1, y2) - Math.abs(x2 - x1) * 0.12 - 30;
+  const ang = Math.atan2(y2 - my, x2 - mx);
+  const back = 20;   // la linea finisce sotto la punta
+  const ex = x2 - Math.cos(ang) * back, ey = y2 - Math.sin(ang) * back;
+  svg.querySelector(".aim-line").setAttribute("d", `M${x1},${y1} Q${mx},${my} ${ex},${ey}`);
+  const w = 16, l = 30;
+  const p = (a, d) => `${x2 - Math.cos(ang + a) * d},${y2 - Math.sin(ang + a) * d}`;
+  svg.querySelector(".aim-head").setAttribute("d", `M${x2},${y2} L${p(0.5, l)} L${p(0, l * 0.62)} L${p(-0.5, l)} Z`);
+  const rings = svg.querySelectorAll(".aim-ring");
+  const size = aim.snap ? Math.max(aim.snap.getBoundingClientRect().width, aim.snap.getBoundingClientRect().height) / 2 + 6 : 0;
+  rings.forEach((c, i) => { c.setAttribute("cx", x2); c.setAttribute("cy", y2); c.setAttribute("r", i ? size * 0.55 : size); });
+  void w;
+}
+function hideAim() { aim.from = aim.to = aim.snap = null; aim.svg?.classList.remove("on", "locked"); }
+function aimFromElement(el) {
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height * 0.3 };
+}
+// bersaglio valido sotto il dito (se c'è)
+function aimSnapAt(x, y, valid) {
+  const hit = document.elementFromPoint(x, y)?.closest(".token[data-side], .hero-portrait[data-side]");
+  if (!hit) return null;
+  const side = Number(hit.dataset.side), uid = hit.dataset.uid !== undefined ? Number(hit.dataset.uid) : null;
+  return valid(side, uid) ? hit : null;
+}
+// dopo ogni disegno del tavolo: la freccia segue la scelta in corso
+function syncAim() {
+  if (!game || busy || !selected || game.phase !== "play" || !selectedTargets().length) { hideAim(); return; }
+  let source = null;
+  if (selected.kind === "play") source = document.querySelector(".hand-card[aria-pressed=\"true\"]");
+  else if (selected.kind === "power") source = document.querySelector(".hero-strip.mine .hero-power") ?? document.querySelector(".hero-power.ready");
+  else if (selected.kind === "attack") source = document.querySelector(".token.attacking");
+  if (!source) { hideAim(); return; }
+  aim.from = aimFromElement(source);
+  if (!aim.moved || !aim.to) {
+    // tocco semplice: la freccia indica il primo bersaglio valido (preferendo quelli nemici)
+    const list = selectedTargets().sort((a, b) => (b.side !== game.active) - (a.side !== game.active));
+    const first = list[0];
+    const el = first && document.querySelector(first.uid === null ? `.hero-portrait[data-side="${first.side}"]` : `.token[data-side="${first.side}"][data-uid="${first.uid}"]`);
+    const r = el?.getBoundingClientRect();
+    aim.to = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: aim.from.x, y: aim.from.y - 200 };
+    aim.snap = el ?? null;
+  } else aim.snap = aimSnapAt(aim.to.x, aim.to.y, available);
+  drawAim();
+}
+document.addEventListener("pointermove", e => {
+  if (!aim.from || document.body.classList.contains("dragging-card")) return;
+  aim.moved = true;
+  aim.to = { x: e.clientX, y: e.clientY };
+  aim.snap = aimSnapAt(e.clientX, e.clientY, available);
+  drawAim();
+}, { passive: true });
+window.addEventListener("resize", () => { if (aim.from) syncAim(); });
+
 function selectedTargets() {
   if (selected?.kind === "play") return playTargets(game, game.players[game.active].hand[selected.index]);
   if (selected?.kind === "attack") {
@@ -1207,6 +1287,7 @@ function attachDrag(el, index, c) {
     return targets.some(t => t.side === choice.side && t.uid === choice.uid) ? { choice, hit } : null;
   };
   const cleanup = () => {
+    if (ghost && targets.length) hideAim();
     ghost?.remove(); ghost = null; start = null;
     document.body.classList.remove("dragging-card");
     document.querySelectorAll(".drop-target, .drop-hover, .drop-zone").forEach(n => n.classList.remove("drop-target", "drop-hover", "drop-zone"));
@@ -1243,8 +1324,16 @@ function attachDrag(el, index, c) {
       } else document.querySelector(".board.mine")?.classList.add("drop-zone");
       sound("select");
     }
-    ghost.style.transform = `translate(${e.clientX - ghost.offsetWidth / 2}px, ${e.clientY - ghost.offsetHeight * .6}px) rotate(${Math.max(-8, Math.min(8, dx / 20))}deg) scale(1.15)`;
     const over = targets.length ? targetAt(e.clientX, e.clientY)?.hit ?? null : null;
+    if (targets.length) {
+      // incantesimo con bersaglio: la carta resta sopra la mano e parte la freccia tratteggiata
+      const r = el.getBoundingClientRect();
+      ghost.style.transform = `translate(${r.left + r.width / 2 - ghost.offsetWidth / 2}px, ${r.top - ghost.offsetHeight * .55}px) scale(1.15)`;
+      aim.from = { x: r.left + r.width / 2, y: r.top - ghost.offsetHeight * .4 };
+      aim.to = { x: e.clientX, y: e.clientY };
+      aim.snap = over;
+      drawAim();
+    } else ghost.style.transform = `translate(${e.clientX - ghost.offsetWidth / 2}px, ${e.clientY - ghost.offsetHeight * .6}px) rotate(${Math.max(-8, Math.min(8, dx / 20))}deg) scale(1.15)`;
     if (over !== lastHover) { lastHover?.classList.remove("drop-hover"); over?.classList.add("drop-hover"); lastHover = over; }
     ghost.classList.toggle("will-play", e.clientY < handTop());
   });
@@ -1749,6 +1838,8 @@ function render() {
   const before = captureTokens();
   renderTable();
   fadeDestroyed(before);
+  if (!selected) aim.moved = false;
+  syncAim();
   if (game.phase === "play") {
     const key = `${game.round}:${game.active}`;
     if (key !== lastTurnKey) {

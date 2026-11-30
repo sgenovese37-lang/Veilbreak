@@ -2023,3 +2023,26 @@ nav.dock .nav-badge { position: absolute; top: .15rem; left: calc(50% + .45rem);
 .news-card { max-height: calc(100dvh - 2rem); overflow-y: auto; gap: .6rem; }
 .news-card section { display: grid; gap: .25rem; padding: .6rem .7rem; border-radius: .7rem; background: #07060a99; box-shadow: inset 0 0 0 1px #f0c27b33; }
 .news-card section small { text-align: left; }
+
+/* ---------- Fase 6: freccia di mira tratteggiata ---------- */
+.aim-layer { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .15s; overflow: visible; }
+.aim-layer.on { opacity: 1; }
+.aim-line { fill: none; stroke: #ffd36a; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 2 14; animation: aim-march .6s linear infinite; }
+.aim-head { fill: #ffd36a; stroke: #6b3a08; stroke-width: 1.5; }
+.aim-ring { fill: none; stroke: transparent; stroke-width: 3; }
+.aim-layer.locked .aim-line { stroke: #ff4a3d; }
+.aim-layer.locked .aim-head { fill: #ff4a3d; stroke: #5a0a0a; }
+.aim-layer.locked .aim-ring { stroke: #ff4a3d; stroke-dasharray: 10 6; animation: aim-spin 2.4s linear infinite; transform-box: fill-box; transform-origin: center; }
+.aim-layer.locked .aim-ring.inner { stroke-dasharray: none; stroke-width: 2; stroke: #ffb0a8; animation: none; }
+@keyframes aim-march { to { stroke-dashoffset: -16; } }
+@keyframes aim-spin { to { transform: rotate(360deg); } }
+body.energy-save .aim-line, body.energy-save .aim-ring { animation: none !important; }
+
+/* ---------- Fase 6: più contrasto tra carte giocabili e no ---------- */
+.hand-card.playable { box-shadow: 0 0 0 3px #6dff95, 0 0 1rem #3dff7acc, 0 0 2rem #3dff7a66 !important; filter: brightness(1.12) saturate(1.15); border-radius: .45rem; }
+.hand-slot:has(.hand-card.playable) { z-index: 2; }
+.hand-card.playable:not([aria-pressed="true"]) { animation: playable-pulse 1.8s ease-in-out infinite; }
+@keyframes playable-pulse { 50% { box-shadow: 0 0 0 3px #b4ffc8, 0 0 1.4rem #3dff7aee, 0 0 2.6rem #3dff7a88; } }
+.hand-card:disabled:not(.discardable) { filter: brightness(.42) saturate(.35) !important; }
+.hand-card.playable[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffd36a, 0 0 1.4rem #ffb23dcc !important; transform: translateY(-.6rem) scale(1.06); }
+body.energy-save .hand-card.playable { animation: none; }
