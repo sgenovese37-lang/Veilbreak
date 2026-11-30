@@ -18,7 +18,7 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   for (const id of [23, 24, 27, 29]) await page.click(`#plus-${id}`);
   console.log('carte:', await page.locator('#deck-editor .actions strong').innerText());
   await page.screenshot({ path: shots + '95-mazzo-due-fazioni.png' });
-  await page.click('text=Salva mazzo');
+  await page.click('button:text-is("Salva mazzo")');
   console.log('esito:', await page.locator('#deck-editor [role=status]').innerText());
   await page.click('#match');
   await page.click('#pick-first [data-hero="Corte di Hollow"]');

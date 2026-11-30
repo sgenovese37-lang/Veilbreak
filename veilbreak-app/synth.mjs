@@ -145,13 +145,18 @@ export function tom(ctx, dest, at, vol = 0.35) {
 
 
 // Risposta all'impulso per il riverbero (rumore che si spegne)
-export function impulse(ctx, seconds = 5, decay = 2.6) {
+// Fase 6: più corta (3 s invece di 5: metà lavoro continuo per il telefono) e calcolata una volta sola.
+export function impulse(ctx, seconds = 3, decay = 2.2) {
+  const key = `${seconds}:${decay}`;
+  ctx._veilVerb ??= {};
+  if (ctx._veilVerb[key]) return ctx._veilVerb[key];
   const len = Math.floor(ctx.sampleRate * seconds);
   const buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
     const data = buf.getChannelData(ch);
     for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
   }
+  ctx._veilVerb[key] = buf;
   return buf;
 }
 

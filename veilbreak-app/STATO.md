@@ -1,4 +1,4 @@
-# Stato del progetto VEILBREAK (25 novembre 2026)
+# Stato del progetto VEILBREAK (30 novembre 2026)
 
 Riepilogo per riprendere il lavoro in una nuova sessione.
 
@@ -106,6 +106,17 @@ Riepilogo per riprendere il lavoro in una nuova sessione.
 - Spunti meccanici dati dall'utente (26 novembre, da carte di Hearthstone: solo le meccaniche, mai nomi/testi/grafica) per il terzo set e per il Carnevale: Missione (obiettivo da completare → ricompensa Leggendaria), risorsa che si accumula (per il Carnevale «Acqua alta»: sale quando muoiono creature, carte che la consumano e diventano più forti), Scambio (paghi 1 e rimetti la carta nel mazzo pescandone un'altra), costo variabile (es. pari alle carte nel mazzo), potenziare le creature ancora nel mazzo, riempire la mano avversaria di carte inutili, resuscitare le creature di un tipo, copiare creature di tipi diversi dalla mano, rendere gratis gli incantesimi per un turno.
 - **Venezia Sommersa** (26 novembre): dati di 30 carte (91-120) + 3 speciali (121 Dogaressa, 122 Marionetta, 123 Maschera) in `set3-venezia.json`; PDF dei prompt mandato all'utente. **Illustrazioni arrivate il 26 novembre**: tutte e 37 (33 carte + ritratto dell'eroe, sfondo «Teatro Allagato», dorso «Carnevale», busta «Venezia Sommersa») in `VEILBREAK-illustrazioni-91-123-venezia.zip` nella radice del repository (JPEG 1024×1536, sfondo 1024×1792, ritratto 1024×1024). Gemma, targhette e nastro sono vuoti come richiesto: il gioco ci disegna costo, ATT/DIF e tipo. Da usare anche per la decorazione della busta del set e per il dorso nel Negozio. Nei prompt gemma del costo, targhette ATT/DIF e nastro del tipo sono VUOTI (li disegna il gioco). Da inserire dopo la fase 5 (servono tipi, Rubavita, Scambio; nuove: Maschera, Acqua alta, Missione).
 - Idea approvata per il futuro: quinta fazione «Il Carnevale degli Annegati» (Venezia sommersa, maschere, inganno, parola chiave Maschera, eroe Dottore della Peste).
+
+## Fase 6, prima parte (30 novembre: richieste dell'utente dopo le partite)
+- Contatore rosso sul pulsante Missioni (missioni, premi del Sentiero e obiettivi da riscattare).
+- Le cure non hanno più un tetto: da 25 si sale a 30, 40… (vita dorata quando supera i 25). L'Ultimo Santo riporta almeno a 25.
+- Schermata di fine partita senza scatti (animazione con la stessa posizione di arrivo, una volta sola).
+- Partite più combattute: tutti i livelli usano l'IA che ragiona con un'«abilità» (Facile 0.2, Normale 0.55, Difficile 1) che sbaglia come una persona; **avversario adattivo** (`avversario.mjs`): la forza sale se vinci e scende se perdi dentro la fascia del livello (scritta sotto la difficoltà). **Soccorso del Velo**: chi è indietro di 6+ punti di tavolo pesca una carta in più (al massimo ogni 3 turni; non in Rissa). Simulazioni: partite tirate dal 24% al 31%. Limite di tempo all'IA (niente blocchi sui telefoni lenti).
+- Editor dei mazzi: 4 passi con lo stato, «Fazioni n/2» con limite ben visibile, barra delle carte, motivo per cui non si può salvare, spiegazione in «I tuoi mazzi».
+- Colori delle fazioni (Corte viola, Neon magenta, Santi oro, Sottocittà verde; Venezia sarà turchese) su carte, mazzi, Collezione, eroi al tavolo. L'utente ha detto «vedi foto» ma la foto non è arrivata: colori da confermare.
+- Web app più leggera: service worker che usa subito la copia salvata (prima aspettava la rete senza limite: con la rete lenta sembrava bloccata), riverbero della musica calcolato una volta, risparmio energetico automatico sui telefoni lenti.
+- Popup «Aggiornamento disponibile · AGGIORNA ORA» (`aggiornamenti.mjs`): web app tramite service worker (**a ogni versione cambiare VERSION in sw.js**); APK confrontando `versione.json` (scritto da `prepara-www.mjs`) con il titolo della release `apk-ultima` («VEILBREAK 0.1.N»).
+- Mazzo da 40 carte: valutato, consigliato restare a 30 (vedi risposta all'utente del 30 novembre).
 
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.

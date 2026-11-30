@@ -13,9 +13,10 @@ export const heroes = {
       // aggressivo la Corte vinceva il 60% delle partite.
       // Fase 4: era +1 Attacco permanente; con il computer che guarda una mossa avanti la Corte scendeva al 43%.
       name: "Decreto di Investitura",
-      text: "Una creatura alleata ottiene +2 Attacco in modo permanente.",
+      // Fase 6: era +2 Attacco; con il Soccorso del Velo la Corte vinceva il 62%.
+      text: "Una creatura alleata ottiene +1 Attacco in modo permanente.",
       target: "ally",
-      atk: 2,
+      atk: 1,
     },
   },
   "Patto Neon": {
@@ -42,10 +43,12 @@ export const heroes = {
       // Playtest 2: era +2 Difesa; con la Provocazione corretta i Senza Santi diventavano un muro (85% contro il Neon).
       // Fase 4: era solo +1 Difesa; con il computer più forte i Senza Santi vincevano il 30%.
       name: "Liturgia del Sangue",
-      text: "Una creatura alleata ottiene +1 Attacco e +1 Difesa in modo permanente.",
+      // Fase 6: con il Soccorso del Velo i Senza Santi scendevano al 36%: in più cura 1 il proprio eroe.
+      text: "Una creatura alleata ottiene +1 Attacco e +1 Difesa in modo permanente. Cura 1 punto vita al tuo eroe.",
       target: "ally",
       health: 1,
       atk: 1,
+      heal: 1,
     },
   },
   "Sottocittà": {
@@ -54,10 +57,11 @@ export const heroes = {
     table: "Deposito Sotto le Rotaie",
     theme: "undercity",
     power: {
+      // Fase 6: era +1; con il Soccorso del Velo la Sottocittà scendeva al 39%.
       name: "Scatto dai Cunicoli",
-      text: "Una creatura alleata ottiene +1 Attacco fino alla fine del turno.",
+      text: "Una creatura alleata ottiene +2 Attacco fino alla fine del turno.",
       target: "ally",
-      attack: 1,
+      attack: 2,
     },
   },
 };

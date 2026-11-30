@@ -85,7 +85,7 @@ test("Rubavita: i danni dell'attacco curano l'eroe, anche quando la creatura si 
     g.players[0].life = g.players[0].maxLife - 1;
     g.players[0].board[0].attacked = false; g.players[0].board[0].attacks = 0;
     assert.ok(attack(g, 901, { side: 1, uid: null }));
-    assert.equal(g.players[0].life, g.players[0].maxLife, "mai oltre il massimo");
+    assert.equal(g.players[0].life, g.players[0].maxLife + 2, "fase 6: le cure superano i 25 punti vita");
   } finally { card.text = old; }
 });
 

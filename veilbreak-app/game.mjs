@@ -32,7 +32,8 @@ export const boardFull = player => player.board.length >= rules.boardLimit;
 export const has = (player, id) => player.board.some(unit => unit.card === id && !unit.silenced);
 const rival = side => 1 - side;
 const damageText = n => n === 1 ? t("1 danno") : t("{n} danni", { n });
-const heal = (p, n) => { p.life = Math.min(p.maxLife, p.life + n); };
+// Fase 6: le cure non hanno più un tetto: da 25 si può salire a 30, 40...
+const heal = (p, n) => { p.life += Math.max(0, n); };
 const emptyStats = () => ({ cards: 0, creatures: 0, spells: 0, artifacts: 0, secrets: 0, heroDamage: 0, kills: 0, powers: 0, turns: 0, played: {} });
 
 function shuffle(items, random) {
@@ -224,7 +225,7 @@ function settle(g) {
       deadIds.add(unit.uid);
       if (unit.card) g.stats[rival(side)].kills++;
       if (!unit.silenced && unit.card === 31) draw(p, 3, g);
-      if (!unit.silenced && unit.card === 45) heal(p, p.maxLife);
+      if (!unit.silenced && unit.card === 45) p.life = Math.max(p.life, p.maxLife);
       // cimitero: le creature morte tornano al loro proprietario (anche se erano prese in controllo)
       const owner = unit.borrowed ?? side;
       if (unit.card) (g.players[owner].graveyard ??= []).push(unit.card);
@@ -313,7 +314,7 @@ export function canUseHeroPower(g) {
   if (p.mustDiscard) return false;
   const power = currentPower(p);
   return Boolean(g.phase === "play" && power && !p.powerUsed && p.essence >= powerCost(p)
-    && (!power.target || powerTargets(g).length) && (!power.heal || p.life < p.maxLife)
+    && (!power.target || powerTargets(g).length)
     && (!power.summon || !boardFull(p)) && (!power.selfDamage || p.life > power.selfDamage));
 }
 
@@ -350,7 +351,7 @@ export function useHeroPower(g, target) {
   return true;
 }
 
-// Fase 5 · Rubavita: i danni inflitti dalla carta curano il suo eroe (fino al massimo).
+// Fase 5 · Rubavita: i danni inflitti dalla carta curano il suo eroe (senza tetto massimo).
 export const hasLifesteal = (unit) => Boolean(unit && !unit.silenced && /Rubavita/.test(cardOf(unit).text ?? ""));
 function lifesteal(g, side, amount) { if (amount > 0) heal(g.players[side], amount); }
 
@@ -588,6 +589,26 @@ export function attack(g, uid, target) {
   return true;
 }
 
+// Fase 6 · Soccorso del Velo: chi è molto indietro sul tavolo pesca una carta in più a inizio turno
+// (al massimo una volta ogni 3 dei suoi turni). Evita le partite «a valanga» e permette le rimonte.
+export const comeback = { on: true, gap: 6, every: 3 };
+export function boardPower(g, side) {
+  return g.players[side].board.reduce((sum, u) => { const s = stats(g, side, u); return sum + Math.max(0, s.attack) + Math.max(0, s.health) / 2; }, 0);
+}
+function rescue(g, side) {
+  if (!comeback.on || g.brawl) return false;
+  const p = g.players[side];
+  const turn = g.stats[side].turns;
+  if (turn < 3 || (p.rescuedAt && turn - p.rescuedAt < comeback.every) || !p.deck.length) return false;
+  if (boardPower(g, 1 - side) - boardPower(g, side) < comeback.gap) return false;
+  p.rescuedAt = turn;
+  p.rescues = (p.rescues ?? 0) + 1;
+  draw(p, 1, g);
+  note(g, t("Soccorso del Velo: {name} è in svantaggio e pesca una carta in più.", { name: p.name }));
+  g.rescue = { side, round: g.round };
+  return true;
+}
+
 function startTurn(g, side) {
   g.active = side;
   g.round++;
@@ -617,6 +638,7 @@ function startTurn(g, side) {
     note(g, t("{name} subisce {damage} da esaurimento del mazzo.", { name: p.name, damage: damageText(p.fatigue) }));
   }
   if (p.life === 0) { settle(g); return; }
+  rescue(g, side);
   for (const id of p.artifacts) {
     if (id === 14) draw(p, 1, g);
     if (id === 36) heal(p, 2);

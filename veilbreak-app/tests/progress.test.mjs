@@ -90,16 +90,16 @@ test("le ricompense di partita dipendono dalla difficoltà", () => {
   assert.equal(loadProfile().stats.played, 2);
 });
 
-test("il potere della Corte dà +2 Attacco permanente", () => {
-  assert.equal(heroes["Corte di Hollow"].power.atk, 2);
+test("il potere della Corte dà +1 Attacco permanente (fase 6)", () => {
+  assert.equal(heroes["Corte di Hollow"].power.atk, 1);
   const g = createGame(["Corte di Hollow", "Patto Neon"], seeded(2));
   mulligan(g, []); mulligan(g, []);
   g.players[0].board.push({ uid: 77, card: 8, damage: 0, weakened: 0, powerAttack: 0, guard: [0, 0], entered: 0, attacked: false, silenced: false, borrowed: null, haste: false });
   assert.ok(useHeroPower(g, { side: 0, uid: 77 }));
   const unit = g.players[0].board.find(u => u.uid === 77);
-  assert.deepEqual([stats(g, 0, unit).attack, stats(g, 0, unit).health], [3, 1]);
+  assert.deepEqual([stats(g, 0, unit).attack, stats(g, 0, unit).health], [2, 1]);
   endTurn(g); endTurn(g);
-  assert.equal(stats(g, 0, unit).attack, 3, "resta anche nei turni successivi");
+  assert.equal(stats(g, 0, unit).attack, 2, "resta anche nei turni successivi");
 });
 
 test("il potere dei Senza Santi dà +1/+1 permanente", () => {
@@ -109,6 +109,7 @@ test("il potere dei Senza Santi dà +1/+1 permanente", () => {
   assert.ok(useHeroPower(g, { side: 0, uid: 78 }));
   const unit = g.players[0].board.find(u => u.uid === 78);
   assert.deepEqual([stats(g, 0, unit).attack, stats(g, 0, unit).health], [2, 2]);
+  assert.equal(heroes["Senza Santi"].power.heal, 1, "fase 6: cura anche 1 punto vita");
 });
 
 test("chi inizia si sceglie: il secondo ha una carta in più e il Frammento di Essenza", () => {

@@ -122,8 +122,13 @@ function findLethal(g, side, budget = { left: 1500 }, depth = 0) {
   return null;
 }
 
-export function smartTurn(g, onStep = () => {}) {
+// Fase 6: «abilità» da 0 a 1. A 1 gioca al meglio (Difficile). Più è bassa, più spesso salta il colpo finale,
+// non guarda avanti e sceglie una mossa sensata ma non la migliore: sbaglia come una persona, non a caso.
+// Limite di tempo: sui telefoni lenti smette di guardare avanti invece di bloccare il gioco.
+const now = () => globalThis.performance?.now?.() ?? Date.now();
+export function smartTurn(g, onStep = () => {}, { skill = 1, random = Math.random, budgetMs = 900 } = {}) {
   const side = g.active;
+  const deadline = now() + budgetMs;
   if (g.phase === "mulligan") {
     const p = g.players[side];
     const costly = p.hand.map((id, i) => ({ i, cost: byId.get(id).cost }))
@@ -132,7 +137,7 @@ export function smartTurn(g, onStep = () => {}) {
   }
   if (g.phase !== "play") return;
   // colpo finale: se c'è una sequenza vincente la gioca tutta
-  const lethal = findLethal(clone(g), side);
+  const lethal = random() < 0.35 + 0.65 * skill ? findLethal(clone(g), side, { left: Math.round(300 + 1200 * skill) }) : null;
   if (lethal) {
     for (const action of lethal) {
       const card = action.kind === "play" ? g.players[side].hand[action.index] : undefined;
@@ -155,7 +160,7 @@ export function smartTurn(g, onStep = () => {}) {
     }
     // guarda una mossa più in là per le migliori: una giocata che da sola sembra inutile
     // (per esempio togliere una Provocazione) può aprire una mossa molto migliore subito dopo
-    {
+    if (skill >= 0.6 && now() < deadline) {
       let bestPair = bestScore;
       for (const item of tried.sort((x, y) => y.score - x.score).slice(0, 6)) {
         if (item.trial.phase !== "play") continue;
@@ -166,6 +171,12 @@ export function smartTurn(g, onStep = () => {}) {
           if (score > bestPair && score > item.score) { bestPair = score; best = item.action; }
         }
       }
+    }
+    // errore «umano»: invece della migliore, una mossa comunque utile presa tra le altre
+    if (best && skill < 1 && random() < (1 - skill) * 0.55) {
+      const fine = tried.filter(x => x.score > current - 0.5 && x.action !== best);
+      if (fine.length) best = fine[Math.floor(random() * fine.length)].action;
+      else if (random() < (1 - skill) * 0.5) break;   // a volte si ferma prima del dovuto
     }
     if (!best) {
       // nessuna mossa utile: se il Frammento di Essenza apre una giocata, lo usa e riprova
@@ -181,7 +192,10 @@ export function smartTurn(g, onStep = () => {}) {
   if (g.phase === "play" && g.active === side) endTurn(g);
 }
 
-// Punto unico per far giocare il computer: Difficile usa la ricerca, gli altri livelli le regole semplici.
-export function runComputer(g, level, onStep) {
-  return level === "Difficile" ? smartTurn(g, onStep) : computerTurn(g, level, onStep);
+// Punto unico per far giocare il computer. Fase 6: tutti i livelli ragionano (prima Normale attaccava
+// sempre l'eroe e si batteva troppo facilmente); cambia l'abilità, che può arrivare dall'adattamento.
+export const levelSkill = { Facile: 0.2, Normale: 0.55, Difficile: 1 };
+export const skillRange = { Facile: [0.05, 0.4], Normale: [0.35, 0.85], Difficile: [0.8, 1] };
+export function runComputer(g, level, onStep, skill = levelSkill[level] ?? 0.55) {
+  return smartTurn(g, onStep, { skill });
 }

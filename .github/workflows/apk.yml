@@ -70,5 +70,5 @@ jobs:
           gh release delete apk-ultima --yes --cleanup-tag || true
           gh release create apk-ultima VEILBREAK.apk \
             --target "$GITHUB_SHA" --prerelease \
-            --title "VEILBREAK · APK di prova" \
+            --title "VEILBREAK 0.1.${GITHUB_RUN_NUMBER}" \
             --notes "Compilato da ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Scarica VEILBREAK.apk sul telefono Android e aprilo per installarlo (consenti l'installazione da questa fonte quando richiesto)."

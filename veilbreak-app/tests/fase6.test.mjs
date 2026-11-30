@@ -1,0 +1,49 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildOf, checkApkUpdate } from "../aggiornamenti.mjs";
+
+const json = data => ({ ok: true, json: async () => data });
+
+test("aggiornamento APK: si propone solo se su GitHub c'è un numero più alto", async () => {
+  assert.equal(buildOf("VEILBREAK 0.1.42"), 42);
+  assert.equal(buildOf("APK di prova"), 0);
+  const fetcher = (latest, assets = [{ name: "VEILBREAK.apk" }]) => async url =>
+    url === "./versione.json" ? json({ version: "0.1.40" }) : json({ name: `VEILBREAK 0.1.${latest}`, assets });
+  assert.equal((await checkApkUpdate(fetcher(41))).version, "0.1.41");
+  assert.equal(await checkApkUpdate(fetcher(40)), null);
+  assert.equal(await checkApkUpdate(fetcher(39)), null);
+  assert.equal(await checkApkUpdate(fetcher(41, [])), null, "release senza APK (in compilazione)");
+  assert.equal(await checkApkUpdate(async () => { throw new Error("offline"); }), null);
+});
+
+
+import { opponentSkill, adaptOpponent } from "../avversario.mjs";
+import { skillRange } from "../ai.mjs";
+import { createGame, mulligan, endTurn, comeback } from "../game.mjs";
+
+const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
+
+test("avversario adattivo: sale se vinci, scende se perdi, resta nella fascia del livello", () => {
+  const store = memory();
+  const start = opponentSkill("Normale", store);
+  assert.ok(adaptOpponent("Normale", true, 20, 0, store) > start, "vittoria facile: più forte");
+  for (let i = 0; i < 30; i++) adaptOpponent("Normale", true, 20, 0, store);
+  assert.equal(opponentSkill("Normale", store), skillRange.Normale[1]);
+  for (let i = 0; i < 30; i++) adaptOpponent("Normale", false, 0, 20, store);
+  assert.equal(opponentSkill("Normale", store), skillRange.Normale[0]);
+  assert.equal(opponentSkill("Difficile", store), 1, "gli altri livelli non cambiano");
+});
+
+test("Soccorso del Velo: chi è molto indietro sul tavolo pesca una carta in più", () => {
+  const seeded = seed => () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const g = createGame(["Corte di Hollow", "Patto Neon"], seeded(3), [], { first: 0 });
+  mulligan(g, []); mulligan(g, []);
+  for (let i = 0; i < 6; i++) endTurn(g);          // tre turni a testa
+  const unit = uid => ({ uid, card: 49, damage: 0, weakened: 0, powerAttack: 0, guard: [0, 0], entered: 0, attacked: false, silenced: false, borrowed: null });
+  g.players[1].board.push(unit(801), unit(802), unit(803));
+  const hand = g.players[0].hand.length;
+  endTurn(g); endTurn(g);                          // tocca di nuovo al giocatore 0
+  assert.ok(comeback.on);
+  assert.equal(g.players[0].rescues, 1);
+  assert.equal(g.players[0].hand.length, Math.min(10, hand + 2), "pescata normale + soccorso");
+});

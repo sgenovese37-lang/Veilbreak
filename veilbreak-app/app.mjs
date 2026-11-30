@@ -10,6 +10,7 @@ import { renderTutorial } from "./tutorial.mjs";
 import { heroFor, heroPowerCost, heroesOf, lockedHeroesOf, heroWithId } from "./heroes.mjs";
 import { illustrationFor as catalogueArt } from "./illustrations.mjs";
 import { runComputer } from "./ai.mjs";
+import { opponentSkill, adaptOpponent, opponentPercent } from "./avversario.mjs";
 import {
   loadProfile, owned, buyPack, openPack, packPrice, collectionProgress, rewardMatch, titles,
   packOffers, buyOffer, cardBacks, ownedBacks, currentBack, buyBack, setBack,
@@ -34,6 +35,7 @@ import { weekKey } from "./missions.mjs";
 import { suggestDeck, analyzeDeck, curveLabels } from "./advisor.mjs";
 import { scenes, cast } from "./scene.mjs";
 import { startEmbers } from "./embers.mjs";
+import { watchWebUpdates, offerApkUpdate } from "./aggiornamenti.mjs";
 
 const get = id => document.getElementById(id);
 // Lingua: i testi fissi della pagina si traducono subito; cambiando lingua la pagina si ricarica.
@@ -104,6 +106,25 @@ function button(text, action, cls) {
   return b;
 }
 
+// Fase 6: contatore sul pulsante Missioni (missioni, premi del Sentiero e obiettivi da riscattare)
+function questsToClaim(profile = loadProfile()) {
+  const now = new Date();
+  const m = currentMissions(now, profile);
+  return [...m.daily, ...m.weekly].filter(x => x.done && !x.claimed).length
+    + passState(now, profile).rewards.filter(r => r.ready).length
+    + currentAchievements(profile).filter(a => a.done && !a.claimed).length;
+}
+function updateQuestBadge(profile) {
+  const nav = get("quests-nav");
+  if (!nav) return;
+  let n = 0;
+  try { n = questsToClaim(profile); } catch { n = 0; }
+  let badge = nav.querySelector(".nav-badge");
+  if (!n) { badge?.remove(); nav.setAttribute("aria-label", t("Missioni")); return; }
+  if (!badge) { badge = element("b", undefined, "nav-badge"); nav.append(badge); }
+  badge.textContent = n > 9 ? "9+" : String(n);
+  nav.setAttribute("aria-label", t("Missioni: {n} premi da riscattare", { n }));
+}
 function updateWallet() {
   const profile = loadProfile();
   const shards = element("span", undefined, "res shards");
@@ -111,6 +132,7 @@ function updateWallet() {
   const packs = element("span", undefined, "res packs");
   packs.append(icon("pack"), element("b", profile.packs), element("small", profile.packs === 1 ? "busta" : "buste"));
   get("wallet").replaceChildren(shards, packs);
+  updateQuestBadge(profile);
   const toggle = get("sound-toggle");
   toggle.textContent = t(soundEnabled() ? "Suoni: sì" : "Suoni: no");
   toggle.setAttribute("aria-pressed", soundEnabled());
@@ -137,7 +159,11 @@ function updateWallet() {
 // Si attiva dalle impostazioni oppure da solo quando la batteria è sotto il 20% e il telefono non è in carica.
 const saverKey = "veilbreak-risparmio";
 let autoSaver = false;
-const energySaver = () => { try { const v = localStorage.getItem(saverKey); return v === "on" || (v !== "off" && autoSaver); } catch { return autoSaver; } };
+// Fase 6: anche sui telefoni lenti (poca memoria, o immagini al secondo molto basse nei primi secondi).
+const slowKey = "veilbreak-telefono-lento";
+const weakDevice = () => (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+let slowPhone = (() => { try { return localStorage.getItem(slowKey) === "1"; } catch { return false; } })() || weakDevice();
+const energySaver = () => { try { const v = localStorage.getItem(saverKey); return v === "on" || (v !== "off" && (autoSaver || slowPhone)); } catch { return autoSaver || slowPhone; } };
 function applySaver() { document.body.classList.toggle("energy-save", energySaver()); }
 get("saver-toggle").onclick = () => { try { localStorage.setItem(saverKey, energySaver() ? "off" : "on"); } catch { /* solo per ora */ } applySaver(); updateWallet(); };
 navigator.getBattery?.().then(battery => {
@@ -147,6 +173,22 @@ navigator.getBattery?.().then(battery => {
   battery.addEventListener?.("chargingchange", check);
 }).catch(() => {});
 applySaver();
+// misura per 4 secondi quante immagini al secondo riesce a disegnare: sotto le 24 il gioco si alleggerisce da solo
+if (!slowPhone && !navigator.webdriver && "requestAnimationFrame" in window) {
+  let frames = 0, first = 0;
+  const count = time => {
+    if (document.hidden) { first = 0; frames = 0; requestAnimationFrame(count); return; }
+    if (!first) first = time;
+    frames++;
+    if (time - first < 4000) { requestAnimationFrame(count); return; }
+    if (frames / ((time - first) / 1000) < 24) {
+      slowPhone = true;
+      try { localStorage.setItem(slowKey, "1"); } catch { /* solo per ora */ }
+      applySaver(); updateWallet();
+    }
+  };
+  setTimeout(() => requestAnimationFrame(count), 1500);
+}
 
 // Introduzione animata all'avvio (si può disattivare dalle impostazioni; le prove automatiche la saltano).
 const introKey = "veilbreak-intro";
@@ -285,8 +327,20 @@ function mountPicker(select, heading) {
 }
 const redrawFirst = mountPicker(form.elements.first, () => form.elements.mode.value === "cpu" ? "Il tuo eroe" : "Giocatore 1");
 const redrawSecond = mountPicker(form.elements.second, () => form.elements.mode.value === "cpu" ? "Avversario" : "Giocatore 2");
+// Fase 6: l'avversario si adatta, e lo si dice
+function updateAdaptNote() {
+  const box = get("difficulty");
+  if (!box) return;
+  let note = document.getElementById("adapt-note");
+  if (!note) { note = element("small", undefined, "adapt-note"); note.id = "adapt-note"; box.after(note); }
+  const lvl = form.elements.level.value;
+  note.textContent = t("L’avversario si adatta a come giochi: forza {p}% del livello {level}.", { p: opponentPercent(lvl), level: t(lvl) });
+  note.hidden = form.elements.mode.value !== "cpu";
+}
+form.elements.level.addEventListener("change", updateAdaptNote);
 form.elements.mode.onchange = () => {
   get("difficulty").hidden = form.elements.mode.value !== "cpu";
+  updateAdaptNote();
   redrawFirst();
   redrawSecond();
 };
@@ -331,6 +385,7 @@ segmented(form.elements.env, "envs", [
 function drawCard(c, options = {}) {
   const e = options.action ? button(undefined, options.action) : element("article");
   e.className = `card ${c.rarity ?? ""}${options.target ? " target" : ""}`;
+  if (c.faction) e.dataset.faction = c.faction;
   if (options.action) e.disabled = options.disabled ?? false;
   if (options.pressed !== undefined) e.setAttribute("aria-pressed", options.pressed);
   const art = options.art !== false && illustrationFor(c.id);
@@ -448,6 +503,7 @@ function drawCatalogue() {
   const { have, max } = collectionProgress();
   const bar = (label, n, total) => {
     const row = element("div", undefined, "progress-row");
+    if (factions.includes(label)) row.dataset.faction = label;
     const pct = total ? Math.round(n / total * 100) : 0;
     row.append(element("span", label), element("b", `${n}/${total}`), element("i", undefined, "stat-bar"));
     row.lastChild.style.setProperty("--p", `${pct}%`);
@@ -484,6 +540,10 @@ function myDecks() {
   box.setAttribute("aria-label", t("I tuoi mazzi"));
   box.append(element("h2", "I tuoi mazzi"));
   box.append(element("p", "Quando giochi con una fazione, il gioco usa il mazzo salvato di quella fazione. Se non ne hai salvato uno, usa il mazzo predefinito.", "muted"));
+  // Fase 6: come si crea un mazzo, detto subito
+  const how = element("div", undefined, "deck-how");
+  how.append(icon("layers"), element("p", "Per creare un mazzo tocca «Crea» sotto una fazione: si apre il costruttore con 4 passi (fazione, seconda fazione facoltativa, 30 carte, salva). Massimo 2 fazioni per mazzo."));
+  box.append(how);
   const grid = element("div", undefined, "my-decks-grid");
   for (const faction of factions) {
     const saved = savedDecks.get(faction);
@@ -504,7 +564,7 @@ function myDecks() {
     const see = button("Vedi", () => showDeck(faction, list, ally), "small");
     const edit = button(ready ? "Modifica" : "Crea", () => {
       editing = faction; loadDraft(); renderDeckEditor("", "faction");
-      get("deck-editor").querySelector(".section-head")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      get("deck-editor").querySelector(".deck-steps")?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, "small");
     const play = button("Gioca", () => {
       mode = "cpu"; level = form.elements.level.value;
@@ -565,9 +625,10 @@ function renderDeckEditor(message = "", focus) {
   const factionBox = element("div", undefined, "deck-factions");
   factionBox.append(element("span", "Fazioni del mazzo", "deck-factions-title"));
   const chips = element("div", undefined, "deck-chips");
-  chips.append(element("span", editing, "deck-chip main"));
+  const mainChip = element("span", editing, "deck-chip main"); mainChip.dataset.faction = editing; chips.append(mainChip);
   if (draftAlly) {
     const chip = element("span", undefined, "deck-chip ally");
+    chip.dataset.faction = draftAlly;
     chip.append(element("span", draftAlly));
     const drop = button("✕", () => {
       draft = draft.filter(id => byId.get(id)?.faction !== draftAlly);
@@ -590,11 +651,36 @@ function renderDeckEditor(message = "", focus) {
     for (const name of factions.filter(f => f !== editing)) {
       const pick = button(name, () => { draftAlly = name; choosingAlly = false; renderDeckEditor(t("Ora puoi aggiungere anche le carte di {name}.", { name }), "remove-ally"); }, "ally-option");
       pick.dataset.ally = name;
+      pick.dataset.faction = name;
       options.append(pick);
     }
     factionBox.append(options);
   }
+  // Fase 6: limite di fazioni ben visibile
+  const nFactions = draftAlly ? 2 : 1;
+  const limit = element("div", undefined, `faction-limit${nFactions >= maxFactions ? " full" : ""}`);
+  limit.append(element("b", t("Fazioni {n}/{max}", { n: nFactions, max: maxFactions })),
+    element("span", nFactions >= maxFactions ? "Limite raggiunto: per cambiare la seconda fazione toglila con ✕." : "Puoi aggiungere una seconda fazione (facoltativa)."));
+  factionBox.append(limit);
   factionBox.append(element("small", t("Al massimo {n} fazioni. L’eroe è quello della fazione principale.", { n: maxFactions }), "muted"));
+
+  // Fase 6: come si crea un mazzo, in 4 passi con lo stato di ognuno
+  const savedNow = savedDecks.get(editing);
+  const isSaved = Boolean(savedNow) && JSON.stringify(deckCards(savedNow)) === JSON.stringify(draft) && (deckAlly(savedNow) ?? null) === (draftAlly ?? null);
+  const missingOwned = draft.filter((id, i) => draft.slice(0, i + 1).filter(x => x === id).length > owned(id)).length;
+  const steps = element("ol", undefined, "deck-steps");
+  const step = (done, title, detail, optional = false) => {
+    const li = element("li", undefined, done ? "done" : optional ? "optional" : "todo");
+    li.append(element("b", title), element("small", detail));
+    steps.append(li);
+  };
+  step(true, "Fazione principale", t("{name} · dà l’eroe del mazzo", { name: editing }));
+  step(Boolean(draftAlly), "Seconda fazione", draftAlly ? draftAlly : "Facoltativa (al massimo 2 fazioni)", true);
+  step(used === deckSize, t("Scegli {max} carte", { max: deckSize }), used === deckSize ? t("{n}/{max} carte", { n: used, max: deckSize }) : t("{n}/{max} carte · ne mancano {m}", { n: used, max: deckSize, m: deckSize - used }));
+  step(isSaved, "Salva il mazzo", isSaved ? "Salvato: lo userai giocando con questa fazione" : "Tocca «Salva mazzo» quando hai finito");
+  const meter = element("div", undefined, "deck-meter");
+  meter.append(element("i"));
+  meter.firstChild.style.width = `${Math.min(100, used / deckSize * 100)}%`;
 
   const controls = element("div", undefined, "actions");
   controls.append(element("strong", t("{n}/{max} carte", { n: used, max: deckSize })));
@@ -609,12 +695,15 @@ function renderDeckEditor(message = "", focus) {
   }, "primary");
   save.disabled = !validDeck(editing, draft, draftAlly) || !deckOwned(draft);
   controls.append(save);
+  const why = used < deckSize ? t("Per salvare servono {max} carte: ne mancano {m}.", { max: deckSize, m: deckSize - used })
+    : missingOwned ? t("Hai {n} carte che non possiedi: toglile o creale nella Collezione.", { n: missingOwned }) : "";
   controls.append(button("Ripristina predefinito", () => { draft = defaultDeck(editing); draftAlly = null; renderDeckEditor(); }));
   const status = element("p", message);
   status.setAttribute("role", "status");
   const list = element("ul", undefined, "deck-list");
   for (const faction of [editing, draftAlly].filter(Boolean)) {
     const head = element("li", undefined, "deck-group");
+    head.dataset.faction = faction;
     head.append(element("strong", faction), element("small", faction === editing ? "fazione principale" : "fazione alleata"));
     list.append(head);
     for (const c of cards.filter(c => c.faction === faction)) {
@@ -639,6 +728,7 @@ function renderDeckEditor(message = "", focus) {
       const label = element("span", undefined, "deck-name");
       label.append(element("b", c.name), element("small", `${t("{n} Essenza", { n: c.cost })} · ${t("possiedi {n}", { n: owned(c.id) })}`));
       row.dataset.rarity = c.rarity;
+      row.dataset.faction = c.faction;
       row.append(thumb, label, remove, element("span", count, "deck-count"), plus);
       list.append(row);
     }
@@ -666,7 +756,10 @@ function renderDeckEditor(message = "", focus) {
   const tips = element("ul", undefined, "advisor-tips");
   for (const tip of report.tips) tips.append(element("li", tip));
   advisor.append(advHead, element("small", "Curva di Essenza del mazzo", "advisor-label"), bars, facts, tips, make);
-  panel.replaceChildren(myDecks(), header, factionBox, advisor, controls, status, list);
+  if (why) controls.append(element("small", why, "deck-why"));
+  controls.classList.add("deck-controls");
+  controls.prepend(meter);
+  panel.replaceChildren(myDecks(), header, steps, factionBox, advisor, controls, status, list);
   if (focus === "faction") select.focus();
   else if (focus === "save") save.focus();
   else if (focus) (get(focus)?.disabled ? get(focus)?.parentElement?.querySelector("button:not(:disabled)") : get(focus))?.focus();
@@ -675,6 +768,7 @@ function renderDeckEditor(message = "", focus) {
 const sections = ["match", "story-nav", "quests-nav", "shop-nav", "library", "decks", "missions"];
 function showSection(name) {
   updateWallet();
+  if (name === "match") updateAdaptNote();
   document.body.classList.toggle("in-match", name === "match" && Boolean(game));
   playMusic(musicTheme());
   get("story").hidden = name !== "story-nav";
@@ -792,6 +886,7 @@ function settleOutcome() {
   sound(won ? "win" : "lose");
   const shards = rewardMatch(won, level);
   outcome.lines.push(`+${t("{n} Schegge", { n: shards })}`);
+  if (game.winner !== "draw") adaptOpponent(level, won, game.players[0].life, game.players[1].life);
   const event = { won, level, faction: game.players[0].name, hero: heroFor(game.players[0])?.id ?? null, kind: storyChapter !== null ? "story" : matchKind ?? "normal", turns: game.stats[0].turns, stats: game.stats[0] };
   if (storyChapter !== null && won) {
     const chapter = chapters[storyChapter];
@@ -831,7 +926,7 @@ async function playComputer() {
   const run = ++replayRun;
   const real = game;
   const frames = [];
-  runComputer(real, level, action => frames.push({ state: snapshot(real), action }));
+  runComputer(real, level, action => frames.push({ state: snapshot(real), action }), opponentSkill(level));
   if (!frames.length || real.phase === "mulligan") { render(); return; }
   replaying = true;
   try {
@@ -1246,7 +1341,7 @@ const glossary = {
   Rimanda: "La creatura torna nella mano del suo proprietario e perde i potenziamenti.",
   Evoca: "Mette in campo una nuova creatura (se c’è posto: massimo 7).",
   "Riporta in campo": "Rimette in gioco una creatura morta, come nuova.",
-  Rubavita: "I danni inflitti da questa carta curano il tuo eroe della stessa quantità (fino al massimo dei punti vita).",
+  Rubavita: "I danni inflitti da questa carta curano il tuo eroe della stessa quantità.",
   Scambio: "Mentre è nella tua mano puoi pagare 1 Essenza per rimetterla nel mazzo e pescare un’altra carta.",
 };
 // Spiegazione del tipo di carta
@@ -1309,7 +1404,7 @@ function heroPortrait(side, allow) {
   } else {
     portrait.append(element("span", p.name.slice(0, 1), "emblem initial"));
   }
-  const life = element("span", p.life, p.life <= 8 ? "life low" : "life");
+  const life = element("span", p.life, p.life <= 8 ? "life low" : p.life > p.maxLife ? "life over" : "life");
   portrait.append(life);
   track(`hero-${side}`, p.life, portrait);
   return portrait;
@@ -1522,6 +1617,7 @@ function boardRow(side, own, allow) {
 // immagini (tools/pulisci_carte.py): i cerchi mostrano i valori attuali, verdi se migliorati, rossi se peggiorati.
 function cardFace(c, art, values = {}, { thumb = false, className = "" } = {}) {
   const face = element("div", undefined, `card-face ${className}`.trim());
+  if (c?.faction) face.dataset.faction = c.faction;
   const img = element("img"); img.src = thumb ? art.thumb : art.src; img.alt = ""; img.decoding = "async";
   face.append(img);
   const at = art.circles;
@@ -1665,6 +1761,7 @@ function render() {
 
 // Avvisi grandi al centro dello schermo: mazzo finito, danni da mazzo vuoto, carta persa per mano piena.
 let alertState = null;
+let resultShownFor = null;   // la schermata finale si anima solo la prima volta
 function centerAlert(title, text, kind = "") {
   const box = element("div", undefined, `center-alert ${kind}`);
   box.setAttribute("role", "alert");
@@ -1695,6 +1792,11 @@ function matchAlerts() {
     else if ((p.burned ?? 0) > alertState.burned[side] && mine && !p.chooseDiscard) {
       centerAlert(t("Mano piena"), t("Puoi tenere al massimo {max} carte in mano: la carta pescata è andata persa.", { max: rules.handLimit }), "alert-hand");
     }
+    if ((p.rescues ?? 0) > (alertState.rescues?.[side] ?? 0)) {
+      centerAlert(t("Soccorso del Velo"), t("{who} è molto indietro sul tavolo: pesca una carta in più.", { who }), mine ? "" : "foe");
+      sound("reward");
+    }
+    alertState.rescues = { ...alertState.rescues, [side]: p.rescues ?? 0 };
     if (!p.mustDiscard && alertState.asked?.[side]) alertState.asked = { ...alertState.asked, [side]: false };
     alertState.fatigue[side] = p.fatigue ?? 0;
     alertState.burned[side] = p.burned ?? 0;
@@ -1819,6 +1921,7 @@ function renderTable() {
     }
     end.append(actions);
     end.classList.add(won ? "won" : "lost");
+    if (resultShownFor !== lastMatch) { resultShownFor = lastMatch; end.classList.add("appear"); }
     arena.append(end);
   } else if (!cpu && selected) {
     if (selected.kind === "attack") {
@@ -2420,9 +2523,9 @@ function drawShop() {
 }
 
 // Nell'app Android i file sono già sul telefono: il service worker serve solo nel browser.
-if (!window.Capacitor && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
-}
+// Fase 6: quando esce una versione nuova compare il popup con AGGIORNA ORA.
+if (!window.Capacitor && "serviceWorker" in navigator && location.protocol.startsWith("http")) watchWebUpdates("./sw.js");
+if (window.Capacitor?.isNativePlatform?.()) setTimeout(offerApkUpdate, 2500);
 // solo nei test automatici: richiamare gli effetti per fotografarli
 if (navigator.webdriver) window.__vb = {
   legend: id => legendaryEntrance(byId.get(id), 0),
