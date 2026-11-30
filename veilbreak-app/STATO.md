@@ -118,6 +118,12 @@ Riepilogo per riprendere il lavoro in una nuova sessione.
 - Popup «Aggiornamento disponibile · AGGIORNA ORA» (`aggiornamenti.mjs`): web app tramite service worker (**a ogni versione cambiare VERSION in sw.js**); APK confrontando `versione.json` (scritto da `prepara-www.mjs`) con il titolo della release `apk-ultima` («VEILBREAK 0.1.N»).
 - Mazzo da 40 carte: valutato, consigliato restare a 30 (vedi risposta all'utente del 30 novembre).
 
+## Fase 6, seconda parte (30 novembre)
+- Nuovi colori delle fazioni presi dall'immagine di riferimento dell'utente (carte colorate con cornice d'argento): Senza Santi rosso, Patto Neon blu, Sottocittà verde, Corte di Hollow viola; Venezia sarà argento.
+- Buste del Negozio ridisegnate: cornice del colore con bordo d'argento, stemma pentagonale con icona, ritratto dell'eroe in medaglione, nastro di pergamena con il nome, gemma a rombo. «I tuoi mazzi» con schede colorate.
+- Musica più cupa e ritmata: nuovo tema del menu (Re frigio, ostinato di archi gravi, tamburi da guerra, tema al violoncello che ritorna e sale al coro, ciclo di 16 battute); i temi del tavolo hanno ostinato e tamburi (strumenti nuovi in `synth.mjs`: ostinato, warDrum, clank).
+- Nuovo logo dell'app: stemma pentagonale argento e oro con la V spezzata dalla crepa viola del Velo (icona adattiva Android con sfondo a bagliore, icone web 192/512). Disegno sorgente: `tools/logo-app.html` (SVG).
+
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
 2. **Fase 6 · gioco in orizzontale (richiesta del 26 novembre, da fare la settimana dopo)**: il gioco deve seguire la rotazione automatica del telefono, come i grandi giochi di carte; tutto (partita e menu) impaginato anche in orizzontale. In partita: eroi al centro in alto e in basso, i due campi al centro, mano in basso a ventaglio, Essenza e mazzo ai lati, pulsante «Fine turno» a destra. Togliere il blocco verticale (`android:screenOrientation="portrait"` in `AndroidManifest.xml`) e usare l'orientamento del sensore. Anteprima mostrata all'utente il 26 novembre (prova con un foglio di stile aggiunto, non nel gioco).

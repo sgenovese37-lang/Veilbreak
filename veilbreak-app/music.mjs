@@ -4,7 +4,7 @@
 // Ogni tema è una funzione che, battuta per battuta, programma gli strumenti; le melodie variano a caso
 // dentro la scala del tema. Si può disattivare a parte dai suoni.
 import { audioContext, audioOutput } from "./audio.mjs";
-import { hz, seeded, envelope, end, strings, vowels, choir, organ, piano, bell, cello, drone, noiseBuffer, noise, wind, riser, thump, heartbeat, tom, impulse } from "./synth.mjs";
+import { hz, seeded, envelope, end, strings, vowels, choir, organ, piano, bell, cello, drone, noiseBuffer, noise, wind, riser, thump, heartbeat, tom, impulse, ostinato, warDrum, clank } from "./synth.mjs";
 
 const key = "veilbreak-music";
 let enabled = true;
@@ -16,22 +16,47 @@ export const musicEnabled = () => enabled;
 const pick = (r, list) => list[Math.floor(r() * list.length)];
 
 export const themes = {
-  // Menu: «Il Velo». Re minore, archi e coro, un carillon stonato, vento.
+  // Menu: «Il Velo» (fase 6, più cupo e ritmato). Re frigio. Ciclo di 16 battute:
+  // 0-3 ostinato e bordone che crescono, 4-11 tamburi da guerra e il tema al violoncello,
+  // 12-15 il tema sale al coro e agli archi con le campane. Il tema è sempre lo stesso: si ricorda.
   menu: {
-    name: "Il Velo", bar: 5.2, volume: 1.25,
-    chords: [[38, 50, 53, 57], [34, 50, 53, 58], [43, 50, 55, 58], [45, 49, 52, 57]],
+    name: "Il Velo", bar: 4, volume: 1.2,
+    chords: [[38, 50, 53, 57], [34, 50, 53, 58], [31, 50, 55, 58], [33, 49, 52, 57]],
+    // Re Fa Mi Re | La Sib La Sol | Fa Mi Re Do# | Re  (durate in ottavi)
+    hook: [[[50, 2], [53, 2], [52, 2], [50, 2]], [[57, 2], [58, 1], [57, 1], [55, 4]], [[53, 2], [52, 2], [50, 2], [49, 2]], [[50, 8]]],
     play(ctx, d, at, bar, s) {
-      const L = this.bar;
+      const L = this.bar, e = L / 8;   // ottavo
+      const phase = bar % 16;
       const chord = this.chords[bar % 4];
-      drone(ctx, d, chord[0], at, L * 1.1, { vol: 0.07 });
-      strings(ctx, d, chord.slice(1), at, L * 1.05, { vol: 0.03, cut: 800 });
-      if (bar % 2 === 1) choir(ctx, d, chord.slice(1).map(n => n + 12), at, L, { vol: 0.035, vowel: "a" });
-      wind(ctx, d, at, L * 1.6, 0.02);
-      // carillon stonato: un motivo di 4 note che ritorna, ogni tanto mutato
-      if (bar % 8 === 0) s.motif = Array.from({ length: 4 }, () => pick(s.r, [74, 77, 76, 81, 82, 79, 73]));
-      if (bar % 4 !== 3) s.motif.forEach((n, i) => { if (s.r() < 0.8) piano(ctx, d, n + (bar % 4 === 1 && i === 3 ? -1 : 0), at + 0.4 + i * L / 5, { vol: 0.035, detune: (s.r() - 0.5) * 30, length: 3 }); });
-      if (bar % 4 === 0) bell(ctx, d, 50, at, { vol: 0.03 });
-      if (bar % 4 === 3) riser(ctx, d, at + L * 0.45, L * 0.55, 0.015);
+      const root = chord[0];
+      drone(ctx, d, root - 12, at, L * 1.1, { vol: 0.09 });
+      // ostinato: radice, radice, ottava, radice, seconda bemolle, radice, quinta, radice
+      const cell = [0, 0, 12, 0, 1, 0, 7, 0];
+      const grow = Math.min(1, 0.45 + phase * 0.15);
+      cell.forEach((iv, i) => ostinato(ctx, d, root + 12 + iv, at + i * e, { vol: (i % 2 ? 0.032 : 0.045) * grow, length: e * 0.9, bright: 500 + 500 * grow }));
+      strings(ctx, d, chord.slice(1), at, L * 1.05, { vol: phase < 4 ? 0.015 : 0.024, cut: 700 });
+      if (phase >= 4) {
+        warDrum(ctx, d, at, 0.45);
+        warDrum(ctx, d, at + 3 * e, 0.28);
+        warDrum(ctx, d, at + 4 * e, 0.38);
+        if (bar % 2 === 1) { warDrum(ctx, d, at + 6 * e, 0.25); warDrum(ctx, d, at + 7 * e, 0.3); }
+        clank(ctx, d, at + 2 * e, 0.012); clank(ctx, d, at + 6 * e, 0.012);
+        // il tema
+        let t = 0;
+        const lift = phase >= 12 ? 12 : 0;
+        for (const [n, len] of this.hook[bar % 4]) {
+          cello(ctx, d, n - 12 + lift, at + t * e, len * e * 1.1, { vol: 0.07 });
+          if (lift) choir(ctx, d, [n + lift], at + t * e, len * e * 1.05, { vol: 0.03, vowel: "a" });
+          t += len;
+        }
+      } else {
+        heartbeat(ctx, d, at, 0.3);
+        if (phase === 3) riser(ctx, d, at + L * 0.4, L * 0.6, 0.025);
+      }
+      if (phase >= 8) choir(ctx, d, chord.slice(1), at, L * 1.05, { vol: 0.028, vowel: "u" });
+      if (phase >= 12 && bar % 2 === 0) bell(ctx, d, 62, at, { vol: 0.03, length: 6 });
+      if (phase === 15) riser(ctx, d, at + L * 0.3, L * 0.7, 0.02);
+      wind(ctx, d, at, L * 1.4, 0.012);
     },
   },
   // Corte di Hollow: lamento gotico in La minore. Basso che scende, organo, coro «u», campana a morto.
@@ -107,6 +132,26 @@ export const themes = {
     },
   },
 };
+
+// Fase 6: anche i temi del tavolo hanno un battito: ostinato grave degli archi sulla radice dell'accordo
+// e tamburi da guerra che entrano dopo le prime battute. Più cupi e più coinvolgenti, stesso carattere.
+const pulseCells = { hollow: [0, 0, 7, 0, 0, 0, 8, 7], neon: [0, 12, 0, 0, 1, 0, 12, 0], saints: [0, 0, 0, 1, 0, 0, 0, 1], undercity: [0, 0, 6, 0, 0, 0, 6, 5] };
+for (const [name, cell] of Object.entries(pulseCells)) {
+  const theme = themes[name];
+  const base = theme.play;
+  theme.play = function (ctx, d, at, bar, s) {
+    base.call(this, ctx, d, at, bar, s);
+    const L = this.bar, e = L / 8;
+    const root = this.chords[bar % 4][0];
+    const grow = Math.min(1, 0.4 + (bar % 16) * 0.12);
+    cell.forEach((iv, i) => ostinato(ctx, d, root + 12 + iv, at + i * e, { vol: (i % 2 ? 0.022 : 0.032) * grow, length: Math.min(0.5, e * 0.85), bright: 450 + 400 * grow }));
+    if (bar % 16 >= 4) {
+      warDrum(ctx, d, at, 0.32);
+      warDrum(ctx, d, at + 4 * e, 0.24);
+      if (bar % 4 === 3) { warDrum(ctx, d, at + 6 * e, 0.2); warDrum(ctx, d, at + 7 * e, 0.26); }
+    }
+  };
+}
 
 // ---------- Mixer: riverbero da cattedrale e compressore ----------
 function mixer(ctx, out, volume) {

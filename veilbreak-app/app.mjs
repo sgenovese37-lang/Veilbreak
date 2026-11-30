@@ -2416,21 +2416,33 @@ function startBrawl(faction) {
 // ---------- Buste ----------
 let shopTab = "buste";
 // Busta decorata: ogni set e ogni fazione ha la sua confezione (colori, simbolo, nome del set).
+// Fase 6: buste in stile «carta da collezione»: cornice del colore della fazione con bordo d'argento,
+// stemma pentagonale in alto a sinistra, ritratto al centro, nastro di pergamena con il nome e gemma.
 const packStyles = {
   busta: { cls: "pack-velo", set: "Il Velo Spezzato", icon: "veil" },
   scorta: { cls: "pack-velo", set: "Il Velo Spezzato", icon: "veil" },
   archivi: { cls: "pack-archivi", set: "Gli Archivi del Velo", icon: "book" },
   leggenda: { cls: "pack-reliquia", set: "Reliquiario Leggendario", icon: "crown" },
 };
+const factionIcon = { hollow: "crown", neon: "bolt", saints: "candle", undercity: "chain" };
 function packVisual(offer, size = "") {
-  const theme = offer?.faction ? heroFor(offer.faction)?.theme : null;
-  const style = offer?.faction ? { cls: `pack-faction pack-${theme}`, set: offer.faction, crest: `assets/eroi/${theme}.webp` } : packStyles[offer?.id] ?? packStyles.busta;
+  const hero = offer?.faction ? heroFor(offer.faction) : null;
+  const theme = hero?.theme ?? null;
+  const style = hero
+    ? { cls: `pack-faction pack-${theme}`, set: offer.faction, icon: factionIcon[theme] ?? "veil", portrait: hero.portrait, scene: `assets/ambientazioni/${theme}.webp` }
+    : packStyles[offer?.id] ?? packStyles.busta;
   const pack = element("div", undefined, `pack ${style.cls} ${size}`.trim());
   pack.setAttribute("aria-hidden", "true");
-  pack.append(element("span", "VEILBREAK", "pack-brand"));
+  if (style.scene) pack.style.setProperty("--scene", `url("${style.scene}")`);
+  const badge = element("span", undefined, "pack-badge");
+  badge.append(icon(style.icon));
+  pack.append(badge, element("span", "VEILBREAK", "pack-brand"));
   const seal = element("div", undefined, "pack-seal");
-  if (style.crest) { const img = element("img"); img.src = style.crest; img.alt = ""; seal.append(img); } else seal.append(icon(style.icon));
-  pack.append(seal, element("span", style.set, "pack-set"), element("i", undefined, "pack-shine"));
+  if (style.portrait) { const img = element("img"); img.src = style.portrait; img.alt = ""; img.decoding = "async"; seal.append(img); }
+  else seal.append(icon(style.icon));
+  const ribbon = element("span", undefined, "pack-ribbon");
+  ribbon.append(element("span", style.set, "pack-set"));
+  pack.append(seal, ribbon, element("i", undefined, "pack-gem"), element("i", undefined, "pack-shine"));
   return pack;
 }
 

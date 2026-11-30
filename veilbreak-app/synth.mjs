@@ -160,3 +160,25 @@ export function impulse(ctx, seconds = 3, decay = 2.2) {
   return buf;
 }
 
+
+// ---------- Fase 6: strumenti per una musica più cupa e ritmata ----------
+// Archi staccati gravi (l'«ostinato» dei trailer epici): due seghe leggermente scordate, filtro che si chiude subito.
+export function ostinato(ctx, dest, n, at, { vol = 0.05, length = 0.32, bright = 900 } = {}) {
+  const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 3;
+  f.frequency.setValueAtTime(bright, at); f.frequency.exponentialRampToValueAtTime(180, at + length);
+  const g = envelope(ctx, at, 0.008, length * 0.25, length * 0.75, vol);
+  f.connect(g).connect(dest);
+  for (const d of [-8, 7]) {
+    const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz(n); o.detune.value = d;
+    o.connect(f); o.start(at); o.stop(at + length + 0.15);
+  }
+}
+// Tamburo da guerra profondo (taiko): colpo grave lungo + pelle.
+export function warDrum(ctx, dest, at, vol = 0.5) {
+  thump(ctx, dest, at, { vol, from: 85, to: 40, length: 1.1 });
+  noise(ctx, dest, at, 0.18, { type: "lowpass", from: 1400, to: 250, vol: vol * 0.22, attack: 0.003, release: 0.15 });
+}
+// Colpo metallico secco sui tempi deboli (catene, incudine lontana).
+export function clank(ctx, dest, at, vol = 0.02) {
+  noise(ctx, dest, at, 0.12, { type: "bandpass", from: 3200, to: 2600, q: 9, vol, attack: 0.002, release: 0.1 });
+}

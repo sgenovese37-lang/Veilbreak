@@ -1023,10 +1023,10 @@ h1.logo {
   transform: scale(.93); transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, filter .3s;
   filter: saturate(.75) brightness(.8);
 }
-.hero-choice[data-faction="Corte di Hollow"] { --accent: #b48cff; }
-.hero-choice[data-faction="Patto Neon"] { --accent: #ff4fd8; }
-.hero-choice[data-faction="Senza Santi"] { --accent: #ffcf6a; }
-.hero-choice[data-faction="Sottocittà"] { --accent: #7ee08a; }
+.hero-choice[data-faction="Corte di Hollow"] { --accent: #9b5cf0; }
+.hero-choice[data-faction="Patto Neon"] { --accent: #3d7bff; }
+.hero-choice[data-faction="Senza Santi"] { --accent: #e0323c; }
+.hero-choice[data-faction="Sottocittà"] { --accent: #4caf3a; }
 .hero-choice .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; border-radius: 0; transition: transform 4s ease-out; }
 .hero-choice::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0000 35%, #07060acc 66%, #07060a 100%); pointer-events: none; }
 .hero-choice .crest { position: absolute; z-index: 2; top: .55rem; left: .55rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; box-shadow: 0 0 0 1px var(--accent), 0 0 .8rem #000; }
@@ -1908,11 +1908,11 @@ nav.dock .nav-badge { position: absolute; top: .15rem; left: calc(50% + .45rem);
 .update-card .update-later { min-height: 2.4rem; background: none; box-shadow: none; color: var(--muted, #9d8f84); }
 
 /* ---------- Fase 6: ogni fazione ha il suo colore ---------- */
-:root { --c-hollow: #a97cff; --c-neon: #ff3fc8; --c-santi: #f2c14e; --c-sotto: #59d46b; --c-venezia: #3fc7d9; }
-[data-faction="Corte di Hollow"] { --fc: var(--c-hollow); --fc-dark: #2b1752; }
-[data-faction="Patto Neon"] { --fc: var(--c-neon); --fc-dark: #4a0d3c; }
-[data-faction="Senza Santi"] { --fc: var(--c-santi); --fc-dark: #4a3510; }
-[data-faction="Sottocittà"] { --fc: var(--c-sotto); --fc-dark: #123d1b; }
+:root { --c-hollow: #9b5cf0; --c-neon: #3d7bff; --c-santi: #e0323c; --c-sotto: #4caf3a; --c-venezia: #b9c4d0; }
+[data-faction="Corte di Hollow"] { --fc: var(--c-hollow); --fc-dark: #2a1250; }
+[data-faction="Patto Neon"] { --fc: var(--c-neon); --fc-dark: #0c1f55; }
+[data-faction="Senza Santi"] { --fc: var(--c-santi); --fc-dark: #4e0a10; }
+[data-faction="Sottocittà"] { --fc: var(--c-sotto); --fc-dark: #123a12; }
 /* carte in Collezione, mazzi e buste: bordo e alone del colore della fazione */
 .cards .card[data-faction] { box-shadow: 0 0 0 2px var(--fc), 0 0 .9rem color-mix(in srgb, var(--fc) 45%, transparent); }
 .card-face[data-faction] .type-band { box-shadow: inset 0 -2px 0 var(--fc), inset 0 2px 0 var(--fc); }
@@ -1955,3 +1955,63 @@ nav.dock .nav-badge { position: absolute; top: .15rem; left: calc(50% + .45rem);
 .my-deck[data-faction] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fc) 70%, transparent); }
 .my-deck[data-faction] strong { color: color-mix(in srgb, var(--fc) 60%, #fff); }
 .adapt-note { display: block; margin: -.2rem 0 .6rem; font-size: .78rem; color: var(--muted); text-align: center; }
+
+/* ---------- Fase 6: buste in stile carta da collezione (cornice colorata, argento, stemma, nastro) ---------- */
+.pack { --c: #7a1a2a; --c-dark: #1a0710; --metal: #d9dde3; --metal-dark: #5d636c; --ink: #2a1a0e;
+  padding: 0; display: block; border-radius: .7rem; overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 55%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, transparent), color-mix(in srgb, var(--c-dark) 85%, transparent)),
+    var(--scene, none) center / cover,
+    linear-gradient(160deg, var(--c), var(--c-dark));
+  box-shadow:
+    inset 0 0 0 .22rem var(--c), inset 0 0 0 .3rem var(--metal), inset 0 0 0 .38rem var(--metal-dark),
+    inset 0 0 1.6rem #000a, 0 0 0 1px #000, 0 .6rem 1.4rem #000c, 0 0 1.4rem color-mix(in srgb, var(--c) 40%, transparent); }
+.pack::before { content: ""; position: absolute; inset: .38rem; height: auto; z-index: 1; border-radius: .45rem; pointer-events: none; background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metal) 60%, transparent); }
+.pack::after { display: none; }
+.pack-brand { position: absolute; top: 5%; left: 0; right: 0; text-align: center; z-index: 2; font: 700 .5rem/1 var(--display); letter-spacing: .28em;
+  color: var(--metal); text-shadow: 0 1px 2px #000, 0 0 .4rem #000; }
+/* stemma pentagonale in alto a sinistra, con bordo d'argento */
+.pack-badge { position: absolute; top: 4%; left: 6%; z-index: 3; width: 24%; aspect-ratio: 1; display: grid; place-items: center;
+  clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); background: linear-gradient(160deg, #ffffff, var(--metal) 40%, var(--metal-dark)); }
+.pack-badge::before { content: ""; position: absolute; inset: 9%; clip-path: inherit; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 70%, #fff 10%), var(--c-dark)); }
+.pack-badge svg { position: relative; width: 52%; height: 52%; color: #fff; filter: drop-shadow(0 0 .25rem #fff8); }
+/* ritratto al centro, in un medaglione d'argento */
+.pack-seal { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 2; width: 64%; aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 60%, #000), #07050a 80%);
+  box-shadow: 0 0 0 2px var(--metal), 0 0 0 4px var(--metal-dark), 0 0 1.2rem #000, 0 0 1.6rem color-mix(in srgb, var(--c) 60%, transparent); }
+.pack-seal img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 50%; }
+.pack-seal svg { width: 55%; height: 55%; color: #fff; filter: drop-shadow(0 0 .6rem var(--c)); }
+/* nastro di pergamena con il nome */
+.pack-ribbon { position: absolute; left: 4%; right: 4%; bottom: 13%; z-index: 3; display: grid; place-items: center; min-height: 15%; padding: .15rem 12%;
+  clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%, 8% 50%);
+  background: linear-gradient(180deg, #fbf1dc, #e6d2ac 55%, #c9ae7e); box-shadow: inset 0 0 .4rem #7a5a2a; }
+.pack-ribbon .pack-set { color: var(--ink); text-shadow: none; font: 800 .6rem/1.05 var(--display); letter-spacing: .03em; text-transform: uppercase; }
+/* gemma a rombo sotto il nastro */
+.pack-gem { position: absolute; left: 50%; bottom: 5.5%; z-index: 3; width: 7%; aspect-ratio: 1; transform: translateX(-50%) rotate(45deg);
+  background: linear-gradient(135deg, #fff, var(--c) 45%, var(--c-dark)); box-shadow: 0 0 0 1.5px var(--metal), 0 0 .5rem var(--c); }
+.pack-shine { z-index: 4; }
+/* colori: come le carte dell'immagine di riferimento */
+.pack-saints { --c: #c8202c; --c-dark: #3a050a; }
+.pack-neon { --c: #2a63e8; --c-dark: #08133d; }
+.pack-undercity { --c: #3f9a2e; --c-dark: #0b2a0a; }
+.pack-hollow { --c: #8a46e0; --c-dark: #200b44; }
+.pack-velo { --c: #5a1022; --c-dark: #0d0508; --metal: #f0c27b; --metal-dark: #6b4416; }
+.pack-archivi { --c: #157a7a; --c-dark: #031a1c; }
+.pack-reliquia { --c: #c9921e; --c-dark: #3a2304; --metal: #fff0c0; --metal-dark: #8a6420; }
+.pack.big .pack-brand { font-size: .62rem; } .pack.big .pack-set { font-size: .78rem; }
+.pack.offer-art .pack-brand { font-size: .34rem; letter-spacing: .18em; } .pack.offer-art .pack-set { font-size: .44rem; }
+.pack.offer-art .pack-ribbon { padding: .05rem 10%; }
+.pack-art.ready .pack.big { box-shadow: inset 0 0 0 .22rem var(--c), inset 0 0 0 .3rem var(--metal), inset 0 0 0 .38rem var(--metal-dark),
+  inset 0 0 1.6rem #000a, 0 1rem 2rem #000, 0 0 2.6rem color-mix(in srgb, var(--c) 70%, #ff8a3d); }
+
+/* ---------- Fase 6: schede delle fazioni nello stesso stile ---------- */
+.my-deck[data-faction] { background: linear-gradient(160deg, color-mix(in srgb, var(--fc) 38%, #120e14), var(--fc-dark) 70%, #0b080c) !important;
+  box-shadow: inset 0 0 0 2px var(--fc), inset 0 0 0 3px #d9dde3aa, 0 .4rem 1rem #000a, 0 0 1rem color-mix(in srgb, var(--fc) 30%, transparent) !important; }
+.my-deck[data-faction] strong { color: #fff; text-shadow: 0 1px 2px #000; }
+.my-deck[data-faction] .my-deck-face img { box-shadow: 0 0 0 2px #d9dde3, 0 0 0 4px var(--fc); }
+.hero-choice[data-faction] { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px #d9dde388; }
+.pack-brand { left: 30%; right: 5%; top: 7%; }
+.pack-badge { width: 26%; }

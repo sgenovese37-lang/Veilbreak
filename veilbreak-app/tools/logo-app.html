@@ -1,0 +1,35 @@
+<!doctype html><html><head><style>html,body{margin:0;background:transparent}svg{display:block}</style></head><body>
+<svg id="art" width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#5a1030"/><stop offset=".55" stop-color="#22071a"/><stop offset="1" stop-color="#07040a"/></radialGradient>
+  <radialGradient id="glow" cx="50%" cy="48%" r="45%"><stop offset="0" stop-color="#c77dff" stop-opacity=".75"/><stop offset=".5" stop-color="#7b2cbf" stop-opacity=".25"/><stop offset="1" stop-color="#7b2cbf" stop-opacity="0"/></radialGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#cfd5dc"/><stop offset=".6" stop-color="#7d848d"/><stop offset="1" stop-color="#e6eaee"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".35" stop-color="#f0c27b"/><stop offset=".7" stop-color="#b0742a"/><stop offset="1" stop-color="#6b4416"/></linearGradient>
+  <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c0d24"/><stop offset="1" stop-color="#12040c"/></linearGradient>
+  <linearGradient id="crack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#e2b8ff"/><stop offset="1" stop-color="#9d4edd"/></linearGradient>
+  <filter id="blur" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity=".8"/></filter>
+</defs>
+<g id="bgLayer"><rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="512" cy="490" r="420" fill="url(#glow)"/></g>
+<g id="emblem" filter="url(#shadow)">
+  <!-- pentagono: argento esterno, oro, interno scuro -->
+  <polygon points="512,150 852,398 722,800 302,800 172,398" fill="url(#silver)"/>
+  <polygon points="512,178 824,406 702,776 322,776 200,406" fill="url(#gold)"/>
+  <polygon points="512,204 798,414 684,752 340,752 226,414" fill="url(#inner)"/>
+  <polygon points="512,204 798,414 684,752 340,752 226,414" fill="url(#glow)" opacity=".9"/>
+  <!-- filigrana -->
+  <g fill="none" stroke="#f0c27b" stroke-opacity=".35" stroke-width="3">
+    <path d="M300 430 Q512 330 724 430"/><path d="M340 700 Q512 760 684 700"/>
+  </g>
+  <!-- la V -->
+  <path d="M318 330 L436 330 L512 590 L588 330 L706 330 L548 720 L476 720 Z" fill="url(#gold)" stroke="#3a1a06" stroke-width="8" stroke-linejoin="round"/>
+  <!-- crepa di luce del Velo: prima il solco scuro, poi la luce -->
+  <path d="M512 238 L498 330 L530 392 L494 470 L528 548 L500 640 L518 760" fill="none" stroke="#12040c" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M512 238 L498 330 L530 392 L494 470 L528 548 L500 640 L518 760" fill="none" stroke="#c77dff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" filter="url(#blur)" opacity=".95"/>
+  <path d="M512 238 L498 330 L530 392 L494 470 L528 548 L500 640 L518 760" fill="none" stroke="url(#crack)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M530 392 L566 410 M494 470 L460 488 M528 548 L556 572" stroke="#e2b8ff" stroke-width="4" stroke-linecap="round"/>
+  <!-- gemma -->
+  <g transform="translate(512 806) rotate(45)"><rect x="-34" y="-34" width="68" height="68" fill="url(#silver)"/><rect x="-24" y="-24" width="48" height="48" fill="#9d4edd"/><rect x="-24" y="-24" width="24" height="24" fill="#e2b8ff" opacity=".7"/></g>
+</g>
+</svg></body></html>
