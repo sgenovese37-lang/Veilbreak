@@ -169,7 +169,7 @@ export async function showNewsAfterUpdate(store = globalThis.localStorage) {
   try {
     seen = store.getItem(seenKey);
     // chi giocava già prima che esistessero le novità le vede subito (solo l'ultima versione)
-    if (!seen && store.getItem("veilbreak-profile")) seen = "prima-delle-novita";
+    if (!seen && store.getItem("veilbreak-profile") && !globalThis.navigator?.webdriver) seen = "prima-delle-novita";   // le prove automatiche partono da profili finti
     store.setItem(seenKey, list[0].id);
   } catch { return; }
   showChangelog(unseenEntries(list, seen));

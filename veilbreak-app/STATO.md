@@ -130,6 +130,10 @@ Riepilogo per riprendere il lavoro in una nuova sessione.
 - Prima dell'aggiornamento: il popup AGGIORNA ORA elenca «Cosa cambia» (APK: dalle note della release, scritte dalla compilazione con le righe «### id · titolo» e «- voce»; web: novita.json letto dalla rete). Si mostrano solo le versioni dopo quella installata.
 - Dopo l'aggiornamento: «Novità di questa versione» una volta sola; Impostazioni → «Novità» per rileggere le ultime 5.
 
+## Web app su GitHub Pages (30 novembre)
+- Il workflow `.github/workflows/pagine.yml` pubblica la web app nel ramo `gh-pages` a ogni push (stessi file dell'APK, senza test/strumenti/documenti). Indirizzo: https://sgenovese37-lang.github.io/Veilbreak/ (l'utente deve attivare una volta Settings → Pages → Deploy from a branch → gh-pages / root).
+- Un amico dell'utente gioca da iPhone (Safari): classe `ios` sull'html (niente sfocature né braci), icona 180 e meta per «Aggiungi alla schermata Home».
+
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
 2. **Fase 6 · gioco in orizzontale (richiesta del 26 novembre, da fare la settimana dopo)**: il gioco deve seguire la rotazione automatica del telefono, come i grandi giochi di carte; tutto (partita e menu) impaginato anche in orizzontale. In partita: eroi al centro in alto e in basso, i due campi al centro, mano in basso a ventaglio, Essenza e mazzo ai lati, pulsante «Fine turno» a destra. Togliere il blocco verticale (`android:screenOrientation="portrait"` in `AndroidManifest.xml`) e usare l'orientamento del sensore. Anteprima mostrata all'utente il 26 novembre (prova con un foglio di stile aggiunto, non nel gioco).

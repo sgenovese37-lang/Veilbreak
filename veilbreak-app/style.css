@@ -2046,3 +2046,11 @@ body.energy-save .aim-line, body.energy-save .aim-ring { animation: none !import
 .hand-card:disabled:not(.discardable) { filter: brightness(.42) saturate(.35) !important; }
 .hand-card.playable[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffd36a, 0 0 1.4rem #ffb23dcc !important; transform: translateY(-.6rem) scale(1.06); }
 body.energy-save .hand-card.playable { animation: none; }
+
+/* ---------- Fase 6: iPhone (Safari) ----------
+   Le sfocature dietro i pannelli e le braci animate pesano molto su Safari e possono farlo ricaricare:
+   su iPhone e iPad si usano sfondi pieni al loro posto. */
+html.ios *, html.ios *::before, html.ios *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.ios .topstrip, html.ios nav.dock { background: #0d0b10f2 !important; }
+html.ios #embers { display: none; }
+html.ios .backdrop .fog { animation: none; opacity: .5; }

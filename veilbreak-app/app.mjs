@@ -161,7 +161,7 @@ const saverKey = "veilbreak-risparmio";
 let autoSaver = false;
 // Fase 6: anche sui telefoni lenti (poca memoria, o immagini al secondo molto basse nei primi secondi).
 const slowKey = "veilbreak-telefono-lento";
-const weakDevice = () => (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+const weakDevice = () => (document.documentElement.classList.contains("ios") && Math.min(screen.width, screen.height) < 380) || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
 let slowPhone = (() => { try { return localStorage.getItem(slowKey) === "1"; } catch { return false; } })() || weakDevice();
 const energySaver = () => { try { const v = localStorage.getItem(saverKey); return v === "on" || (v !== "off" && (autoSaver || slowPhone)); } catch { return autoSaver || slowPhone; } };
 function applySaver() { document.body.classList.toggle("energy-save", energySaver()); }

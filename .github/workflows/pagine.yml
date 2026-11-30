@@ -1,0 +1,57 @@
+name: Web app su GitHub Pages
+
+# Pubblica la web app (la stessa dell'APK) nel ramo «gh-pages»: GitHub Pages la serve su
+# https://sgenovese37-lang.github.io/Veilbreak/ . Ogni versione nuova arriva ai giocatori con il popup AGGIORNA ORA.
+on:
+  push:
+    paths:
+      - "veilbreak-app/**"
+      - ".github/workflows/pagine.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pagine
+  cancel-in-progress: true
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test del motore di gioco
+        working-directory: veilbreak-app
+        run: node --test tests/*.test.mjs
+
+      - name: Prepara i file del sito
+        run: |
+          mkdir sito
+          cd veilbreak-app
+          for f in *; do
+            case "$f" in tests|tools|*.md) continue ;; esac
+            cp -r "$f" ../sito/
+          done
+          cd ../sito
+          touch .nojekyll
+          echo "{\"version\":\"web-${GITHUB_RUN_NUMBER}\"}" > versione-web.json
+          du -sh .
+
+      - name: Pubblica nel ramo gh-pages
+        working-directory: sito
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Web app da ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

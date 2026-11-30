@@ -7,13 +7,20 @@
   <meta name="theme-color" content="#101114">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icone/icona-192.png">
-  <link rel="apple-touch-icon" href="./assets/icone/icona-192.png">
+  <link rel="apple-touch-icon" href="./assets/icone/icona-180.png">
+  <!-- iPhone: «Aggiungi alla schermata Home» apre il gioco a tutto schermo, come un'app -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="VEILBREAK">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <!-- copertina di avvio: copre la pagina finché il gioco non ha costruito l'interfaccia (niente lampo del modulo grezzo) -->
   <style>
     #boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #1d1022, #07060a 70%); transition: opacity .35s; }
     #boot b { font: 900 2.4rem/1 Georgia, serif; letter-spacing: .18em; color: #d9a35f; text-shadow: 0 0 1.2rem #b06a2a88; }
     #boot.gone { opacity: 0; pointer-events: none; }
   </style>
+  <script>/* iPhone e iPad: si alleggeriscono gli effetti più pesanti per Safari */
+    if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) document.documentElement.classList.add("ios");</script>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
 </head>
