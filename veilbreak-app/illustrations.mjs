@@ -1868,6 +1868,798 @@ export const illustrations = {
         8.0
       ]
     }
+  },
+  "91": {
+    "card": "Gondoliere degli Annegati",
+    "src": "assets/carte-pulite/91-gondoliere-degli-annegati.webp",
+    "thumb": "assets/miniature/91-gondoliere-degli-annegati.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "92": {
+    "card": "Pantegana dei Canali",
+    "src": "assets/carte-pulite/92-pantegana-dei-canali.webp",
+    "thumb": "assets/miniature/92-pantegana-dei-canali.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "93": {
+    "card": "Bauta Silenziosa",
+    "src": "assets/carte-pulite/93-bauta-silenziosa.webp",
+    "thumb": "assets/miniature/93-bauta-silenziosa.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "94": {
+    "card": "Merlettaia di Burano",
+    "src": "assets/carte-pulite/94-merlettaia-di-burano.webp",
+    "thumb": "assets/miniature/94-merlettaia-di-burano.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "95": {
+    "card": "Spruzzo di Laguna",
+    "src": "assets/carte-pulite/95-spruzzo-di-laguna.webp",
+    "thumb": "assets/miniature/95-spruzzo-di-laguna.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "96": {
+    "card": "Marionetta Tarlata",
+    "src": "assets/carte-pulite/96-marionetta-tarlata.webp",
+    "thumb": "assets/miniature/96-marionetta-tarlata.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "97": {
+    "card": "Musico del Ridotto",
+    "src": "assets/carte-pulite/97-musico-del-ridotto.webp",
+    "thumb": "assets/miniature/97-musico-del-ridotto.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "98": {
+    "card": "Lumini sull’Acqua",
+    "src": "assets/carte-pulite/98-lumini-sullacqua.webp",
+    "thumb": "assets/miniature/98-lumini-sullacqua.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "99": {
+    "card": "Sanguisuga delle Fondamenta",
+    "src": "assets/carte-pulite/99-sanguisuga-delle-fondamenta.webp",
+    "thumb": "assets/miniature/99-sanguisuga-delle-fondamenta.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "100": {
+    "card": "Colombina dal Sorriso Cucito",
+    "src": "assets/carte-pulite/100-colombina-dal-sorriso-cucito.webp",
+    "thumb": "assets/miniature/100-colombina-dal-sorriso-cucito.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "101": {
+    "card": "Annegata del Pozzo",
+    "src": "assets/carte-pulite/101-annegata-del-pozzo.webp",
+    "thumb": "assets/miniature/101-annegata-del-pozzo.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "102": {
+    "card": "Scambio di Volti",
+    "src": "assets/carte-pulite/102-scambio-di-volti.webp",
+    "thumb": "assets/miniature/102-scambio-di-volti.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "103": {
+    "card": "Ormeggio Maledetto",
+    "src": "assets/carte-pulite/103-ormeggio-maledetto.webp",
+    "thumb": "assets/miniature/103-ormeggio-maledetto.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "104": {
+    "card": "Pescatore di Ossa",
+    "src": "assets/carte-pulite/104-pescatore-di-ossa.webp",
+    "thumb": "assets/miniature/104-pescatore-di-ossa.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "105": {
+    "card": "Arlecchino Spezzato",
+    "src": "assets/carte-pulite/105-arlecchino-spezzato.webp",
+    "thumb": "assets/miniature/105-arlecchino-spezzato.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "106": {
+    "card": "Marea di Mezzanotte",
+    "src": "assets/carte-pulite/106-marea-di-mezzanotte.webp",
+    "thumb": "assets/miniature/106-marea-di-mezzanotte.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "107": {
+    "card": "Burattinaio di Rialto",
+    "src": "assets/carte-pulite/107-burattinaio-di-rialto.webp",
+    "thumb": "assets/miniature/107-burattinaio-di-rialto.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "108": {
+    "card": "Ladro di Volti",
+    "src": "assets/carte-pulite/108-ladro-di-volti.webp",
+    "thumb": "assets/miniature/108-ladro-di-volti.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "109": {
+    "card": "Gondola Funebre",
+    "src": "assets/carte-pulite/109-gondola-funebre.webp",
+    "thumb": "assets/miniature/109-gondola-funebre.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "110": {
+    "card": "Cantante del Teatro Allagato",
+    "src": "assets/carte-pulite/110-cantante-del-teatro-allagato.webp",
+    "thumb": "assets/miniature/110-cantante-del-teatro-allagato.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "111": {
+    "card": "Murena del Rio",
+    "src": "assets/carte-pulite/111-murena-del-rio.webp",
+    "thumb": "assets/miniature/111-murena-del-rio.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "112": {
+    "card": "Marionetta di Bronzo",
+    "src": "assets/carte-pulite/112-marionetta-di-bronzo.webp",
+    "thumb": "assets/miniature/112-marionetta-di-bronzo.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "113": {
+    "card": "Specchio di Murano",
+    "src": "assets/carte-pulite/113-specchio-di-murano.webp",
+    "thumb": "assets/miniature/113-specchio-di-murano.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "114": {
+    "card": "Il Gran Ballo in Maschera",
+    "src": "assets/carte-pulite/114-il-gran-ballo-in-maschera.webp",
+    "thumb": "assets/miniature/114-il-gran-ballo-in-maschera.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "115": {
+    "card": "Ondata dei Canali",
+    "src": "assets/carte-pulite/115-ondata-dei-canali.webp",
+    "thumb": "assets/miniature/115-ondata-dei-canali.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "116": {
+    "card": "Cortigiana delle Maree",
+    "src": "assets/carte-pulite/116-cortigiana-delle-maree.webp",
+    "thumb": "assets/miniature/116-cortigiana-delle-maree.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "117": {
+    "card": "Campanile Sommerso",
+    "src": "assets/carte-pulite/117-campanile-sommerso.webp",
+    "thumb": "assets/miniature/117-campanile-sommerso.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "118": {
+    "card": "La Sposa del Canale",
+    "src": "assets/carte-pulite/118-la-sposa-del-canale.webp",
+    "thumb": "assets/miniature/118-la-sposa-del-canale.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "119": {
+    "card": "Il Gran Ballo dei Morti",
+    "src": "assets/carte-pulite/119-il-gran-ballo-dei-morti.webp",
+    "thumb": "assets/miniature/119-il-gran-ballo-dei-morti.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "120": {
+    "card": "Il Leviatano della Laguna",
+    "src": "assets/carte-pulite/120-il-leviatano-della-laguna.webp",
+    "thumb": "assets/miniature/120-il-leviatano-della-laguna.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "121": {
+    "card": "La Dogaressa Annegata",
+    "src": "assets/carte-pulite/121-la-dogaressa-annegata.webp",
+    "thumb": "assets/miniature/121-la-dogaressa-annegata.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "122": {
+    "card": "Marionetta",
+    "src": "assets/carte-pulite/122-marionetta.webp",
+    "thumb": "assets/miniature/122-marionetta.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
+  },
+  "123": {
+    "card": "Maschera",
+    "src": "assets/carte-pulite/123-maschera.webp",
+    "thumb": "assets/miniature/123-maschera.webp",
+    "pack": "illustrazioni-91-123",
+    "illustratedFaction": "Carnevale degli Annegati",
+    "differences": [],
+    "original": null,
+    "correction": null,
+    "circles": {
+      "att": [
+        23.4,
+        90.2
+      ],
+      "dif": [
+        76.7,
+        90.2
+      ],
+      "cost": [
+        87.9,
+        8.3
+      ]
+    }
   }
 };
 

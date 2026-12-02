@@ -192,6 +192,8 @@ export function cardVoice(ctx, d, card, event, at) {
     else if (faction === "Patto Neon") { crackle(ctx, d, at, 0.35, 0.1); zap(ctx, d, at, base, 0.4, { glide: 3 }); }
     else if (faction === "Senza Santi") choir(ctx, d, [base + 12, base + 15, base + 19], at, big ? 1.6 : 0.9, { vol: 0.06, vowel: seed % 2 ? "a" : "o" });
     else if (faction === "Sottocittà") { growl(ctx, d, at, base - 12, 0.6, { vol: 0.16 }); drip(ctx, d, at + 0.35, 86 + seed % 6); }
+    // Carnevale: carillon stonato e acqua che si chiude
+    else if (faction === "Carnevale degli Annegati") { [0, 3, 7].forEach((n, i) => bell(ctx, d, base + 24 + n, at + i * 0.09, { vol: 0.03, length: 1.6 })); drip(ctx, d, at + 0.3, 80 + seed % 6); }
     else effects.summon(ctx, d, at);
   } else if (event === "attack") {
     // Fase 5: attacchi più "fisici" e diversi per fazione. Prima lo slancio (aria che sale), poi la firma
@@ -214,6 +216,10 @@ export function cardVoice(ctx, d, card, event, at) {
       // ringhio corto e artigli che graffiano
       growl(ctx, d, at, base - 10, 0.3, { vol: 0.14, drop: 0.7 });
       for (let i = 0; i < 3; i++) noise(ctx, d, at + 0.08 + i * 0.05, 0.06, { type: "bandpass", from: 1800, to: 3600, q: 5, vol: 0.07, attack: 0.004, release: 0.05 });
+    } else if (faction === "Carnevale degli Annegati") {
+      // risata sotto la maschera e uno schizzo d'acqua
+      choir(ctx, d, [base + 19, base + 22], at + 0.03, 0.22, { vol: 0.04, vowel: "o" });
+      noise(ctx, d, at + 0.1, 0.25, { type: "bandpass", from: 1400, to: 600, q: 3, vol: 0.07, attack: 0.01, release: 0.2 });
     } else slash(ctx, d, at, big ? 0.28 : 0.22);
   } else if (event === "hurt") {
     impact(ctx, d, at, { weight: big ? 0.9 : 0.7 });

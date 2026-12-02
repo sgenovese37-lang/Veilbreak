@@ -131,6 +131,28 @@ export const themes = {
       for (let i = 0; i < 2; i++) if (s.r() < 0.7) piano(ctx, d, pick(s.r, [86, 88, 91, 93]), at + s.r() * L, { vol: 0.02, length: 1.2 });
     },
   },
+  // Fase 6 · Carnevale degli Annegati: «Teatro Allagato», un valzer cupo in Sol minore (3/4).
+  // Basso sul primo tempo, accordo pizzicato sul secondo e terzo, carillon stonato con il tema, coro ogni 8 battute.
+  venice: {
+    name: "Teatro Allagato", bar: 2.4, volume: 1.25,
+    chords: [[43, 55, 58, 62], [36, 55, 60, 63], [38, 54, 57, 62], [43, 55, 58, 62], [39, 55, 58, 63], [36, 55, 60, 63], [38, 54, 57, 60], [43, 55, 58, 62]],
+    // il tema del valzer: tre note per battuta (0 = pausa)
+    tune: [[74, 73, 74], [75, 74, 72], [74, 70, 69], [67, 0, 0], [70, 72, 74], [75, 79, 75], [74, 72, 69], [67, 0, 0]],
+    play(ctx, d, at, bar, s) {
+      const L = this.bar, e = L / 3;
+      const i = bar % 8;
+      const chord = this.chords[i];
+      cello(ctx, d, chord[0], at, e * 1.3, { vol: 0.07 });
+      for (const beat of [1, 2]) for (const n of chord.slice(1)) ostinato(ctx, d, n, at + beat * e, { vol: 0.013, length: e * 0.7, bright: 1400 });
+      drone(ctx, d, chord[0] - 12, at, L * 1.05, { vol: 0.05 });
+      const phrase = Math.floor(bar / 8) % 2;   // la seconda volta il tema sale di un'ottava, più spettrale
+      this.tune[i].forEach((n, k) => { if (n) piano(ctx, d, n + phrase * 12, at + k * e, { vol: 0.04, detune: (s.r() - 0.5) * 25, length: 2.2 }); });
+      if (i === 0) bell(ctx, d, 55, at, { vol: 0.03, length: 7 });
+      if (bar % 16 >= 8) choir(ctx, d, chord.slice(1), at, L * 1.05, { vol: 0.025, vowel: "u" });
+      if (i === 7) riser(ctx, d, at + L * 0.4, L * 0.6, 0.015);
+      if (bar % 2) noise(ctx, d, at, L * 1.2, { type: "lowpass", from: 260, to: 420, q: 2, vol: 0.02 });   // acqua che sciaborda
+    },
+  },
 };
 
 // Fase 6: anche i temi del tavolo hanno un battito: ostinato grave degli archi sulla radice dell'accordo

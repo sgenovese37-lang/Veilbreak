@@ -157,8 +157,11 @@ export function startAmbience(theme) {
     } else if (theme === "undercity") {  // galleria: rombo e gocce
       loopNoise(0.12, "lowpass", 180); drone(41, "sine", 0.08);
       tick = () => { ping(900 + Math.random() * 600, 0.12, 0.05); };
+    } else if (theme === "venice") {     // teatro allagato: acqua che sciaborda e un carillon lontano
+      loopNoise(0.08, "lowpass", 300); drone(49, "sine", 0.05);
+      tick = () => { if (Math.random() < 0.6) ping(1174.7 + Math.random() * 40, 1.6, 0.012, "triangle"); };
     }
-    const timer = tick ? setInterval(() => { if (enabled) tick(); }, theme === "undercity" ? 2300 : theme === "neon" ? 1700 : 7000) : null;
+    const timer = tick ? setInterval(() => { if (enabled) tick(); }, theme === "undercity" ? 2300 : theme === "neon" ? 1700 : theme === "venice" ? 4200 : 7000) : null;
     ambience = { bus, nodes, timer, ctx };
   } catch { ambience = null; }
 }

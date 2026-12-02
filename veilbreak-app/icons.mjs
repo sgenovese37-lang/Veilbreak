@@ -25,6 +25,9 @@ const paths = {
   heart: '<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" fill-opacity=".25"/>',
   crown: '<path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z" fill="currentColor" fill-opacity=".2"/><path d="M4 21h16"/>',
   play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" fill-opacity=".2"/>',
+  // Fase 6 · Carnevale: maschera veneziana e onde dell'Acqua alta
+  mask: '<path d="M3 8c3-1.5 6-1.8 9-.6 3-1.2 6-.9 9 .6-.3 5-3.2 8.6-6.4 8.6-1.2 0-1.9-.9-2.6-2.1-.7 1.2-1.4 2.1-2.6 2.1C6.2 16.6 3.3 13 3 8z" fill="currentColor" fill-opacity=".2"/><path d="M6.5 10.5c.8-.7 2-.8 3 0M14.5 10.5c1-.8 2.2-.7 3 0"/>',
+  wave: '<path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/><path d="M2 14c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/><path d="M2 19c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/>',
 };
 
 export function icon(name, cls = "ico") {

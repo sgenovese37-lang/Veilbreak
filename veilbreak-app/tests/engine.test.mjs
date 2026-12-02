@@ -24,18 +24,20 @@ test("le otto creature del LEGGIMI hanno tipo, Attacco e Difesa del catalogo", (
   }
 });
 
-test("il catalogo ha 90 carte (due set) con tipi validi e statistiche per tutte le creature", () => {
-  assert.equal(cards.length, 90);
-  assert.deepEqual(new Set(cards.map(c => c.id)).size, 90);
+test("il catalogo ha 120 carte (tre set) con tipi validi e statistiche per tutte le creature", () => {
+  assert.equal(cards.length, 120);
+  assert.deepEqual(new Set(cards.map(c => c.id)).size, 120);
   for (const card of cards) {
     assert.ok(["Creatura", "Incantesimo", "Artefatto", "Segreto"].includes(card.type), `${card.id} ${card.type}`);
     if (card.type === "Creatura") assert.ok(Number.isInteger(card.attack) && Number.isInteger(card.health), card.name);
   }
-  for (const faction of factions) assert.equal(cards.filter(c => c.faction === faction && !c.set).length, 15);
-  assert.deepEqual(factions.map(f => cards.filter(c => c.faction === f && c.set === 2).length), [8, 7, 8, 7]);
+  const original = factions.slice(0, 4);
+  for (const faction of original) assert.equal(cards.filter(c => c.faction === faction && !c.set).length, 15);
+  assert.deepEqual(original.map(f => cards.filter(c => c.faction === f && c.set === 2).length), [8, 7, 8, 7]);
+  assert.equal(cards.filter(c => c.faction === "Carnevale degli Annegati" && c.set === 3).length, 30, "Venezia Sommersa: 30 carte");
 });
 
-test("ogni carta (90, due set) ha la sua illustrazione collegata per ID e i file esistono", () => {
+test("ogni carta (120, tre set) ha la sua illustrazione collegata per ID e i file esistono", () => {
   for (const card of cards) {
     const art = illustrations[card.id];
     assert.ok(art, `illustrazione mancante per ${card.id}`);

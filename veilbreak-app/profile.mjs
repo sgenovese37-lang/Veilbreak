@@ -113,6 +113,7 @@ export const packOffers = [
   { id: "busta", name: "Busta del Velo", text: "5 carte di tutte le fazioni.", price: packPrice, count: 1 },
   { id: "scorta", name: "Scorta di mezzanotte", text: "5 buste del Velo con uno sconto.", price: 450, count: 5 },
   { id: "archivi", name: "Busta degli Archivi", text: "5 carte del secondo set «Gli Archivi del Velo».", price: 130, special: true, filter: card => card.set === 2 },
+  { id: "venezia", name: "Busta di Venezia Sommersa", text: "5 carte del terzo set «Venezia Sommersa»: il Carnevale degli Annegati.", price: 130, special: true, filter: card => card.set === 3 },
   ...[...new Set(cards.map(c => c.faction))].map(faction => ({
     id: `fazione-${faction}`, name: `Busta: ${faction}`, text: "5 carte di una sola fazione.", price: 150, special: true, faction,
     filter: card => card.faction === faction,
@@ -127,6 +128,7 @@ export const cardBacks = [
   { id: "neon", name: "Dorso al Neon", price: 300 },
   { id: "santi", name: "Dorso dei Santi", price: 300 },
   { id: "sottocitta", name: "Dorso della Sottocittà", price: 300 },
+  { id: "carnevale", name: "Dorso del Carnevale", price: 300 },
   { id: "sangue", name: "Dorso Insanguinato", price: 600 },
   { id: "ossa", name: "Dorso d’Ossa", price: 800 },
 ];

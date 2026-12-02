@@ -3,7 +3,7 @@ import {
   factions, byId, createGame, mulligan, canPlay, discardFromHand, playTargets, play,
   attackTargets, attack, endTurn, stats, cardOf, price, currentPower, powerCost, canTrade, tradeCard, hasLifesteal,
   defaultDeck, copyLimit, deckSize, validDeck, rules, powerTargets, canUseHeroPower, useHeroPower,
-  essenceShard, essenceShardId, isPact, isVeiled, maxAttacks, deckCards, deckAlly, maxFactions, brawls, chaosDeck,
+  essenceShard, essenceShardId, isPact, isVeiled, maxAttacks, keywords, maskId, questId, maxTide, deckCards, deckAlly, maxFactions, brawls, chaosDeck,
 } from "./game.mjs";
 
 import { renderTutorial } from "./tutorial.mjs";
@@ -1136,6 +1136,7 @@ function impactFx(target, faction) {
   else if (theme === "undercity") fx.innerHTML = `<i></i><i></i><i></i>`;
   else if (theme === "saints") fx.innerHTML = `<b></b>`;
   else if (theme === "hollow") fx.innerHTML = `<b></b><span>✠</span>`;
+  else if (theme === "venice") fx.innerHTML = `<b></b>`;
   else fx.innerHTML = `<b></b>`;
   document.body.append(fx);
   setTimeout(() => fx.remove(), 700 * speed());
@@ -1364,6 +1365,9 @@ const keywordOf = c => ({
   veiled: /Velato/.test(c.text ?? ""),
   lifesteal: /Rubavita/.test(c.text ?? ""),
   trade: /Scambio/.test(c.text ?? ""),
+  masked: keywords.masked.has(c.id),
+  tide: /Acqua alta/.test(c.text ?? ""),
+  quest: /Missione:/.test(c.text ?? ""),
 });
 
 // Simboli delle meccaniche: icona, nome (per chi legge lo schermo) e classe di colore.
@@ -1371,6 +1375,7 @@ const mechanicSymbols = {
   taunt: ["shield", "Provocazione"], rush: ["bolt", "Rapidità"], veiled: ["veil", "Velato"], fury: ["fury", "Furia"],
   legacy: ["skull", "Lascito"], battlecry: ["horn", "Urlo di battaglia"], pact: ["drop", "Patto"],
   lifesteal: ["heart", "Rubavita"], trade: ["cards", "Scambio"],
+  masked: ["mask", "Maschera"], tide: ["wave", "Acqua alta"], quest: ["scroll", "Missione"],
   stunned: ["chain", "Bloccata"], silenced: ["mute", "Silenziata"],
 };
 function symbolBadge(kind, extra) {
@@ -1432,6 +1437,11 @@ const glossary = {
   "Riporta in campo": "Rimette in gioco una creatura morta, come nuova.",
   Rubavita: "I danni inflitti da questa carta curano il tuo eroe della stessa quantità.",
   Scambio: "Mentre è nella tua mano puoi pagare 1 Essenza per rimetterla nel mazzo e pescare un’altra carta.",
+  // Fase 6 · Carnevale degli Annegati
+  Maschera: "Entra in campo travestita da Maschera 1/1 senza abilità: l’avversario non sa chi è. Si rivela, con Attacco, Difesa e abilità vere, la prima volta che attacca o subisce danni.",
+  "Acqua alta": "Indicatore da 0 a 10 accanto al tuo eroe: sale di 1 ogni volta che muore una creatura, tua o nemica. Alcune carte la consumano per effetti più forti; se non basta, l’effetto in più non avviene.",
+  Missione: "Resta accanto al tuo eroe con un contatore. Quando completi l’obiettivo, la ricompensa arriva nella tua mano.",
+  Marionetta: "Una pedina 1/1 senza abilità.",
 };
 // Spiegazione del tipo di carta
 const typeNotes = {
@@ -1501,9 +1511,10 @@ function heroPortrait(side, allow) {
 
 // Simbolo dentro il cerchio del potere, secondo cosa fa il potere.
 function powerIcon(power) {
+  if (power.transform) return "mask";   // Dottore della Peste: Marionetta
   if (power.damage || power.heroDamage) return "bolt";
-  if (power.heal) return "heart";
   if (power.health || power.defense) return "shield";
+  if (power.heal) return "heart";
   if (power.attack) return "swords";
   if (power.buff) return "crown";
   if (power.summon) return "users";
@@ -1590,6 +1601,17 @@ function permanents(p, own) {
   return row;
 }
 
+function tideMeter(p) {
+  const tide = p.tide ?? 0;
+  const box = element("span", undefined, `tide-meter${tide >= 6 ? " high" : ""}`);
+  box.setAttribute("aria-label", t("Acqua alta {n} su {max}", { n: tide, max: maxTide }));
+  box.title = t(glossary["Acqua alta"]);
+  box.append(icon("wave"), element("b", tide));
+  const bar = element("i", undefined, "tide-bar");
+  bar.style.setProperty("--tide", `${tide / maxTide * 100}%`);
+  box.append(bar);
+  return box;
+}
 function heroStrip(side, own, allow) {
   const p = game.players[side];
   const hero = heroFor(p);
@@ -1612,13 +1634,24 @@ function heroStrip(side, own, allow) {
     info.append(backs);
   }
   if (p.artifacts.length || p.secrets.length) info.append(permanents(p, own));
+  // Fase 6 · Carnevale: Acqua alta e Missione accanto all'eroe
+  const carnival = p.name === "Carnevale degli Annegati" || p.ally === "Carnevale degli Annegati";
+  if (carnival) info.append(tideMeter(p));
+  for (const quest of p.quests ?? []) if (!quest.done) {
+    const chip = element("span", t("Missione {n}/{max}", { n: quest.progress, max: quest.goal }), "pile quest-chip");
+    chip.prepend(icon("scroll"));
+    chip.title = t(byId.get(questId).text);
+    info.append(chip);
+  }
   strip.append(heroPortrait(side, allow), powerButton(side, own, allow), info);
   strip.append(crystals(p, side, !own));
   return strip;
 }
 
 function token(side, unit, own, allow) {
-  const c = cardOf(unit);
+  // Fase 6 · Maschera: l'avversario vede solo una Maschera 1/1; il proprietario vede la carta vera con il simbolo
+  const hidden = unit.masked && !own;
+  const c = hidden ? byId.get(maskId) : cardOf(unit);
   const current = stats(game, side, unit);
   const isTarget = allow && available(side, unit.uid);
   const canAttack = allow && own && (!selected || selected.kind === "attack") && attackTargets(game, unit.uid).length > 0;
@@ -1627,7 +1660,7 @@ function token(side, unit, own, allow) {
   const action = isTarget ? () => target(side, unit.uid)
     : canAttack ? () => toggleAttacker(unit.uid)
     : details;
-  const kw = unit.silenced ? {} : keywordOf(c);
+  const kw = unit.silenced || unit.masked ? {} : keywordOf(c);
   const tok = button(undefined, action, ["token", c.rarity ?? "", kw.taunt ? "taunt" : "", canAttack ? "can-attack" : "",
     isTarget ? "target" : "", unit.silenced ? "silenced" : "", chosen ? "attacking" : ""].filter(Boolean).join(" "));
   tok.setAttribute("aria-label", `${c.name}, ${t("Attacco {a} · Difesa {d}", { a: current.attack, d: current.health })}${kw.taunt ? `, ${t("Provocazione")}` : ""}${canAttack ? `, ${t("può attaccare")}` : ""}`);
@@ -1645,6 +1678,7 @@ function token(side, unit, own, allow) {
   if (kw.taunt) badges.append(symbolBadge("taunt"));
   if (kw.rush) badges.append(symbolBadge("rush"));
   if (isVeiled(unit)) badges.append(symbolBadge("veiled"));
+  if (unit.masked) { badges.append(symbolBadge("masked")); tok.classList.add("masked"); }
   if (kw.fury) badges.append(symbolBadge("fury", Math.max(0, maxAttacks(unit) - (unit.attacks ?? 0))));
   if (kw.legacy) badges.append(symbolBadge("legacy"));
   if (kw.lifesteal && !unit.silenced) badges.append(symbolBadge("lifesteal"));
@@ -1719,12 +1753,14 @@ function cardFace(c, art, values = {}, { thumb = false, className = "" } = {}) {
     return r;
   };
   // fascia del tipo (fase 5): copre quella stampata e mostra fazione e tipo, tradotti
-  const band = bands[c.id];
-  if (band && c.type === "Creatura") {
-    const tag = element("span", undefined, `type-band${c.id <= 30 ? " wide" : ""}`);   // la prima serie ha fasce più larghe
+  // Venezia Sommersa (id 91-123): il nastro vuoto è sempre nello stesso punto, anche per incantesimi e artefatti
+  const venice = c.id >= 91 && c.id <= 123;
+  const band = bands[c.id] ?? (venice ? [63.5, 2.6] : null);
+  if (band && (c.type === "Creatura" || venice)) {
+    const tag = element("span", undefined, `type-band${c.id <= 30 ? " wide" : ""}${venice ? " ven" : ""}`);   // la prima serie ha fasce più larghe
     tag.style.top = `${band[0]}%`;
     tag.style.height = `${Math.max(band[1] * 1.35, 3.2)}%`;
-    tag.append(element("b", `${t(c.faction)} • ${tribeLabel(c)}`));
+    tag.append(element("b", c.type === "Creatura" ? `${t(c.faction)} • ${tribeLabel(c)}` : `${t(c.faction)} • ${t(c.type)}`));
     face.append(tag);
   }
   const cmp = (now, base, lowerIsBetter = false) => now === base ? undefined : (lowerIsBetter ? now < base : now > base);
@@ -2514,8 +2550,9 @@ const packStyles = {
   scorta: { cls: "pack-velo", set: "Il Velo Spezzato", icon: "veil" },
   archivi: { cls: "pack-archivi", set: "Gli Archivi del Velo", icon: "book" },
   leggenda: { cls: "pack-reliquia", set: "Reliquiario Leggendario", icon: "crown" },
+  venezia: { cls: "pack-venice pack-art-img", set: "Venezia Sommersa", icon: "mask", img: "assets/miniature/busta-venezia.webp" },
 };
-const factionIcon = { hollow: "crown", neon: "bolt", saints: "candle", undercity: "chain" };
+const factionIcon = { hollow: "crown", neon: "bolt", saints: "candle", undercity: "chain", venice: "mask" };
 function packVisual(offer, size = "") {
   const hero = offer?.faction ? heroFor(offer.faction) : null;
   const theme = hero?.theme ?? null;
@@ -2525,6 +2562,7 @@ function packVisual(offer, size = "") {
   const pack = element("div", undefined, `pack ${style.cls} ${size}`.trim());
   pack.setAttribute("aria-hidden", "true");
   if (style.scene) pack.style.setProperty("--scene", `url("${style.scene}")`);
+  if (style.img) pack.style.setProperty("--pack-img", `url("${style.img}")`);
   const badge = element("span", undefined, "pack-badge");
   badge.append(icon(style.icon));
   pack.append(badge, element("span", "VEILBREAK", "pack-brand"));

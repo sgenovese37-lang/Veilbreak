@@ -1,4 +1,4 @@
-import { cards } from "./cards.mjs";
+import { cards, tokens } from "./cards.mjs";
 import { heroFor, heroPowerCost } from "./heroes.mjs";
 import { starterDecks } from "./decks.mjs";
 import { t } from "./i18n.mjs";
@@ -6,30 +6,43 @@ import { t } from "./i18n.mjs";
 export const rules = Object.freeze({ maxLife: 25, openingHand: 6, mulliganLimit: 2, maxEssence: 10, handLimit: 10, boardLimit: 7 });
 
 export const factions = [...new Set(cards.map(card => card.faction))];
-const byId = new Map(cards.map(card => [card.id, card]));
+const byId = new Map([...cards, ...tokens].map(card => [card.id, card]));
 const fragment = { id: 0, name: "Frammento", type: "Creatura", attack: 1, health: 1, text: "" };
 // Frammento di Essenza: lo riceve chi gioca per secondo. Costa 0, dà 1 Essenza in questo turno e scompare.
-export const essenceShardId = 100;
+export const essenceShardId = 900;   // fase 6: era 100, ora è l’id della Colombina dal Sorriso Cucito
 export const essenceShard = Object.freeze({
   id: essenceShardId, name: "Frammento di Essenza", faction: "Neutrale", type: "Incantesimo", rarity: "Common",
   cost: 0, text: "Ottieni 1 Essenza solo in questo turno.", art: "assets/originali-chatgpt/frammento-essenza.webp",
 });
 byId.set(essenceShardId, essenceShard);
-const rush = new Set([24, 46, 47, 48, 86, 89]);
-const taunt = new Set([4, 13, 32, 34, 37, 45, 49, 51, 62, 68, 80, 82]);
+const rush = new Set([24, 46, 47, 48, 86, 89, 92]);
+const taunt = new Set([4, 13, 32, 34, 37, 45, 49, 51, 62, 68, 80, 82, 94, 112, 120]);
 // Secondo set: parole chiave nuove
-const fury = new Set([69, 75]);            // Furia: attacca due volte per turno
-const veiledCards = new Set([72, 85, 90]); // Velato: non bersagliabile dai nemici finché non attacca
+const fury = new Set([69, 75, 105]);            // Furia: attacca due volte per turno
+const veiledCards = new Set([72, 85, 90, 111]); // Velato: non bersagliabile dai nemici finché non attacca
 // Bersagli delle carte: enemy = solo nemici, own = solo alleati, any = tutte le creature, weak = nemici con 3 Attacco o meno
-const targetRule = { 1: "enemy", 9: "any", 12: "enemy", 17: "any", 23: "any", 55: "any", 63: "enemy", 66: "any", 67: "weak", 70: "any", 74: "own" };
+const targetRule = { 1: "enemy", 9: "any", 12: "enemy", 17: "any", 23: "any", 55: "any", 63: "enemy", 66: "any", 67: "weak", 70: "any", 74: "own",
+  // Venezia Sommersa
+  95: "any", 102: "any", 103: "enemy", 110: "enemy", 116: "weak", 118: "enemy" };
+// Creature con Urlo di battaglia a bersaglio: si possono giocare anche senza bersagli disponibili
+const optionalTarget = new Set([1, 110, 116, 118]);
+// ---------- Fase 6 · Carnevale degli Annegati ----------
+export const masked = new Set([93, 100, 105]);   // Maschera: entrano travestite da Maschera 1/1
+export const puppetId = 122, maskId = 123, dogaressaId = 121, questId = 114;
+export const questGoal = 6;
+export const maxTide = 10;
+// Acqua alta: sale di 1 per ogni creatura morta (di chiunque), alcune carte la consumano
+export function addTide(p, n) { p.tide = Math.max(0, Math.min(maxTide, (p.tide ?? 0) + n)); }
+export function spendTide(p, n) { if ((p.tide ?? 0) < n) return false; p.tide -= n; return true; }
+export const isMasked = unit => Boolean(unit?.masked);
 const targeted = new Set(Object.keys(targetRule).map(Number));
 export const isPact = card => Boolean(card?.pact);       // Patto: si paga con punti vita
 export const isVeiled = unit => Boolean(unit.veiled && !unit.silenced);
-export const maxAttacks = unit => (!unit.silenced && (fury.has(unit.card) || unit.fury) ? 2 : 1);
-export const keywords = { rush, taunt, fury, veiled: veiledCards };
+export const maxAttacks = unit => (!unit.silenced && !unit.masked && (fury.has(unit.card) || unit.fury) ? 2 : 1);
+export const keywords = { rush, taunt, fury, veiled: veiledCards, masked };
 export const cardOf = unit => byId.get(unit.card) ?? fragment;
 export const boardFull = player => player.board.length >= rules.boardLimit;
-export const has = (player, id) => player.board.some(unit => unit.card === id && !unit.silenced);
+export const has = (player, id) => player.board.some(unit => unit.card === id && !unit.silenced && !unit.masked);
 const rival = side => 1 - side;
 const damageText = n => n === 1 ? t("1 danno") : t("{n} danni", { n });
 // Fase 6: le cure non hanno più un tetto: da 25 si può salire a 30, 40...
@@ -171,8 +184,10 @@ export function stats(g, side, unit) {
   const loss = enemy.artifacts.filter(id => id === 53).length;
   const bonus = unit.bonus ?? 0;
   const shepherd = !unit.silenced && rush.has(unit.card) ? aura(p, 89, unit.uid) : 0;
-  const maxHealth = c.health + boost + bonus + (unit.healthBonus ?? 0) + unit.guard[0] + unit.guard[1] + p.artifacts.filter(id => id === 44).length;
-  return { attack: Math.max(0, c.attack + boost + bonus + (unit.atkBonus ?? 0) + shepherd + unit.powerAttack - loss - unit.weakened), health: maxHealth - unit.damage, maxHealth };
+  // Fase 6: Maschera = 1/1 finché non si rivela; «size» = valori di base cambiati (copie, Scambio di Volti)
+  const [baseAttack, baseHealth] = unit.masked ? [1, 1] : unit.size ?? [c.attack, c.health];
+  const maxHealth = baseHealth + boost + bonus + (unit.healthBonus ?? 0) + unit.guard[0] + unit.guard[1] + p.artifacts.filter(id => id === 44).length;
+  return { attack: Math.max(0, baseAttack + boost + bonus + (unit.atkBonus ?? 0) + shepherd + unit.powerAttack - loss - unit.weakened), health: maxHealth - unit.damage, maxHealth };
 }
 
 function summon(g, side, card) {
@@ -180,8 +195,20 @@ function summon(g, side, card) {
   const unit = { uid: g.next++, card, damage: 0, weakened: 0, powerAttack: 0, guard: [0, 0], entered: g.round, attacked: false, attacks: 0, silenced: false, borrowed: null, haste: g.brawl === "rush" };
   if (g.brawl === "fury") unit.fury = true;   // Rissa «Furia per tutti»
   if (veiledCards.has(card)) unit.veiled = true;
+  if (masked.has(card)) unit.masked = true;
   g.players[side].board.push(unit);
   return unit;
+}
+
+// Maschera: la creatura si rivela (prima volta che attacca o subisce danni). Colombina colpisce una creatura nemica a caso.
+function reveal(g, side, unit) {
+  if (!unit.masked) return;
+  unit.masked = false;
+  note(g, t("La Maschera cade: è {card}!", { card: cardOf(unit).name }));
+  if (unit.card === 100 && !unit.silenced) {
+    const foes = g.players[rival(side)].board;
+    if (foes.length) foes[Math.floor(g.random() * foes.length)].damage += 2;
+  }
 }
 
 function discard(p, g) {
@@ -217,6 +244,8 @@ function settle(g) {
       if (!unit.silenced && unit.damage > (unit.seenDamage ?? 0)) heal(p, 1);
       unit.seenDamage = unit.damage;
     }
+    // una Maschera ferita si rivela: da lì valgono Attacco e Difesa veri
+    for (const [side, p] of g.players.entries()) for (const unit of [...p.board]) if (unit.masked && unit.damage > 0) reveal(g, side, unit);
     dead = g.players.flatMap((p, side) => p.board
       .filter(unit => stats(g, side, unit).health <= 0).map(unit => ({ side, unit })));
     for (const { side, unit } of dead) {
@@ -231,6 +260,16 @@ function settle(g) {
       if (unit.card) (g.players[owner].graveyard ??= []).push(unit.card);
       for (const id of g.players[rival(side)].artifacts) if (id === 65) heal(g.players[rival(side)], 2);
       if (!unit.silenced) lascito(g, side, unit.card);
+      // Carnevale: Acqua alta per tutti, conta delle morti, Marionette, Campanile, Maschere cadute
+      g.deaths = (g.deaths ?? 0) + 1;
+      for (const player of g.players) addTide(player, 1);
+      if (masked.has(unit.card)) (g.players[owner].deadMasked ??= []).push(unit.card);
+      if (unit.card === puppetId) for (const bronze of p.board) if (bronze.card === 112 && !bronze.silenced && !bronze.masked) bronze.bonus = (bronze.bonus ?? 0) + 1;
+      for (const id of g.players[rival(side)].artifacts) if (id === 117) damageHero(g, side, 1);
+      // Burattinaio di Rialto: morto lui, le sue Marionette passano all'avversario
+      if (unit.card === 107 && !unit.silenced) for (const puppet of [...p.board]) {
+        if (puppet.master === unit.uid && transfer(g, side, rival(side), puppet, false)) puppet.borrowed = null;
+      }
     }
   } while (dead.length);
   const [a, b] = g.players;
@@ -248,12 +287,16 @@ function lascito(g, side, id) {
   if (id === 62) summon(g, side, 8);
   if (id === 77) heal(p, 3);
   if (id === 82) summon(g, side, 34);
+  if (id === 96) summon(g, side, puppetId);
+  if (id === 104) addTide(p, 2);
 }
 
 export function price(g, side, card) {
   const p = g.players[side];
   const enemy = g.players[rival(side)];
   if (isPact(card)) return card.cost;
+  if (card.id === 120) return Math.max(0, card.cost - (g.deaths ?? 0)) + aura(enemy, 2);   // Leviatano della Laguna
+  if (card.type === "Creatura" && masked.has(card.id) && p.maskDiscount) return Math.max(0, card.cost + aura(enemy, 2) - p.maskDiscount - (g.brawl === "cheap" ? 1 : 0));
   if (card.id === 90) return Math.max(0, card.cost - p.board.length - enemy.board.length) + aura(enemy, 2);
   if (card.type === "Creatura") return Math.max(0, card.cost + aura(enemy, 2) - (g.brawl === "cheap" ? 1 : 0));
   if (card.type === "Incantesimo") return Math.max(0, card.cost - p.discount);
@@ -449,6 +492,47 @@ function resolve(g, side, id, target) {
       break;
     }
     case 84: for (let i = 0; i < 3; i++) summon(g, side, 60); break;
+    // ---------- Venezia Sommersa ----------
+    case 91: addTide(p, 1); break;
+    case 95: unit.damage += 2; break;
+    case 97: p.maskDiscount = (p.maskDiscount ?? 0) + 1; break;
+    case 101: { const self = p.board.at(-1); if (self?.card === 101 && spendTide(p, 2)) { self.bonus = (self.bonus ?? 0) + 1; self.taunt = true; } break; }
+    case 102: {
+      const s = stats(g, target.side, unit);
+      Object.assign(unit, { size: [Math.max(0, s.health), Math.max(1, s.attack)], damage: 0, bonus: 0, atkBonus: 0, healthBonus: 0, weakened: 0, powerAttack: 0 });
+      unit.guard = [0, 0];
+      draw(p, 1, g);
+      break;
+    }
+    case 103: unit.stunned = true; break;
+    case 106: addTide(p, 3); draw(p, 1, g); break;
+    case 107: { const master = p.board.at(-1); for (let i = 0; i < 2; i++) { const puppet = summon(g, side, puppetId); if (puppet && master?.card === 107) puppet.master = master.uid; } break; }
+    case 108: { const last = g.lastPlayed?.[opponent]; if (last && byId.get(last)) { if (p.hand.length < rules.handLimit) p.hand.push(last); note(g, t("{name} ruba il volto di {card}.", { name: p.name, card: byId.get(last).name })); } break; }
+    case 109: {
+      const last = deadCommon(p).at(-1);
+      if (last && spendTide(p, 3)) { const copy = summon(g, side, last); if (copy) { copy.size = [2, 2]; copy.masked = false; } }
+      break;
+    }
+    case 110: if (unit) { unit.silenced = true; unit.veiled = false; unit.masked = false; } break;
+    case 114: (p.quests ??= []).push({ id: questId, progress: 0, goal: questGoal }); break;
+    case 115: hitAll(enemy, 3); if (spendTide(p, 6)) damageHero(g, opponent, 3); break;
+    case 116: if (unit && transfer(g, opponent, side, unit, false)) { unit.borrowed = null; unit.entered = g.round; } break;
+    case 118: if (unit && transfer(g, opponent, side, unit, true)) unit.bride = g.round + 2; break;
+    case 119: {
+      const [a, b] = g.players;
+      [a.board, b.board] = [b.board, a.board];
+      for (const player of g.players) for (const creature of player.board) { creature.borrowed = null; creature.bride = undefined; creature.entered = g.round; creature.haste = false; }
+      break;
+    }
+    case dogaressaId: {
+      const self = p.board.at(-1);
+      if (self?.card !== dogaressaId) break;
+      const lost = new Set(p.deadMasked ?? []);
+      if (lost.has(105)) self.fury = true;
+      if (lost.has(93)) self.bonus = (self.bonus ?? 0) + 1;
+      if (lost.has(100) && enemy.board.length) enemy.board[Math.floor(g.random() * enemy.board.length)].damage += 2;
+      break;
+    }
   }
 }
 
@@ -488,7 +572,7 @@ export function canPlay(g, index) {
   return g.phase === "play" && c && affordable
     && !(needsRoom && boardFull(p))
     && !(c.id === 81 && !deadCommon(p).length)
-    && (!targeted.has(c.id) || c.id === 1 || playTargets(g, c.id).length > 0);
+    && (!targeted.has(c.id) || optionalTarget.has(c.id) || playTargets(g, c.id).length > 0);
 }
 
 export function play(g, index, target) {
@@ -511,11 +595,27 @@ export function play(g, index, target) {
     // Spirito nel Cavo: +1 Attacco a ogni incantesimo
     if (c.type === "Incantesimo") for (const u of p.board) if (u.card === 72 && !u.silenced) u.atkBonus = (u.atkBonus ?? 0) + 1;
   } else tally.cards--;
+  if (c.id !== essenceShardId) (g.lastPlayed ??= [null, null])[side] = c.id;
+  if (c.type === "Creatura" && masked.has(c.id)) {
+    p.maskDiscount = 0;
+    for (const quest of p.quests ?? []) if (quest.progress < quest.goal && ++quest.progress >= quest.goal) {
+      note(g, t("Missione compiuta: {name} riceve {card}!", { name: p.name, card: byId.get(dogaressaId).name }));
+      if (p.hand.length < rules.handLimit) p.hand.push(dogaressaId); else p.discard.push(dogaressaId);
+      quest.done = true;
+    }
+  }
   note(g, c.type === "Segreto" ? t("{name} prepara un Segreto.", { name: p.name }) : t("{name} gioca {card}.", { name: p.name, card: c.name }));
   const unit = c.type === "Creatura" ? summon(g, side, c.id) : null;
   if (c.type === "Artefatto") p.artifacts.push(c.id);
   if (c.type === "Segreto") p.secrets.push(c.id);
   resolve(g, side, c.id, target);
+  // Specchio di Murano: chi l'ha preparato riceve una copia 1/1 della creatura appena giocata
+  if (unit && enemy.secrets.includes(113)) {
+    takeSecret(enemy, 113);
+    const copy = summon(g, rival(side), c.id);
+    if (copy) { copy.size = [1, 1]; copy.masked = false; }
+    note(g, t("Specchio di Murano si attiva."));
+  }
   if (unit && enemy.secrets.includes(50)) {
     takeSecret(enemy, 50);
     unit.damage += 3;
@@ -525,7 +625,7 @@ export function play(g, index, target) {
   return true;
 }
 
-export const isGuard = unit => !unit.silenced && taunt.has(unit.card) && !isVeiled(unit);
+export const isGuard = unit => !unit.silenced && !unit.masked && (taunt.has(unit.card) || unit.taunt) && !isVeiled(unit);
 
 export function attackTargets(g, uid) {
   if (g.phase !== "play" || g.players[g.active].mustDiscard) return [];
@@ -553,6 +653,8 @@ export function attack(g, uid, target) {
   unit.attacks = (unit.attacks ?? 0) + 1;
   unit.attacked = unit.attacks >= maxAttacks(unit);
   unit.veiled = false;   // attaccando, una creatura Velata si rivela
+  reveal(g, side, unit);   // e una Maschera cade
+  if (unit.card === 111 && !unit.silenced) addTide(p, 1);   // Murena del Rio
   const foe = g.players[target.side];
   // Trappola a Ganascia: 2 danni all'attaccante prima del combattimento
   if (takeSecret(foe, 87)) {
@@ -642,6 +744,7 @@ function startTurn(g, side) {
   for (const id of p.artifacts) {
     if (id === 14) draw(p, 1, g);
     if (id === 36) heal(p, 2);
+    if (id === 98) addTide(p, 1);   // Lumini sull'Acqua
   }
   settle(g);
 }
@@ -672,6 +775,12 @@ export function endTurn(g) {
       unit.weakened = 0;
       unit.powerAttack = 0;
       if (unit.borrowed === null) continue;
+      // La Sposa del Canale: la creatura resta fino alla fine del prossimo turno di chi l'ha presa, poi per sempre
+      if (unit.bride !== undefined) {
+        unit.haste = false;
+        if (g.round >= unit.bride) { unit.borrowed = null; unit.bride = undefined; note(g, t("{card} resta per sempre con {name}.", { card: cardOf(unit).name, name: player.name })); }
+        continue;
+      }
       const original = unit.borrowed;
       unit.borrowed = null;
       unit.haste = false;

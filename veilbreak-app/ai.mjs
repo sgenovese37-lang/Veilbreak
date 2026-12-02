@@ -23,9 +23,10 @@ function clone(g) {
 const legacyValue = { 61: 1, 62: 1.5, 77: 1.5, 82: 3 };
 const isTaunt = unit => !unit.silenced && /Provocazione/.test(cardOf(unit).text ?? "");
 
-function unitValue(g, side, unit) {
+function unitValue(g, side, unit, viewer = side) {
   const c = cardOf(unit);
-  const s = stats(g, side, unit);
+  // Fase 6 · Maschera: chi la possiede conosce i valori veri, l'avversario vede solo una Maschera 1/1
+  const s = unit.masked && viewer === side ? stats(g, side, { ...unit, masked: false }) : stats(g, side, unit);
   if (s.health <= 0) return 0;
   const fury = maxAttacks(unit) > 1 ? 1.5 : 1;
   const veil = isVeiled(unit) ? 1.5 : 0;
@@ -61,7 +62,7 @@ export function evaluate(g, side) {
   for (const [s, p] of g.players.entries()) {
     for (const unit of p.board) {
       const owner = unit.borrowed ?? s;
-      score += (owner === side ? 1 : -1) * unitValue(g, s, unit);
+      score += (owner === side ? 1 : -1) * unitValue(g, s, unit, side);
     }
   }
   const cardsIn = p => p.hand.filter(id => id !== essenceShardId).length;
@@ -72,6 +73,9 @@ export function evaluate(g, side) {
   if (danger >= me.life) score -= 30;
   else if (danger > me.life * 0.6) score -= (danger - me.life * 0.6) * 1.5;
   score += (me.artifacts.length - enemy.artifacts.length) * 3 + (me.secrets.length - enemy.secrets.length) * 2.5;
+  // Fase 6 · Carnevale: l'Acqua alta e la Missione in corso valgono qualcosa (solo se le mie carte le usano)
+  if (me.name === "Carnevale degli Annegati" || me.ally === "Carnevale degli Annegati") score += Math.min(me.tide ?? 0, 6) * 0.35;
+  for (const quest of me.quests ?? []) if (!quest.done) score += quest.progress * 0.8;
   return score;
 }
 

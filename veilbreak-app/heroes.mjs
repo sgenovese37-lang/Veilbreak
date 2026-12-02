@@ -64,6 +64,23 @@ export const heroes = {
       attack: 2,
     },
   },
+  // Fase 6 · quinta fazione (Venezia Sommersa)
+  "Carnevale degli Annegati": {
+    name: "Il Dottore della Peste",
+    portrait: "assets/eroi/ritratti/dottore-della-peste.webp",
+    table: "Teatro Allagato",
+    theme: "venice",
+    power: {
+      name: "Fili del Burattinaio",
+      text: "Trasforma una creatura nemica con 2 o meno Attacco in una Marionetta 1/1.",
+      target: "enemy",
+      maxAttack: 2,
+      transform: 122,
+      cost: 2,
+      // dopo 3 usi funziona su creature più forti
+      evolve: { after: 3, power: { maxAttack: 4, text: "Trasforma una creatura nemica con 4 o meno Attacco in una Marionetta 1/1." } },
+    },
+  },
 };
 
 // Eroi da sbloccare nella Storia (uno per fazione): si sbloccano vincendo il capitolo indicato in story.mjs.

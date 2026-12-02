@@ -7,7 +7,7 @@ import {
 } from "../profile.mjs";
 import { currentMissions, recordEvent, claimMission, dayKey, weekKey } from "../missions.mjs";
 import { chapters, completeChapter, storyProgress, isUnlocked, finalReward, unlockedHeroes } from "../story.mjs";
-import { factions, createGame, mulligan, computerTurn, useHeroPower, stats, defaultDeck, rules } from "../game.mjs";
+import { factions, createGame, mulligan, computerTurn, useHeroPower, stats, defaultDeck, rules, essenceShardId } from "../game.mjs";
 import { smartTurn, runComputer } from "../ai.mjs";
 import { heroes } from "../heroes.mjs";
 
@@ -27,9 +27,9 @@ test("la collezione parte con una copia di ogni carta e una busta", () => {
 
 test("le buste danno copie fino al massimo e poi Schegge", () => {
   const p = loadProfile();
-  p.packs = 600;
+  p.packs = 1000;
   let shardsFromDupes = 0;
-  for (let i = 0; i < 600; i++) for (const r of openPack(seeded(i + 1))) shardsFromDupes += r.shards;
+  for (let i = 0; i < 1000; i++) for (const r of openPack(seeded(i + 1))) shardsFromDupes += r.shards;
   for (const c of cards) assert.ok(owned(c.id) <= (c.rarity === "Legendary" ? 1 : 3));
   assert.ok(shardsFromDupes > 0);
   assert.equal(p.shards, shardsFromDupes);
@@ -123,7 +123,7 @@ test("chi inizia si sceglie: il secondo ha una carta in più e il Frammento di E
   assert.equal(g.phase, "play");
   assert.equal(g.active, 1, "inizia il lato 1");
   assert.equal(g.players[1].hand.length, rules.openingHand, "chi inizia non pesca nel primo turno");
-  assert.ok(g.players[0].hand.includes(100), "il secondo riceve il Frammento di Essenza");
+  assert.ok(g.players[0].hand.includes(essenceShardId), "il secondo riceve il Frammento di Essenza");
 });
 
 test("le statistiche di partita alimentano le missioni", () => {

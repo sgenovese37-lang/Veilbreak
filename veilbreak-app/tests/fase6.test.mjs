@@ -67,3 +67,12 @@ test("novità dopo l'aggiornamento: niente alla prima installazione, poi solo le
   assert.ok(novita.every(e => e.id && e.titolo && e.voci.length), "ogni versione ha id, titolo e voci");
   assert.equal(new Set(novita.map(e => e.id)).size, novita.length, "id tutti diversi");
 });
+
+test("service worker: nessun file ripetuto e tutti esistono (un doppione blocca l'installazione)", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const root = new URL("../", import.meta.url);
+  const sw = readFileSync(new URL("sw.js", root), "utf8");
+  const shell = sw.slice(sw.indexOf("const SHELL"), sw.indexOf("];")).match(/"\.\/[^"]*"/g).map(x => x.slice(1, -1));
+  assert.equal(new Set(shell).size, shell.length, "file ripetuti nella cache");
+  for (const f of shell) if (f !== "./") assert.ok(existsSync(new URL(f, root)), f);
+});

@@ -1044,5 +1044,500 @@
    87.5,
    8.0
   ]
+ },
+ "91": {
+  "file": "91-gondoliere-degli-annegati.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "92": {
+  "file": "92-pantegana-dei-canali.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "93": {
+  "file": "93-bauta-silenziosa.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "94": {
+  "file": "94-merlettaia-di-burano.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "95": {
+  "file": "95-spruzzo-di-laguna.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "96": {
+  "file": "96-marionetta-tarlata.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "97": {
+  "file": "97-musico-del-ridotto.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "98": {
+  "file": "98-lumini-sullacqua.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "99": {
+  "file": "99-sanguisuga-delle-fondamenta.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "100": {
+  "file": "100-colombina-dal-sorriso-cucito.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "101": {
+  "file": "101-annegata-del-pozzo.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "102": {
+  "file": "102-scambio-di-volti.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "103": {
+  "file": "103-ormeggio-maledetto.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "104": {
+  "file": "104-pescatore-di-ossa.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "105": {
+  "file": "105-arlecchino-spezzato.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "106": {
+  "file": "106-marea-di-mezzanotte.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "107": {
+  "file": "107-burattinaio-di-rialto.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "108": {
+  "file": "108-ladro-di-volti.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "109": {
+  "file": "109-gondola-funebre.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "110": {
+  "file": "110-cantante-del-teatro-allagato.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "111": {
+  "file": "111-murena-del-rio.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "112": {
+  "file": "112-marionetta-di-bronzo.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "113": {
+  "file": "113-specchio-di-murano.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "114": {
+  "file": "114-il-gran-ballo-in-maschera.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "115": {
+  "file": "115-ondata-dei-canali.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "116": {
+  "file": "116-cortigiana-delle-maree.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "117": {
+  "file": "117-campanile-sommerso.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "118": {
+  "file": "118-la-sposa-del-canale.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "119": {
+  "file": "119-il-gran-ballo-dei-morti.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "120": {
+  "file": "120-il-leviatano-della-laguna.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "121": {
+  "file": "121-la-dogaressa-annegata.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "122": {
+  "file": "122-marionetta.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
+ },
+ "123": {
+  "file": "123-maschera.webp",
+  "att": [
+   23.4,
+   90.2
+  ],
+  "dif": [
+   76.7,
+   90.2
+  ],
+  "cost": [
+   87.9,
+   8.3
+  ]
  }
 }

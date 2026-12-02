@@ -809,14 +809,14 @@ body {
   background: var(--img) center / cover no-repeat;
   filter: brightness(.42) saturate(.85) contrast(1.1);
   opacity: 0;
-  animation: veil-slide 36s infinite;
+  animation: veil-slide 45s infinite;   /* fase 6: 5 immagini (anche il Teatro Allagato) */
   animation-delay: calc(var(--n) * 9s - 1s);
 }
 @keyframes veil-slide {
   0% { opacity: 0; transform: scale(1.06) translate(0, 0); }
-  5% { opacity: 1; }
-  25% { opacity: 1; }
-  30% { opacity: 0; transform: scale(1.18) translate(-2%, -1%); }
+  4% { opacity: 1; }
+  20% { opacity: 1; }
+  24% { opacity: 0; transform: scale(1.18) translate(-2%, -1%); }
   100% { opacity: 0; }
 }
 .backdrop .fog {
@@ -2054,3 +2054,49 @@ html.ios *, html.ios *::before, html.ios *::after { -webkit-backdrop-filter: non
 html.ios .topstrip, html.ios nav.dock { background: #0d0b10f2 !important; }
 html.ios #embers { display: none; }
 html.ios .backdrop .fog { animation: none; opacity: .5; }
+
+/* ---------- Fase 6 · Carnevale degli Annegati: il Teatro Allagato ---------- */
+[data-faction="Carnevale degli Annegati"] { --fc: var(--c-venezia); --fc-dark: #1c2430; }
+.hero-choice[data-faction="Carnevale degli Annegati"] { --accent: #b9c4d0; }
+.zone[data-theme="venice"] { --fc: var(--c-venezia); --table-highlight: #7fb3ad; --table-shade: #10201f;
+  background-image: radial-gradient(ellipse at 50% 100%, #2f6f6a55, transparent 70%), repeating-linear-gradient(0deg, transparent 0 1.1rem, #9fd8d014 1.1rem 1.2rem); }
+.side[data-theme="venice"] { --table-highlight: #7fb3ad; --table-shade: #10201f; }
+.arena[data-env="venice"] { --env-image: url("assets/ambientazioni/venice.webp"); --env-light: #9fe0d6; }
+/* acqua che riflette in basso, candele che galleggiano, un lampadario che oscilla */
+.arena[data-env="venice"] .ambience::before { left: -10%; right: -10%; bottom: 0; height: 32%;
+  background: repeating-linear-gradient(180deg, #9fe0d612 0 2px, transparent 2px 9px), radial-gradient(ellipse at 50% 100%, #3f9c9033, transparent 70%);
+  animation: water-shimmer 6s ease-in-out infinite alternate; }
+.arena[data-env="venice"] .ambience::after { inset: 0; background: radial-gradient(circle at 50% 6%, #ffd98a2e, transparent 22%); animation: flicker 6s steps(1) infinite; }
+.arena[data-env="venice"] .ambience i { bottom: 6%; width: 5px; height: 7px; border-radius: 50% 50% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff3c0, #ffb23d 60%, transparent 75%);
+  box-shadow: 0 0 10px #ffb23d; animation: float-candle 7s ease-in-out infinite; }
+.arena[data-env="venice"] .ambience i:nth-child(1) { left: 12%; } .arena[data-env="venice"] .ambience i:nth-child(2) { left: 34%; bottom: 10%; animation-delay: -2s; }
+.arena[data-env="venice"] .ambience i:nth-child(3) { left: 58%; bottom: 4%; animation-delay: -4s; } .arena[data-env="venice"] .ambience i:nth-child(4) { left: 76%; bottom: 9%; animation-delay: -1s; }
+.arena[data-env="venice"] .ambience i:nth-child(5) { left: 90%; bottom: 5%; animation-delay: -5s; } .arena[data-env="venice"] .ambience i:nth-child(6) { left: 46%; bottom: 13%; animation-delay: -3s; }
+.arena[data-env="venice"] .env-flash { background: linear-gradient(0deg, #4fae9c22, transparent 40%); animation: drift 11s ease-in-out infinite alternate; opacity: 1; }
+@keyframes water-shimmer { from { transform: translateX(-3%) scaleY(1); opacity: .8; } to { transform: translateX(3%) scaleY(1.08); opacity: 1; } }
+@keyframes float-candle { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(6px, -4px); } }
+.decor-venice .decor-live b { bottom: .5rem; width: .3rem; height: .42rem; border-radius: 50% 50% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff3c0, #ffb23d 60%, transparent 75%); box-shadow: 0 0 .6rem #ffb23d; animation: float-candle 6s ease-in-out infinite; }
+.decor-venice .decor-live b:nth-child(1) { left: 1rem; } .decor-venice .decor-live b:nth-child(2) { left: 2rem; animation-delay: -2s; }
+.decor-venice .decor-live b:nth-child(3) { right: 1rem; animation-delay: -3s; } .decor-venice .decor-live b:nth-child(4) { right: 2rem; animation-delay: -1s; }
+.legend-venice { --legend: #9fe0d6; }
+.impact-venice b { inset: 10%; border-radius: 50%; border: 3px solid #9fe0d6; box-shadow: 0 0 1rem #9fe0d6aa, inset 0 0 .8rem #9fe0d688; animation: impact-ring .55s ease-out forwards; }
+.pack-venice { --c: #8f9cab; --c-dark: #151b24; --metal: #eef2f6; }
+/* busta del set «Venezia Sommersa»: l'illustrazione vera della busta */
+.pack.pack-art-img { background: var(--pack-img) center / cover; box-shadow: 0 0 0 1px #000, 0 .6rem 1.4rem #000c, 0 0 1.4rem #9fe0d644; }
+.pack.pack-art-img > * { display: none; }
+.pack.pack-art-img > .pack-shine { display: block; }
+
+/* Maschera: la propria creatura travestita (l'avversario vede solo la Maschera) */
+.token.masked .face img { filter: saturate(.6) brightness(.85); }
+.token.masked::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 2px #b9c4d0aa, inset 0 0 1rem #b9c4d055; }
+.kw-masked { color: #e6edf3; } .kw-tide { color: #7fe0d6; } .kw-quest { color: #ffd98a; }
+/* Acqua alta e Missione accanto all'eroe */
+.tide-meter { display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .5rem .1rem .35rem; border-radius: 99rem; font-size: .75rem; color: #c9f3ee;
+  background: #0b1f22cc; box-shadow: inset 0 0 0 1px #7fe0d655; position: relative; overflow: hidden; }
+.tide-meter .ico { width: 1rem; height: 1rem; color: #7fe0d6; }
+.tide-meter b { font: 800 .85rem var(--display); }
+.tide-meter .tide-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--tide); background: linear-gradient(90deg, #3f9c90, #9fe0d6); transition: width .4s; }
+.tide-meter.high { box-shadow: inset 0 0 0 1px #9fe0d6, 0 0 .7rem #7fe0d688; }
+.quest-chip { color: #ffe2a6; box-shadow: inset 0 0 0 1px #ffd98a66; }
+.type-band.ven { left: 10%; right: 10%; background: none; box-shadow: none !important; }
+.type-band.ven b { font-size: 3.2cqw; }
