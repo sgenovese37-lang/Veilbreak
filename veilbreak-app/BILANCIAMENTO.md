@@ -119,3 +119,23 @@ Risultati (Difficile contro Difficile, 50 partite per coppia su tre serie di sem
   - Prefetta Ada Vesper: +2 Attacco permanente (era +1).
   - Elena Voss: +1 Attacco e +1 Difesa permanenti (era +1 Difesa).
 - Risultato su 3 serie da 480 partite (Difficile contro Difficile): Corte 53-58%, Patto Neon 50-53%, Senza Santi 42-46%, Sottocittà 48-52%. Durata mediana 9-10 turni per giocatore.
+
+## Fase 6 · cinque fazioni con il Carnevale degli Annegati (2 dicembre 2026)
+Partite Difficile contro Difficile, 200 per coppia, chi inizia alternato (script di lavoro in parallelo su 5 processi).
+Mazzo del Carnevale approvato dall'utente (decks.mjs). Poteri finali:
+- Corte: +1 Attacco permanente e +1 Difesa fino al prossimo turno (con +2 Attacco arrivava al 56%, con solo +1 Attacco al 45%).
+- Senza Santi: +1/+1 permanente e cura 1 (con cura 2 lo scontro Neon-Santi peggiorava).
+- Sottocittà: di nuovo +1 Attacco per un turno (con +2 arrivava al 55-56%).
+- Dottore della Peste: trasforma in Marionetta 1/1 una creatura nemica con 2 o meno Attacco (2 Essenza); dopo 3 usi fino a 4 Attacco.
+
+| Fazione | Vittorie |
+|---|---|
+| Corte di Hollow | 46.6% |
+| Patto Neon | 50.6% |
+| Sottocittà | 50.3% |
+| Senza Santi | 47.5% |
+| Carnevale degli Annegati | 52.9% |
+
+Scontri da tenere d'occhio: Patto Neon contro Senza Santi 30% (c'era già prima del Carnevale: i muri di Provocazione
+e le cure dei Santi fermano il Neon; un tetto alle cure non cambia nulla); Carnevale forte contro Corte (66%) e Santi (73%),
+debole contro Neon (39%) e Sottocittà (35%). Da rivedere con il terzo set delle quattro fazioni originali.

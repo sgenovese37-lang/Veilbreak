@@ -1170,5 +1170,6 @@ export default {
  "Ho detto sì all'altare. Ora lo dirai anche tu.": "Dije sí en el altar. Ahora lo dirás tú también.",
  "Cambiate dama! Cambiate lato!": "¡Cambien de pareja! ¡Cambien de lado!",
  "La laguna ha fame da mille anni.": "La laguna lleva mil años con hambre.",
- "Il Carnevale non finisce mai. Io nemmeno.": "El Carnaval nunca termina. Yo tampoco."
+ "Il Carnevale non finisce mai. Io nemmeno.": "El Carnaval nunca termina. Yo tampoco.",
+ "Una creatura alleata ottiene +1 Attacco in modo permanente e +1 Difesa fino al tuo prossimo turno.": "Una criatura aliada obtiene +1 de Ataque de forma permanente y +1 de Defensa hasta tu próximo turno."
 };

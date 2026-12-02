@@ -13,10 +13,11 @@ export const heroes = {
       // aggressivo la Corte vinceva il 60% delle partite.
       // Fase 4: era +1 Attacco permanente; con il computer che guarda una mossa avanti la Corte scendeva al 43%.
       name: "Decreto di Investitura",
-      // Fase 6: era +2 Attacco; con il Soccorso del Velo la Corte vinceva il 62%.
-      text: "Una creatura alleata ottiene +1 Attacco in modo permanente.",
+      // Fase 6: era +2 Attacco (62% con il Soccorso del Velo); con 5 fazioni +1 Attacco permanente e +1 Difesa fino al turno dopo (46-47%).
+      text: "Una creatura alleata ottiene +1 Attacco in modo permanente e +1 Difesa fino al tuo prossimo turno.",
       target: "ally",
       atk: 1,
+      defense: 1,
     },
   },
   "Patto Neon": {
@@ -57,11 +58,11 @@ export const heroes = {
     table: "Deposito Sotto le Rotaie",
     theme: "undercity",
     power: {
-      // Fase 6: era +1; con il Soccorso del Velo la Sottocittà scendeva al 39%.
+      // Fase 6: per qualche giorno è stato +2; con il Carnevale la Sottocittà arrivava al 56%, ora di nuovo +1 (50%).
       name: "Scatto dai Cunicoli",
-      text: "Una creatura alleata ottiene +2 Attacco fino alla fine del turno.",
+      text: "Una creatura alleata ottiene +1 Attacco fino alla fine del turno.",
       target: "ally",
-      attack: 2,
+      attack: 1,
     },
   },
   // Fase 6 · quinta fazione (Venezia Sommersa)

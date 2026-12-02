@@ -1170,5 +1170,6 @@ export default {
  "Ho detto sì all'altare. Ora lo dirai anche tu.": "I said yes at the altar. Now you'll say it too.",
  "Cambiate dama! Cambiate lato!": "Change partners! Change sides!",
  "La laguna ha fame da mille anni.": "The lagoon has been hungry for a thousand years.",
- "Il Carnevale non finisce mai. Io nemmeno.": "The Carnival never ends. Neither do I."
+ "Il Carnevale non finisce mai. Io nemmeno.": "The Carnival never ends. Neither do I.",
+ "Una creatura alleata ottiene +1 Attacco in modo permanente e +1 Difesa fino al tuo prossimo turno.": "An allied creature gets +1 Attack permanently and +1 Defense until your next turn."
 };

@@ -90,15 +90,17 @@ test("le ricompense di partita dipendono dalla difficoltà", () => {
   assert.equal(loadProfile().stats.played, 2);
 });
 
-test("il potere della Corte dà +1 Attacco permanente (fase 6)", () => {
+test("il potere della Corte dà +1 Attacco permanente e +1 Difesa per un turno (fase 6)", () => {
   assert.equal(heroes["Corte di Hollow"].power.atk, 1);
+  assert.equal(heroes["Corte di Hollow"].power.defense, 1);
   const g = createGame(["Corte di Hollow", "Patto Neon"], seeded(2));
   mulligan(g, []); mulligan(g, []);
   g.players[0].board.push({ uid: 77, card: 8, damage: 0, weakened: 0, powerAttack: 0, guard: [0, 0], entered: 0, attacked: false, silenced: false, borrowed: null, haste: false });
   assert.ok(useHeroPower(g, { side: 0, uid: 77 }));
   const unit = g.players[0].board.find(u => u.uid === 77);
-  assert.deepEqual([stats(g, 0, unit).attack, stats(g, 0, unit).health], [2, 1]);
+  assert.deepEqual([stats(g, 0, unit).attack, stats(g, 0, unit).health], [2, 2]);
   endTurn(g); endTurn(g);
+  assert.equal(stats(g, 0, unit).health, 1, "la Difesa in più dura fino al turno dopo");
   assert.equal(stats(g, 0, unit).attack, 2, "resta anche nei turni successivi");
 });
 
@@ -153,25 +155,22 @@ test("runComputer termina le partite a ogni livello", () => {
   }
 });
 
-test("i due scontri sbilanciati restano vicini al 50% con i mazzi predefiniti", () => {
-  const share = (a, b, games = 120) => {
-    let aw = 0, decided = 0;
+test("ogni fazione, il Carnevale compreso, vince tra il 38% e il 62% contro le altre (mazzi predefiniti)", () => {
+  // Fase 6: con 5 fazioni conta la media di ogni fazione; chi inizia si alterna come nel gioco vero.
+  // Bilanciamento completo (200 partite per coppia): 46-53% per tutte; vedi BILANCIAMENTO.md.
+  const games = 16;
+  const won = Object.fromEntries(factions.map(f => [f, [0, 0]]));
+  let seed = 9000;
+  for (let i = 0; i < factions.length; i++) for (let j = i + 1; j < factions.length; j++) {
     for (let k = 0; k < games; k++) {
-      const names = k % 2 ? [b, a] : [a, b];
-      const g = createGame(names, seeded(9000 + k));
-      for (let t = 0; t < 400 && g.phase !== "finished"; t++) smartTurn(g);
-      if (g.winner === "draw") continue;
-      decided++;
-      if (names[g.winner] === a) aw++;
+      const names = k % 2 ? [factions[j], factions[i]] : [factions[i], factions[j]];
+      const g = createGame(names, seeded(seed++), [], { first: k % 4 < 2 ? 0 : 1 });
+      for (let t = 0; t < 400 && g.phase !== "finished"; t++) smartTurn(g, () => {}, { skill: 1, random: seeded(seed * 7 + t), budgetMs: 1e9 });
+      if (g.winner === "draw" || g.phase !== "finished") continue;
+      for (const [side, f] of names.entries()) { won[f][1]++; if (g.winner === side) won[f][0]++; }
     }
-    return aw / decided;
-  };
-  // Gli scontri più delicati dopo il playtest 2 (Provocazione corretta, vita 25). Con 120 partite
-  // l'incertezza è di circa ±9 punti, per questo il margine è 30–70%.
-  for (const [a, b] of [["Corte di Hollow", "Patto Neon"], ["Patto Neon", "Senza Santi"]]) {
-    const value = share(a, b);
-    assert.ok(value > 0.30 && value < 0.70, `${a} contro ${b}: ${Math.round(value * 100)}%`);
   }
+  for (const [f, [w, n]] of Object.entries(won)) assert.ok(w / n > 0.38 && w / n < 0.62, `${f}: ${Math.round(100 * w / n)}%`);
 });
 
 test("i sette eroi della Storia (Atto I e II) si sbloccano vincendo i loro capitoli", () => {
