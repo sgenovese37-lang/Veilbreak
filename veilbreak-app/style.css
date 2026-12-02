@@ -2100,3 +2100,144 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
 .quest-chip { color: #ffe2a6; box-shadow: inset 0 0 0 1px #ffd98a66; }
 .type-band.ven { left: 10%; right: 10%; background: none; box-shadow: none !important; }
 .type-band.ven b { font-size: 3.2cqw; }
+
+/* ==================== Fase 6 · GIOCO IN ORIZZONTALE ====================
+   Telefono ruotato (altezza fino a 600px): partita impaginata come i giochi di carte per tablet.
+   Nato dall'anteprima tools/prova-orizzontale.css mostrata all'utente il 26 novembre. */
+@media (orientation: landscape) and (max-height: 600px) {
+  html, body { overflow: hidden; }
+  .speech, .turn-splash { display: none !important; }
+  .arena { position: fixed; inset: 0; max-width: none; min-height: 0; height: 100dvh; padding: .3rem .5rem;
+    display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr auto 1fr; gap: 0; overflow: hidden; }
+  /* barra in alto: piccola, in un angolo */
+  .arena > .topbar { position: absolute; top: .3rem; left: .5rem; right: auto; z-index: 30; padding: 0; gap: .3rem; }
+  .arena > .topbar .banner { display: none; }
+  .arena > .topbar button { min-height: 1.9rem; padding: .2rem .55rem; font-size: .75rem; }
+  /* metà del tavolo: eroe al centro verso il bordo, campo verso il centro */
+  .zone { display: grid; grid-template-columns: 1fr; padding: .15rem 7.5rem .15rem 7.5rem; }
+  .zone.enemy { grid-template-rows: auto 1fr; }
+  .zone.mine { grid-template-rows: 1fr auto; padding-bottom: 3.4rem; }
+  .zone .board { min-height: 0; margin: .1rem 0; padding: .2rem; align-self: center; }
+  .token { width: 3.6rem; height: 4.7rem; }
+  .token .att, .token .dif { width: 1.35rem; height: 1.35rem; font-size: .8rem; bottom: -.4rem; }
+  /* striscia dell'eroe compatta e centrata */
+  .hero-strip.mine, .hero-strip.enemy { justify-self: center; grid-template-columns: auto auto auto; grid-template-areas: "power portrait info"; gap: .5rem; }
+  .hero-strip .hero-portrait { width: 3.3rem !important; height: 3.3rem !important; }
+  .hero-strip .hero-portrait .life { min-width: 1.8rem; height: 1.8rem; font-size: 1rem; right: -.5rem; bottom: -.35rem; }
+  .hero-strip .hero-power { width: 2.2rem; height: 2.2rem; }
+  .hero-strip .hero-info { font-size: .72rem; }
+  .hero-strip .hero-info strong { font-size: .8rem; }
+  .hero-strip .hero-info small, .hero-strip .card-backs, .hero-strip .perms { display: none; }
+  .hero-strip .pile { padding: .05rem .4rem; font-size: .7rem; }
+  /* Essenza: a destra, in verticale accanto al campo */
+  .hero-strip .crystals { position: absolute; right: .6rem; flex-direction: column; align-items: flex-end; gap: .1rem; }
+  .zone.enemy .hero-strip .crystals { top: .8rem; } .zone.mine .hero-strip .crystals { bottom: 4rem; }
+  .crystals i { width: .55rem; height: .55rem; }
+  /* linea del Velo con il pulsante Fine turno a destra */
+  .veil-line { margin: 0; }
+  .veil-line .turn-bar { right: .3rem; }
+  .veil-line .end-turn { min-height: 2.4rem; padding: .3rem 1rem; font-size: .85rem; }
+  /* mano: a ventaglio in basso, metà fuori dallo schermo come nei giochi di carte */
+  .arena > .hand { position: absolute; left: 50%; bottom: -2.6rem; transform: translateX(-50%); z-index: 20; min-height: 0; padding: 0; overflow: visible; width: auto; }
+  .hand-slot { margin: 0 -.9rem; }
+  .hand-slot:nth-child(1) { transform: rotate(-12deg) translateY(.9rem); } .hand-slot:nth-child(2) { transform: rotate(-7deg) translateY(.35rem); }
+  .hand-slot:nth-child(3) { transform: rotate(-2deg); } .hand-slot:nth-child(4) { transform: rotate(2deg); }
+  .hand-slot:nth-child(5) { transform: rotate(7deg) translateY(.35rem); } .hand-slot:nth-child(6) { transform: rotate(12deg) translateY(.9rem); }
+  .hand-slot:nth-child(n+7) { transform: rotate(15deg) translateY(1.4rem); }
+  .hand-card { width: 4.2rem; height: 6.3rem; }
+  .zone-decor .orn { width: 4rem; height: 1.8rem; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .zone { position: relative; }
+  .hero-strip { position: static; }
+  .hero-strip .hero-info strong { display: none; }
+  .hero-strip .pile-counts { display: flex; flex-direction: column; gap: .15rem; }
+  .zone.mine { grid-template-rows: 1fr auto; padding-bottom: 2.2rem; }
+  .token { width: 3.4rem; height: 4.45rem; }
+  .arena > .hand { bottom: -3.1rem; }
+  .hand-card { width: 3.9rem; height: 5.85rem; }
+  .hero-strip .crystals { position: absolute; right: .7rem; top: auto; bottom: auto; flex-direction: row; flex-wrap: wrap; width: 5.4rem; justify-content: flex-end; }
+  .zone.enemy .hero-strip .crystals { top: .6rem; }
+  .zone.mine .hero-strip .crystals { bottom: .6rem; }
+  .crystals .count { width: 100%; text-align: right; font-size: 1.1rem; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .zone > .hero-strip { position: static; }
+  .zone.mine { padding-bottom: 1.5rem; }
+  .zone .board { min-height: 0 !important; padding: .1rem; }
+  .token { width: 3.2rem; height: 4.2rem; }
+  .arena > .hand { bottom: -3.5rem; }
+  .zone.mine .hero-strip { margin-top: .5rem; }
+}
+/* Menu in orizzontale: la barra delle sezioni diventa una colonna a sinistra e la barra in alto si stringe,
+   così resta quasi tutto lo schermo per il contenuto. */
+@media (orientation: landscape) and (max-height: 600px) {
+  nav.dock { top: 0; bottom: 0; right: auto; width: 4.4rem; grid-template-columns: 1fr; grid-auto-rows: 1fr; align-content: center;
+    padding: calc(.3rem + env(safe-area-inset-top)) .15rem .3rem calc(.15rem + env(safe-area-inset-left));
+    box-shadow: 1px 0 0 #f0c27b44, 1rem 0 2rem #000c; }
+  nav.dock button { padding: .15rem 0; gap: .05rem; font-size: .58rem; }
+  nav.dock .ico { width: 1.2rem; height: 1.2rem; }
+  nav.dock button[aria-pressed="true"]::before { display: none; }
+  nav.dock button[aria-pressed="true"] { background: radial-gradient(ellipse at 0% 50%, #f0c27b2e, transparent 75%); }
+  nav.dock .nav-badge { top: .05rem; left: calc(50% + .3rem); }
+  .topstrip { padding: calc(.25rem + env(safe-area-inset-top)) .6rem .25rem 5rem; }
+  .topstrip .sigil { display: none; }
+  body:not(.in-match) main { padding-left: 5rem !important; padding-bottom: 1rem !important; padding-right: max(1rem, env(safe-area-inset-right)); }
+  body.in-match nav.dock { display: none; }
+  /* home: logo più basso, scelte su due colonne */
+  .home-hero h1.logo { font-size: 2.6rem; margin: .2rem 0; }
+  .home-hero .tagline { margin: 0 0 .4rem; }
+  /* finestre e avvisi più bassi */
+  .center-alert { max-width: 26rem; padding: .7rem 1rem; }
+  .center-alert p { margin: .2rem 0 0; font-size: .85rem; }
+  .arena > .result { max-height: calc(100dvh - 1rem); }
+  .update-card, .news-card { max-height: calc(100dvh - 1rem); overflow-y: auto; }
+  /* scelta della mano iniziale: niente tavolo fisso, carte in fila e pulsante sempre visibile */
+  .arena:has(.hand.mulligan) { position: relative; inset: auto; height: auto; min-height: 100dvh; display: block; overflow: visible; }
+  .arena:has(.hand.mulligan) > .zone.mine { padding: .3rem; }
+  .arena:has(.hand.mulligan) > .hand { position: static; transform: none; margin: .3rem auto; }
+  .hand.mulligan .hand-slot { transform: none !important; margin: 0 .2rem; }
+  .hand.mulligan .hand-card { width: 5.2rem; height: 7.6rem; }
+  .arena:has(.hand.mulligan) > .hand.mulligan { display: flex; flex-wrap: nowrap; justify-content: center; }
+  .arena:has(.hand.mulligan) .turn-bar, .arena:has(.hand.mulligan) .veil-line { position: static; }
+}
+@media (orientation: landscape) and (max-height: 600px) { body { padding-bottom: env(safe-area-inset-bottom); } }
+@media (orientation: landscape) and (max-height: 600px) {
+  .arena:has(.hand.mulligan) > .hand.mulligan { display: flex !important; gap: .45rem; width: max-content; max-width: 100%; margin: .2rem auto; grid-template-columns: none; }
+  .hand.mulligan .hand-slot { flex: none; width: auto; margin: 0 !important; }
+  .hand.mulligan .hand-card { width: 4.8rem; height: 7rem; }
+  .arena:has(.hand.mulligan) > .zone.mine .zone-decor { display: none; }
+  .arena:has(.hand.mulligan) > .zone.mine { min-height: 0; padding: .15rem .5rem; }
+  .arena:has(.hand.mulligan) .order-note { margin: .1rem auto; padding: .25rem .6rem; font-size: .8rem; }
+  .arena:has(.hand.mulligan) .env-name { margin: 0; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .arena:has(.hand.mulligan) .turn-bar { position: fixed !important; right: max(1rem, env(safe-area-inset-right)); bottom: .6rem; left: auto; top: auto; z-index: 40; }
+  .arena:has(.hand.mulligan) .turn-bar .end-turn { min-height: 2.6rem; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  /* eroi a sinistra (la mano al centro non copre più la vita), campo al centro, Essenza a destra */
+  .hero-strip.mine, .hero-strip.enemy { justify-self: start; margin-left: .4rem; }
+  .zone { padding-left: .6rem; padding-right: 6.5rem; }
+  .zone.enemy .hero-strip { margin-left: 7.2rem; }   /* lascia posto a Menu e Registro */
+  /* mano più visibile; la carta scelta (o toccata) sale */
+  .arena > .hand { bottom: -2.3rem; left: 56%; }
+  .arena > .hand .hand-card { width: 4.4rem; height: 6.6rem; }
+  .arena > .hand .hand-slot { transition: transform .15s; }
+  .arena > .hand .hand-slot:has(.hand-card[aria-pressed="true"]), .arena > .hand .hand-slot:active { transform: translateY(-2.6rem) scale(1.25) !important; z-index: 5; }
+  .zone.mine { padding-bottom: 2.6rem; }
+}
+.center-alert.rescue .ico { color: #9fe0d6; }
+@media (orientation: landscape) and (max-height: 600px) {
+  .hero-strip .permanents { position: absolute; left: .3rem; bottom: -.2rem; gap: .15rem; transform: scale(.55); transform-origin: left bottom; }
+  .zone.enemy .hero-strip .permanents { bottom: auto; top: 3.6rem; transform-origin: left top; }
+  .hero-strip .tide-meter, .hero-strip .quest-chip { font-size: .65rem; padding: 0 .35rem; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  /* dettaglio carta: illustrazione a sinistra alta quanto lo schermo, testo a destra che scorre */
+  #card-viewer { width: min(52rem, calc(100vw - 6rem)); }
+  #card-viewer .viewer-body { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: .5rem; gap: .8rem; }
+  #card-viewer .viewer-art.card-face { width: calc((100dvh - 2.5rem) * 2 / 3); margin: 0; }
+  #card-viewer .viewer-body > :not(.viewer-art) { max-height: calc(100dvh - 2.5rem); overflow-y: auto; }
+  #settings-panel .settings-body { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+}

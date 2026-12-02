@@ -1,4 +1,4 @@
-# Stato del progetto VEILBREAK (30 novembre 2026)
+# Stato del progetto VEILBREAK (2 dicembre 2026)
 
 Riepilogo per riprendere il lavoro in una nuova sessione.
 
@@ -134,9 +134,18 @@ Riepilogo per riprendere il lavoro in una nuova sessione.
 - Il workflow `.github/workflows/pagine.yml` pubblica la web app nel ramo `gh-pages` a ogni push (stessi file dell'APK, senza test/strumenti/documenti). Indirizzo: https://sgenovese37-lang.github.io/Veilbreak/ (l'utente deve attivare una volta Settings → Pages → Deploy from a branch → gh-pages / root).
 - Un amico dell'utente gioca da iPhone (Safari): classe `ios` sull'html (niente sfocature né braci), icona 180 e meta per «Aggiungi alla schermata Home».
 
+## Fase 6 · Venezia Sommersa e gioco in orizzontale (2 dicembre, fatta)
+- Quinta fazione **Carnevale degli Annegati**: carte 91-120 in `cards.mjs` (set 3), pedine 121-123 in `tokens` (non collezionabili). Illustrazioni dallo ZIP convertite in `assets/carte-pulite` (cerchi in `posizioni.json`, nastro del tipo disegnato dal gioco anche per incantesimi/artefatti).
+- Regole nuove in `game.mjs`: Maschera (`masked`, 1/1 finché attacca o subisce danni; Colombina colpisce rivelandosi), Acqua alta (`p.tide` 0-10, +1 per ogni creatura morta), Missione (`p.quests`, 6 Maschere → Dogaressa), Marionette, Sposa del Canale (resta per sempre), Gran Ballo dei Morti, Specchio di Murano, Leviatano (costa meno per ogni morte), Burattinaio, Ladro di Volti, Gondola Funebre, Campanile. Il Frammento di Essenza ora ha id 900 (100 è la Colombina). Test: `tests/venezia.test.mjs`.
+- Eroe **Il Dottore della Peste** (tema `venice`): trasforma in Marionetta (2 Essenza, fino a 2 Attacco; dopo 3 usi fino a 4).
+- Tavolo **Teatro Allagato** (sfondo, acqua e candele, valzer in `music.mjs`, suoni delle carte), busta «Venezia Sommersa» e dorso «Carnevale» nel Negozio, glossario, battute, traduzioni.
+- Mazzo predefinito del Carnevale **approvato dall'utente** il 2 dicembre. Bilanciamento a 5 fazioni: 46-53% (vedi BILANCIAMENTO.md).
+- **Gioco in orizzontale**: Android `screenOrientation="fullUser"` (segue la rotazione e il blocco rotazione), manifest web `any`. CSS in fondo a `style.css` (media query orizzontale, altezza ≤ 600px): colonna delle sezioni a sinistra, tavolo con eroi a sinistra ed Essenza a destra, mano a ventaglio, mano iniziale con pulsante fisso, dettaglio carta a due colonne. Test `tests/e2e/orizzontale-mobile.cjs`.
+- Per salvare senza compilare l'APK a metà lavoro: commit con `[skip ci]`.
+
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
-2. **Fase 6 · gioco in orizzontale (richiesta del 26 novembre, da fare la settimana dopo)**: il gioco deve seguire la rotazione automatica del telefono, come i grandi giochi di carte; tutto (partita e menu) impaginato anche in orizzontale. In partita: eroi al centro in alto e in basso, i due campi al centro, mano in basso a ventaglio, Essenza e mazzo ai lati, pulsante «Fine turno» a destra. Togliere il blocco verticale (`android:screenOrientation="portrait"` in `AndroidManifest.xml`) e usare l'orientamento del sensore. Anteprima mostrata all'utente il 26 novembre (prova con un foglio di stile aggiunto, non nel gioco).
+2. ~~Fase 6 · gioco in orizzontale e Venezia Sommersa~~ (fatte il 2 dicembre, vedi sopra). Testo originale: **gioco in orizzontale**: il gioco deve seguire la rotazione automatica del telefono, come i grandi giochi di carte; tutto (partita e menu) impaginato anche in orizzontale. In partita: eroi al centro in alto e in basso, i due campi al centro, mano in basso a ventaglio, Essenza e mazzo ai lati, pulsante «Fine turno» a destra. Togliere il blocco verticale (`android:screenOrientation="portrait"` in `AndroidManifest.xml`) e usare l'orientamento del sensore. Anteprima mostrata all'utente il 26 novembre (prova con un foglio di stile aggiunto, non nel gioco).
    **Venezia Sommersa / Carnevale degli Annegati** (illustrazioni già pronte): quinta fazione con le 30 carte 91-120 e le speciali 121-123, parole chiave Maschera, Acqua alta e Missione, eroe Dottore della Peste con potere che si evolve, tavolo «Teatro Allagato» con musica (valzer distorto), dorso e busta nel Negozio, mazzo predefinito, traduzioni, bilanciamento su tutte le 10 coppie di fazioni, IA che sa usare Maschera e Acqua alta.
 3. Terzo set per le 4 fazioni originali, Atto III della Storia, nuovi eroi.
 4. Più avanti: gioco online (solo se il gioco ha successo), poi Play Store per ultimo.

@@ -1892,7 +1892,7 @@ let resultShownFor = null;   // la schermata finale si anima solo la prima volta
 function centerAlert(title, text, kind = "") {
   const box = element("div", undefined, `center-alert ${kind}`);
   box.setAttribute("role", "alert");
-  box.append(icon(kind === "alert-hand" ? "cards" : "skull"), element("strong", title), element("p", text));
+  box.append(icon(kind === "alert-hand" ? "cards" : kind.includes("rescue") ? "veil" : "skull"), element("strong", title), element("p", text));
   document.querySelectorAll(".center-alert").forEach(old => old.remove());
   document.body.append(box);
   setTimeout(() => box.classList.add("leaving"), 3200);
@@ -1920,7 +1920,8 @@ function matchAlerts() {
       centerAlert(t("Mano piena"), t("Puoi tenere al massimo {max} carte in mano: la carta pescata è andata persa.", { max: rules.handLimit }), "alert-hand");
     }
     if ((p.rescues ?? 0) > (alertState.rescues?.[side] ?? 0)) {
-      centerAlert(t("Soccorso del Velo"), t("{who} è molto indietro sul tavolo: pesca una carta in più.", { who }), mine ? "" : "foe");
+      centerAlert(t("Soccorso del Velo"), mode === "cpu" && side === 0 ? t("Sei molto indietro sul tavolo: peschi una carta in più.")
+        : t("{who} è molto indietro sul tavolo: pesca una carta in più.", { who: mode === "cpu" ? t("L'avversario") : p.name }), mine ? "rescue" : "rescue foe");
       sound("reward");
     }
     alertState.rescues = { ...alertState.rescues, [side]: p.rescues ?? 0 };
