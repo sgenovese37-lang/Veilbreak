@@ -534,52 +534,273 @@ function loadDraft() {
   choosingAlly = false;
 }
 
-// «I tuoi mazzi»: una scheda per fazione con il mazzo che il gioco usa quando giochi con quella fazione.
-function myDecks() {
+// ---------- Fase 7 · Mazzi, organizzati come la collezione dei grandi giochi di carte ----------
+// Tre schermate: «I tuoi mazzi» (le scatole dei mazzi), «Scegli la fazione» (griglia degli eroi e modelli di partenza)
+// e il costruttore (collezione a sinistra con filtri per costo e ricerca, lista del mazzo a destra con N/30 e Fine).
+let deckScreen = "list";   // "list" | "pick" | "build"
+let buildTab = null;       // fazione mostrata nella collezione del costruttore
+let buildCost = null;      // filtro per costo (0-7, 7 = 7 o più)
+let buildQuery = "";
+let buildMessage = "";
+let pickFaction = null;
+let deckListOpen = false;  // telefono in verticale: lista del mazzo aperta sopra la collezione
+const heroArt = faction => `assets/eroi/carte/${heroFor(faction)?.portrait?.split("/").pop() ?? ""}`;
+function playDeck(faction) {
+  mode = "cpu"; level = form.elements.level.value;
+  const rivals = factions.filter(f => f !== faction);
+  startMatch([faction, rivals[Math.floor(Math.random() * rivals.length)]], [playableDeck(faction), null]);
+}
+function openBuilder(faction, cards = null, ally = undefined) {
+  editing = faction;
+  loadDraft();
+  if (cards) { draft = [...cards]; draftAlly = ally ?? null; }
+  buildTab = editing; buildCost = null; buildQuery = ""; buildMessage = ""; deckListOpen = false;
+  deckScreen = "build";
+  renderDeckEditor();
+  get("deck-editor").scrollIntoView({ block: "start" });
+}
+
+function renderDeckList(panel) {
+  const head = element("div", undefined, "db-head");
+  head.append(element("h2", "I tuoi mazzi"));
   const box = element("section", undefined, "my-decks");
   box.setAttribute("aria-label", t("I tuoi mazzi"));
-  box.append(element("h2", "I tuoi mazzi"));
-  box.append(element("p", "Quando giochi con una fazione, il gioco usa il mazzo salvato di quella fazione. Se non ne hai salvato uno, usa il mazzo predefinito.", "muted"));
-  // Fase 6: come si crea un mazzo, detto subito
-  const how = element("div", undefined, "deck-how");
-  how.append(icon("layers"), element("p", "Per creare un mazzo tocca «Crea» sotto una fazione: si apre il costruttore con 4 passi (fazione, seconda fazione facoltativa, 30 carte, salva). Massimo 2 fazioni per mazzo."));
-  box.append(how);
-  const grid = element("div", undefined, "my-decks-grid");
+  box.append(element("p", "Ogni fazione ha il suo mazzo: quando giochi con quella fazione il gioco usa il tuo mazzo salvato, altrimenti quello predefinito. Tocca un mazzo per modificarlo, o «Nuovo mazzo» per crearne uno.", "muted"));
+  const grid = element("div", undefined, "deck-boxes");
   for (const faction of factions) {
     const saved = savedDecks.get(faction);
     const ready = playableDeck(faction);
     const list = ready ? ready.cards : defaultDeck(faction);
     const ally = ready?.ally ?? null;
-    const cardBox = element("article", undefined, `my-deck${faction === editing ? " editing" : ""}${ready ? " custom" : ""}`);
-    cardBox.dataset.faction = faction;
-    const face = element("div", undefined, "my-deck-face");
-    const img = element("img"); img.src = heroFor(faction)?.portrait ?? ""; img.alt = ""; img.loading = "lazy";
-    face.append(img);
-    if (ally) face.append(element("span", "2 fazioni", "my-deck-ally"));
-    const info = element("div", undefined, "my-deck-info");
-    info.append(element("strong", ally ? `${faction} + ${ally}` : faction));
-    const kind = ready ? t("Il tuo mazzo · {n} carte", { n: list.length }) : saved ? t("Mazzo incompleto: si usa il predefinito") : t("Mazzo predefinito");
-    info.append(element("span", kind, `my-deck-kind${ready ? " ok" : saved ? " warn" : ""}`));
-    const actions = element("div", undefined, "my-deck-actions");
+    const tile = element("article", undefined, `deck-box${ready ? " custom" : ""}`);
+    tile.dataset.faction = faction;
+    const art = button(undefined, () => openBuilder(faction), "deck-box-art");
+    art.setAttribute("aria-label", t("Modifica il mazzo di {name}", { name: faction }));
+    art.dataset.deck = faction;
+    const img = element("img"); img.src = heroArt(faction); img.alt = ""; img.loading = "lazy";
+    art.append(img, element("span", ally ? `${t(faction)} + ${t(ally)}` : t(faction), "deck-box-name"));
+    const kind = ready ? t("{n}/{max} carte", { n: list.length, max: deckSize }) : saved ? t("Incompleto: {n}/{max}", { n: deckCards(saved)?.length ?? 0, max: deckSize }) : t("Predefinito");
+    const badge = element("span", kind, `deck-box-count${ready ? " ok" : saved ? " warn" : ""}`);
+    const actions = element("div", undefined, "deck-box-actions");
     const see = button("Vedi", () => showDeck(faction, list, ally), "small");
-    const edit = button(ready ? "Modifica" : "Crea", () => {
-      editing = faction; loadDraft(); renderDeckEditor("", "faction");
-      get("deck-editor").querySelector(".deck-steps")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, "small");
-    const play = button("Gioca", () => {
-      mode = "cpu"; level = form.elements.level.value;
-      const rivals = factions.filter(f => f !== faction);
-      const rival = rivals[Math.floor(Math.random() * rivals.length)];
-      startMatch([faction, rival], [ready, null]);
-    }, "small primary");
-    see.dataset.deck = faction; edit.dataset.deck = faction; play.dataset.deck = faction;
-    actions.append(see, edit, play);
-    info.append(actions);
-    cardBox.append(face, info);
-    grid.append(cardBox);
+    const play = button("Gioca", () => playDeck(faction), "small primary");
+    see.dataset.deck = faction; play.dataset.deck = faction;
+    actions.append(see, play);
+    tile.append(art, badge, actions);
+    grid.append(tile);
   }
+  const add = button(undefined, () => { deckScreen = "pick"; pickFaction = pickFaction ?? factions[0]; renderDeckEditor(); }, "deck-box new");
+  add.id = "new-deck";
+  add.append(element("span", "＋", "deck-box-plus"), element("span", "Nuovo mazzo", "deck-box-name"));
+  grid.append(add);
   box.append(grid);
-  return box;
+  panel.replaceChildren(head, box);
+}
+
+function renderDeckPick(panel) {
+  const head = element("div", undefined, "db-head");
+  const back = button("‹ Indietro", () => { deckScreen = "list"; renderDeckEditor(); }, "db-back");
+  head.append(back, element("h2", "Scegli la fazione"));
+  const wrap = element("div", undefined, "db-pick");
+  const grid = element("div", undefined, "db-heroes");
+  for (const faction of factions) {
+    const b = button(undefined, () => { pickFaction = faction; renderDeckEditor(); }, "db-hero");
+    b.dataset.faction = faction;
+    b.setAttribute("aria-pressed", faction === pickFaction);
+    const img = element("img"); img.src = heroArt(faction); img.alt = ""; img.loading = "lazy";
+    b.append(img, element("span", t(faction), "db-hero-name"));
+    grid.append(b);
+  }
+  const side = element("aside", undefined, "db-pick-side");
+  side.dataset.faction = pickFaction;
+  const hero = heroFor(pickFaction);
+  const big = element("img", undefined, "db-pick-art"); big.src = heroArt(pickFaction); big.alt = "";
+  side.append(big, element("strong", hero?.name ?? pickFaction), element("small", t(pickFaction)));
+  if (hero?.power) side.append(element("p", `${t(hero.power.name)}: ${t(hero.power.text)}`, "db-pick-power"));
+  side.append(element("b", "Come vuoi partire?", "db-pick-label"));
+  const templates = element("div", undefined, "db-templates");
+  const tpl = (title, text, action, id) => {
+    const t1 = button(undefined, action, "db-template");
+    t1.id = id;
+    t1.append(element("strong", title), element("small", text));
+    templates.append(t1);
+  };
+  tpl("Mazzo predefinito", "30 carte già pronte: il mazzo con cui gioca il computer.", () => openBuilder(pickFaction, defaultDeck(pickFaction), null), "tpl-default");
+  tpl("✦ Crea per me", "Il Consigliere sceglie 30 carte tra quelle che possiedi.", () => { openBuilder(pickFaction, suggestDeck(pickFaction, null, id => owned(id)), null); sound("reward"); }, "tpl-advisor");
+  tpl("Mazzo vuoto", "Parti da zero e scegli tu tutte le 30 carte.", () => openBuilder(pickFaction, [], null), "tpl-empty");
+  side.append(templates);
+  wrap.append(grid, side);
+  panel.replaceChildren(head, wrap);
+}
+
+function buildAdd(c) {
+  const count = draft.filter(id => id === c.id).length;
+  if (draft.length >= deckSize) buildMessage = t("Il mazzo è pieno ({n}/{max}): togli una carta dalla lista per aggiungerne un’altra.", { n: draft.length, max: deckSize });
+  else if (count >= copyLimit(c)) buildMessage = t("Al massimo {n} copie di {card}.", { n: copyLimit(c), card: c.name });
+  else if (count >= owned(c.id)) buildMessage = owned(c.id) ? t("Hai solo {n} copie di {card}: creane altre nella Collezione.", { n: owned(c.id), card: c.name }) : t("Non possiedi {card}: puoi crearla nella Collezione con le Schegge.", { card: c.name });
+  else { draft.push(c.id); buildMessage = ""; sound("select"); }
+  renderDeckEditor("", `card-${c.id}`);
+}
+function buildRemove(id) {
+  const i = draft.indexOf(id);
+  if (i >= 0) draft.splice(i, 1);
+  buildMessage = "";
+  renderDeckEditor("", `row-${id}`);
+}
+function saveDraft() {
+  savedDecks.set(editing, draftAlly ? { cards: [...draft], ally: draftAlly } : [...draft]);
+  try { localStorage.setItem(decksKey, JSON.stringify(Object.fromEntries(savedDecks))); } catch { /* solo per questa sessione */ }
+}
+
+function renderDeckBuild(panel, focus) {
+  const root = element("div", undefined, `db${deckListOpen ? " list-open" : ""}`);
+  root.dataset.faction = editing;
+  // barra in alto: indietro, nome del mazzo, schede delle fazioni del mazzo
+  const top = element("div", undefined, "db-top");
+  const back = button("‹ I tuoi mazzi", () => { deckScreen = "list"; renderDeckEditor(); }, "db-back");
+  back.id = "deck-back";
+  const tabs = element("div", undefined, "db-tabs");
+  for (const faction of [editing, draftAlly].filter(Boolean)) {
+    const tab = button(t(faction), () => { buildTab = faction; renderDeckEditor(); }, "db-tab");
+    tab.dataset.faction = faction;
+    tab.setAttribute("aria-pressed", buildTab === faction);
+    if (faction === draftAlly) {
+      const x = button("✕", () => {
+        const removed = draft.filter(id => byId.get(id)?.faction === draftAlly).length;
+        draft = draft.filter(id => byId.get(id)?.faction !== draftAlly);
+        buildMessage = t("Seconda fazione tolta: {n} carte uscite dal mazzo.", { n: removed });
+        draftAlly = null; buildTab = editing; renderDeckEditor();
+      }, "db-tab-x");
+      x.id = "remove-ally";
+      x.setAttribute("aria-label", t("Togli la fazione {name}", { name: draftAlly }));
+      tab.append(x);
+    }
+    tabs.append(tab);
+  }
+  if (!draftAlly) {
+    const add = button("＋ Seconda fazione", () => { choosingAlly = !choosingAlly; renderDeckEditor(); }, "db-tab add");
+    add.id = "add-ally";
+    add.setAttribute("aria-expanded", choosingAlly);
+    tabs.append(add);
+  }
+  tabs.append(element("small", t("Fazioni {n}/{max}", { n: draftAlly ? 2 : 1, max: maxFactions }), `db-limit${draftAlly ? " full" : ""}`));
+  top.append(back, tabs);
+  if (choosingAlly && !draftAlly) {
+    const options = element("div", undefined, "ally-options");
+    options.append(element("small", "Scegli la seconda fazione (al massimo 2 per mazzo):", "muted"));
+    for (const name of factions.filter(f => f !== editing)) {
+      const pick = button(t(name), () => { draftAlly = name; choosingAlly = false; buildTab = name; buildMessage = t("Ora puoi aggiungere anche le carte di {name}.", { name }); renderDeckEditor(); }, "ally-option");
+      pick.dataset.ally = name; pick.dataset.faction = name;
+      options.append(pick);
+    }
+    top.append(options);
+  }
+  // filtri: costo e ricerca
+  const filters = element("div", undefined, "db-filters");
+  const costs = element("div", undefined, "db-costs");
+  for (let n = 0; n <= 7; n++) {
+    const b = button(n === 7 ? "7+" : String(n), () => { buildCost = buildCost === n ? null : n; renderDeckEditor(); }, "db-cost");
+    b.setAttribute("aria-pressed", buildCost === n);
+    b.setAttribute("aria-label", t("Costo {n}", { n: n === 7 ? "7+" : n }));
+    costs.append(b);
+  }
+  const search = element("input", undefined, "db-search");
+  search.type = "search"; search.placeholder = t("Cerca una carta"); search.value = buildQuery;
+  search.setAttribute("aria-label", t("Cerca una carta"));
+  search.oninput = () => { buildQuery = search.value; renderDeckEditor("", "db-search"); };
+  search.id = "db-search";
+  filters.append(costs, search);
+  // collezione della fazione scelta
+  const grid = element("div", undefined, "db-grid");
+  const q = buildQuery.trim().toLowerCase();
+  const shown = cards.filter(c => c.faction === buildTab
+    && (buildCost === null || (buildCost === 7 ? c.cost >= 7 : c.cost === buildCost))
+    && (!q || `${c.name} ${t(c.name)} ${c.text ?? ""}`.toLowerCase().includes(q)))
+    .sort((x, y) => x.cost - y.cost || x.name.localeCompare(y.name));
+  for (const c of shown) {
+    const count = draft.filter(id => id === c.id).length;
+    const have = owned(c.id);
+    const max = Math.min(copyLimit(c), have);
+    const tile = button(undefined, () => buildAdd(c), `db-card${have ? "" : " not-owned"}${count >= max || draft.length >= deckSize ? " full" : ""}`);
+    tile.id = `card-${c.id}`;
+    tile.dataset.card = c.id;
+    tile.setAttribute("aria-label", t("Aggiungi {card}", { card: c.name }));
+    const art = illustrationFor(c.id);
+    if (art?.circles) tile.append(cardFace(c, art, {}, { thumb: true }));
+    else tile.append(drawCard(c, { art: "full" }));
+    tile.append(element("span", have ? t("{n}/{max} nel mazzo", { n: count, max: Math.min(copyLimit(c), have) }) : t("Non posseduta"), `db-card-count${count ? " in" : ""}`));
+    attachPeek(tile, c);
+    grid.append(tile);
+  }
+  if (!shown.length) grid.append(element("p", "Nessuna carta con questi filtri.", "muted"));
+  // lista del mazzo a destra
+  const aside = element("aside", undefined, "db-deck");
+  aside.setAttribute("aria-label", t("Il tuo mazzo"));
+  const deckHead = element("button", undefined, "db-deck-head");
+  deckHead.type = "button";
+  deckHead.onclick = () => { deckListOpen = !deckListOpen; renderDeckEditor(); };
+  const portrait = element("img"); portrait.src = heroArt(editing); portrait.alt = "";
+  deckHead.append(portrait, element("strong", draftAlly ? `${t(editing)} + ${t(draftAlly)}` : t(editing)), element("small", heroFor(editing)?.name ?? ""));
+  const list = element("ol", undefined, "db-list");
+  const counts = new Map();
+  for (const id of draft) counts.set(id, (counts.get(id) ?? 0) + 1);
+  for (const [id, n] of [...counts].sort((x, y) => byId.get(x[0]).cost - byId.get(y[0]).cost || byId.get(x[0]).name.localeCompare(byId.get(y[0]).name))) {
+    const c = byId.get(id);
+    const row = element("li");
+    const b = button(undefined, () => buildRemove(id), "db-row");
+    b.id = `row-${id}`;
+    b.dataset.card = id;
+    b.dataset.rarity = c.rarity;
+    b.dataset.faction = c.faction;
+    b.setAttribute("aria-label", t("Togli {card}", { card: c.name }));
+    const thumb = illustrationFor(id)?.thumb;
+    if (thumb) b.style.setProperty("--row-art", `url("${thumb}")`);
+    b.append(element("span", c.cost, "db-row-cost"), element("span", c.name, "db-row-name"), element("span", c.rarity === "Legendary" ? "★" : `×${n}`, "db-row-n"));
+    row.append(b);
+    list.append(row);
+  }
+  if (!draft.length) list.append(element("li", "Tocca le carte a sinistra per aggiungerle al mazzo.", "db-empty"));
+  const foot = element("div", undefined, "db-deck-foot");
+  const counter = element("strong", t("{n}/{max} carte", { n: draft.length, max: deckSize }), `db-counter${draft.length === deckSize ? " full" : ""}`);
+  const meter = element("div", undefined, "deck-meter"); meter.append(element("i")); meter.firstChild.style.width = `${Math.min(100, draft.length / deckSize * 100)}%`;
+  const report = analyzeDeck(draft);
+  const curve = element("div", undefined, "curve db-curve");
+  const peak = Math.max(1, ...report.curve);
+  report.curve.forEach((n, i) => { const col = element("div", undefined, "curve-col"); const bar = element("span", undefined, "curve-bar"); bar.style.height = `${Math.round((n / peak) * 100)}%`; col.append(bar, element("small", curveLabels[i])); curve.append(col); });
+  const done = button("Fine", () => {
+    saveDraft();
+    sound("reward");
+    deckScreen = "list";
+    renderDeckEditor();
+    const ok = validDeck(editing, draft, draftAlly) && deckOwned(draft);
+    showToast(ok ? t("Mazzo salvato: lo userai giocando con {name}.", { name: t(editing) }) : t("Mazzo salvato ma incompleto ({n}/{max}): finché non è completo il gioco usa quello predefinito.", { n: draft.length, max: deckSize }));
+  }, "primary db-done");
+  done.id = "deck-done";
+  const tools = element("div", undefined, "db-tools");
+  const make = button("✦ Crea per me", () => { draft = suggestDeck(editing, draftAlly, id => owned(id)); sound("reward"); buildMessage = t("Mazzo creato con le carte che possiedi ({n} carte). Controllalo e tocca Fine.", { n: draft.length }); renderDeckEditor(); }, "small");
+  make.id = "make-deck";
+  const clear = button("Svuota", () => { draft = []; buildMessage = ""; renderDeckEditor(); }, "small");
+  clear.id = "clear-deck";
+  tools.append(make, clear);
+  foot.append(counter, meter, curve, tools, done);
+  aside.append(deckHead, list, foot);
+  const status = element("p", buildMessage, `db-message${buildMessage ? " on" : ""}`);
+  status.setAttribute("role", "status");
+  const main = element("div", undefined, "db-main");
+  main.append(filters, status, grid);
+  root.append(top, main, aside);
+  panel.replaceChildren(root);
+  if (focus === "db-search") { const el = get("db-search"); el?.focus(); el?.setSelectionRange?.(el.value.length, el.value.length); }
+  else if (focus) get(focus)?.focus({ preventScroll: true });
+}
+
+function renderDeckEditor(message = "", focus) {
+  if (message) buildMessage = message;
+  const panel = get("deck-editor");
+  panel.classList.toggle("building", deckScreen === "build");
+  if (deckScreen === "pick") return renderDeckPick(panel);
+  if (deckScreen === "build") return renderDeckBuild(panel, focus);
+  return renderDeckList(panel);
 }
 
 // Elenco delle carte di un mazzo, con le copie, nella finestra delle carte.
@@ -603,166 +824,6 @@ function showDeck(faction, list, ally) {
   body.append(grid, button("Chiudi", () => viewer.close(), "primary"));
   viewer.replaceChildren(body);
   viewer.showModal();
-}
-
-function renderDeckEditor(message = "", focus) {
-  const panel = get("deck-editor");
-  const used = draft.length;
-  const header = element("div", undefined, "section-head");
-  header.append(element("h2", "Costruisci un mazzo"));
-  const select = element("select");
-  select.setAttribute("aria-label", t("Fazione del mazzo"));
-  for (const name of factions) select.append(new Option(name, name));
-  select.value = editing;
-  select.onchange = () => {
-    editing = select.value;
-    loadDraft();
-    renderDeckEditor("", "faction");
-  };
-  header.append(select);
-
-  // Fazioni del mazzo: la principale (dà l'eroe) e al massimo una alleata, scelta con il pulsante.
-  const factionBox = element("div", undefined, "deck-factions");
-  factionBox.append(element("span", "Fazioni del mazzo", "deck-factions-title"));
-  const chips = element("div", undefined, "deck-chips");
-  const mainChip = element("span", editing, "deck-chip main"); mainChip.dataset.faction = editing; chips.append(mainChip);
-  if (draftAlly) {
-    const chip = element("span", undefined, "deck-chip ally");
-    chip.dataset.faction = draftAlly;
-    chip.append(element("span", draftAlly));
-    const drop = button("✕", () => {
-      draft = draft.filter(id => byId.get(id)?.faction !== draftAlly);
-      draftAlly = null;
-      renderDeckEditor("Seconda fazione tolta: le sue carte sono uscite dal mazzo.", "add-ally");
-    }, "chip-x");
-    drop.id = "remove-ally";
-    drop.setAttribute("aria-label", t("Togli la fazione {name}", { name: draftAlly }));
-    chip.append(drop);
-    chips.append(chip);
-  } else {
-    const add = button("＋ Seconda fazione", () => { choosingAlly = !choosingAlly; renderDeckEditor("", "add-ally"); }, "deck-add-ally");
-    add.id = "add-ally";
-    add.setAttribute("aria-expanded", choosingAlly);
-    chips.append(add);
-  }
-  factionBox.append(chips);
-  if (choosingAlly && !draftAlly) {
-    const options = element("div", undefined, "ally-options");
-    for (const name of factions.filter(f => f !== editing)) {
-      const pick = button(name, () => { draftAlly = name; choosingAlly = false; renderDeckEditor(t("Ora puoi aggiungere anche le carte di {name}.", { name }), "remove-ally"); }, "ally-option");
-      pick.dataset.ally = name;
-      pick.dataset.faction = name;
-      options.append(pick);
-    }
-    factionBox.append(options);
-  }
-  // Fase 6: limite di fazioni ben visibile
-  const nFactions = draftAlly ? 2 : 1;
-  const limit = element("div", undefined, `faction-limit${nFactions >= maxFactions ? " full" : ""}`);
-  limit.append(element("b", t("Fazioni {n}/{max}", { n: nFactions, max: maxFactions })),
-    element("span", nFactions >= maxFactions ? "Limite raggiunto: per cambiare la seconda fazione toglila con ✕." : "Puoi aggiungere una seconda fazione (facoltativa)."));
-  factionBox.append(limit);
-  factionBox.append(element("small", t("Al massimo {n} fazioni. L’eroe è quello della fazione principale.", { n: maxFactions }), "muted"));
-
-  // Fase 6: come si crea un mazzo, in 4 passi con lo stato di ognuno
-  const savedNow = savedDecks.get(editing);
-  const isSaved = Boolean(savedNow) && JSON.stringify(deckCards(savedNow)) === JSON.stringify(draft) && (deckAlly(savedNow) ?? null) === (draftAlly ?? null);
-  const missingOwned = draft.filter((id, i) => draft.slice(0, i + 1).filter(x => x === id).length > owned(id)).length;
-  const steps = element("ol", undefined, "deck-steps");
-  const step = (done, title, detail, optional = false) => {
-    const li = element("li", undefined, done ? "done" : optional ? "optional" : "todo");
-    li.append(element("b", title), element("small", detail));
-    steps.append(li);
-  };
-  step(true, "Fazione principale", t("{name} · dà l’eroe del mazzo", { name: editing }));
-  step(Boolean(draftAlly), "Seconda fazione", draftAlly ? draftAlly : "Facoltativa (al massimo 2 fazioni)", true);
-  step(used === deckSize, t("Scegli {max} carte", { max: deckSize }), used === deckSize ? t("{n}/{max} carte", { n: used, max: deckSize }) : t("{n}/{max} carte · ne mancano {m}", { n: used, max: deckSize, m: deckSize - used }));
-  step(isSaved, "Salva il mazzo", isSaved ? "Salvato: lo userai giocando con questa fazione" : "Tocca «Salva mazzo» quando hai finito");
-  const meter = element("div", undefined, "deck-meter");
-  meter.append(element("i"));
-  meter.firstChild.style.width = `${Math.min(100, used / deckSize * 100)}%`;
-
-  const controls = element("div", undefined, "actions");
-  controls.append(element("strong", t("{n}/{max} carte", { n: used, max: deckSize })));
-  const save = button("Salva mazzo", () => {
-    savedDecks.set(editing, draftAlly ? { cards: [...draft], ally: draftAlly } : [...draft]);
-    try {
-      localStorage.setItem(decksKey, JSON.stringify(Object.fromEntries(savedDecks)));
-      renderDeckEditor(t("Mazzo salvato: lo trovi in «I tuoi mazzi» e lo userai ogni volta che giochi con {name}.", { name: editing }), "save");
-    } catch {
-      renderDeckEditor("Mazzo disponibile per questa sessione.", "save");
-    }
-  }, "primary");
-  save.disabled = !validDeck(editing, draft, draftAlly) || !deckOwned(draft);
-  controls.append(save);
-  const why = used < deckSize ? t("Per salvare servono {max} carte: ne mancano {m}.", { max: deckSize, m: deckSize - used })
-    : missingOwned ? t("Hai {n} carte che non possiedi: toglile o creale nella Collezione.", { n: missingOwned }) : "";
-  controls.append(button("Ripristina predefinito", () => { draft = defaultDeck(editing); draftAlly = null; renderDeckEditor(); }));
-  const status = element("p", message);
-  status.setAttribute("role", "status");
-  const list = element("ul", undefined, "deck-list");
-  for (const faction of [editing, draftAlly].filter(Boolean)) {
-    const head = element("li", undefined, "deck-group");
-    head.dataset.faction = faction;
-    head.append(element("strong", faction), element("small", faction === editing ? "fazione principale" : "fazione alleata"));
-    list.append(head);
-    for (const c of cards.filter(c => c.faction === faction)) {
-      const count = draft.filter(id => id === c.id).length;
-      const row = element("li");
-      const remove = button("−", () => {
-        draft.splice(draft.indexOf(c.id), 1);
-        renderDeckEditor("", `remove-${c.id}`);
-      });
-      const plus = button("+", () => {
-        draft.push(c.id);
-        renderDeckEditor("", `plus-${c.id}`);
-      });
-      remove.id = `remove-${c.id}`;
-      plus.id = `plus-${c.id}`;
-      remove.setAttribute("aria-label", t("Rimuovi {card}", { card: c.name }));
-      plus.setAttribute("aria-label", t("Aggiungi {card}", { card: c.name }));
-      remove.disabled = count === 0;
-      plus.disabled = count >= copyLimit(c) || count >= owned(c.id) || used >= deckSize;
-      const thumb = element("img", undefined, "deck-thumb");
-      thumb.src = illustrationFor(c.id)?.thumb ?? placeholderArt(c); thumb.alt = ""; thumb.loading = "lazy";
-      const label = element("span", undefined, "deck-name");
-      label.append(element("b", c.name), element("small", `${t("{n} Essenza", { n: c.cost })} · ${t("possiedi {n}", { n: owned(c.id) })}`));
-      row.dataset.rarity = c.rarity;
-      row.dataset.faction = c.faction;
-      row.append(thumb, label, remove, element("span", count, "deck-count"), plus);
-      list.append(row);
-    }
-  }
-  // Consigliere: crea un mazzo con le carte possedute e analizza quello in costruzione
-  const advisor = element("section", undefined, "advisor");
-  const advHead = element("div", undefined, "advisor-head");
-  advHead.append(icon("candle"), element("strong", "Consigliere dei mazzi"));
-  const make = button("✦ Crea mazzo per me", () => {
-    draft = suggestDeck(editing, draftAlly, id => owned(id));
-    sound("reward");
-    renderDeckEditor(t("Mazzo creato con le carte che possiedi ({n} carte). Controllalo e salvalo.", { n: draft.length }), "make-deck");
-  }, "primary advisor-make");
-  make.id = "make-deck";
-  const report = analyzeDeck(draft);
-  const bars = element("div", undefined, "curve");
-  const peak = Math.max(1, ...report.curve);
-  report.curve.forEach((n, i) => {
-    const col = element("div", undefined, "curve-col");
-    const bar = element("span", undefined, "curve-bar"); bar.style.height = `${Math.round((n / peak) * 100)}%`;
-    col.append(element("b", n), bar, element("small", curveLabels[i]));
-    bars.append(col);
-  });
-  const facts = element("p", t("{c} creature · {s} altre carte · costo medio {a}", { c: report.creatures, s: report.spells, a: report.average.toFixed(1) }), "muted");
-  const tips = element("ul", undefined, "advisor-tips");
-  for (const tip of report.tips) tips.append(element("li", tip));
-  advisor.append(advHead, element("small", "Curva di Essenza del mazzo", "advisor-label"), bars, facts, tips, make);
-  if (why) controls.append(element("small", why, "deck-why"));
-  controls.classList.add("deck-controls");
-  controls.prepend(meter);
-  panel.replaceChildren(myDecks(), header, steps, factionBox, advisor, controls, status, list);
-  if (focus === "faction") select.focus();
-  else if (focus === "save") save.focus();
-  else if (focus) (get(focus)?.disabled ? get(focus)?.parentElement?.querySelector("button:not(:disabled)") : get(focus))?.focus();
 }
 
 const sections = ["match", "story-nav", "quests-nav", "shop-nav", "library", "decks", "missions"];
@@ -1889,6 +1950,15 @@ function render() {
 }
 
 // Avvisi grandi al centro dello schermo: mazzo finito, danni da mazzo vuoto, carta persa per mano piena.
+// messaggio breve in basso, che sparisce da solo (fase 7)
+function showToast(text) {
+  document.querySelectorAll(".toast").forEach(old => old.remove());
+  const box = element("div", text, "toast");
+  box.setAttribute("role", "status");
+  document.body.append(box);
+  setTimeout(() => box.classList.add("leaving"), 3200);
+  setTimeout(() => box.remove(), 3700);
+}
 let alertState = null;
 let resultShownFor = null;   // la schermata finale si anima solo la prima volta
 function centerAlert(title, text, kind = "") {
