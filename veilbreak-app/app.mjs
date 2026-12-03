@@ -22,6 +22,7 @@ import { chapters, storyTitle, storyProgress, isUnlocked, completeChapter, final
 import { option, setOption, speed } from "./options.mjs";
 import { tribes, tribeOf } from "./tribes.mjs";
 import { bands } from "./fasce.mjs";
+import { artWindows } from "./finestre.mjs";
 import { createBackup, readBackup, restoreBackup, saveBackupFile } from "./backup.mjs";
 import { sound, soundEnabled, setSound, buzz, cardSound, startAmbience, stopAmbience } from "./audio.mjs";
 import { environments, environmentFor } from "./environments.mjs";
@@ -1845,7 +1846,12 @@ function cardFace(c, art, values = {}, { thumb = false, className = "" } = {}) {
     gem.title = t(rarity[c.rarity]);
     face.append(gem);
     // contorno dell'illustrazione del colore della rarità; stemma alato in cima alle Leggendarie (approvati il 3 dicembre)
-    face.append(element("i", undefined, "art-ring"));
+    const win = artWindows[c.id];
+    const ring = element("i", undefined, "art-ring");
+    if (win) Object.assign(ring.style, { left: `${win[0]}%`, top: `${win[1]}%`, right: `${100 - win[2]}%`, height: `${win[3] - win[1]}%` });
+    // chiazze del colore della rarità sulla cornice (non sull'illustrazione né sul testo)
+    if (c.rarity !== "Common") face.append(element("i", undefined, "rar-tint"));
+    face.append(ring);
     if (c.rarity === "Legendary") face.insertAdjacentHTML("beforeend", legendCrest);
   }
   const cmp = (now, base, lowerIsBetter = false) => now === base ? undefined : (lowerIsBetter ? now < base : now > base);

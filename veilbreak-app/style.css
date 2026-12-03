@@ -2563,3 +2563,17 @@ body.energy-save .art-ring::before { animation: none; display: none; }
 /* dove le carte sono in griglia, spazio sopra per lo stemma */
 .cards.catalogue .card:has(.rar-Legendary), .pack-result .card:has(.rar-Legendary), .deck-view-card:has(.rar-Legendary) { margin-top: 1.2rem; }
 .fx-front .legend-crest { top: -14%; }
+/* la finestra misurata carta per carta (finestre.mjs): il contorno segue l'illustrazione, senza toccare nome e testo */
+.art-ring { border-radius: 7% 7% 1.5% 1.5% / 5% 5% 1.5% 1.5%; }
+.card-face:not([data-win]) .art-ring { }
+/* chiazze di luce colorata sulla cornice di rame, del colore della rarità */
+.rar-tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; mix-blend-mode: color-dodge; opacity: .55;
+  background:
+    radial-gradient(ellipse 7% 9% at 2% 3%, var(--rc), transparent 70%), radial-gradient(ellipse 7% 9% at 98% 3%, var(--rc), transparent 70%),
+    radial-gradient(ellipse 4% 11% at 1.5% 34%, var(--rc), transparent 70%), radial-gradient(ellipse 4% 11% at 98.5% 34%, var(--rc), transparent 70%),
+    radial-gradient(ellipse 4% 9% at 1.5% 62%, var(--rc), transparent 70%), radial-gradient(ellipse 4% 9% at 98.5% 62%, var(--rc), transparent 70%),
+    radial-gradient(ellipse 5% 8% at 2% 84%, var(--rc), transparent 70%), radial-gradient(ellipse 5% 8% at 98% 84%, var(--rc), transparent 70%),
+    radial-gradient(ellipse 9% 5% at 18% 98.5%, var(--rc), transparent 70%), radial-gradient(ellipse 9% 5% at 82% 98.5%, var(--rc), transparent 70%),
+    radial-gradient(ellipse 10% 3.5% at 50% 1.5%, var(--rc), transparent 70%); }
+.card-face.rar-Legendary .rar-tint { opacity: .7; }
+.hand-card .rar-tint { opacity: .35; }
