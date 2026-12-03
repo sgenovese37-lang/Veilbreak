@@ -1787,7 +1787,7 @@ function handCard(side, id, i) {
   const c = byId.get(id);
   const mull = game.phase === "mulligan";
   const wrap = element("div", undefined, "hand-slot");
-  const playable = !mull && canPlay(game, i);
+  const playable = !mull && side === game.active && canPlay(game, i);
   // mano oltre il limite: toccare una carta la scarta
   const discarding = !mull && game.players[side].mustDiscard > 0 && game.active === side && !(mode === "cpu" && side === 1);
   const card = button(undefined, () => {
@@ -1821,7 +1821,9 @@ function handCard(side, id, i) {
   if (playable) attachDrag(card, i, c);
   // niente pulsante «i»: i dettagli si vedono tenendo premuta la carta
   wrap.append(card);
-  wrap.style.setProperty("--tilt", `${(i - (game.players[side].hand.length - 1) / 2) * 1.5}deg`);
+  const off = i - (game.players[side].hand.length - 1) / 2;
+  wrap.style.setProperty("--tilt", `${off * 1.5}deg`);
+  wrap.style.setProperty("--off", Math.abs(off));   // distanza dal centro: in orizzontale il ventaglio scende ai lati
   return wrap;
 }
 
@@ -1920,7 +1922,7 @@ function matchAlerts() {
       centerAlert(t("Mano piena"), t("Puoi tenere al massimo {max} carte in mano: la carta pescata è andata persa.", { max: rules.handLimit }), "alert-hand");
     }
     if ((p.rescues ?? 0) > (alertState.rescues?.[side] ?? 0)) {
-      centerAlert(t("Soccorso del Velo"), mode === "cpu" && side === 0 ? t("Sei molto indietro sul tavolo: peschi una carta in più.")
+      centerAlert(t("Soccorso del Velo"), mode === "cpu" && side === 0 ? t("Sei molto indietro sul tavolo: peschi una carta in più (al massimo ogni 3 turni).")
         : t("{who} è molto indietro sul tavolo: pesca una carta in più.", { who: mode === "cpu" ? t("L'avversario") : p.name }), mine ? "rescue" : "rescue foe");
       sound("reward");
     }
@@ -2045,7 +2047,7 @@ function renderTable() {
     } else if (matchKind === "brawl") {
       actions.append(button("Gioca ancora la Rissa", () => { const f = lastMatch.names[0]; reset(); startBrawl(f); }, "primary"), button("Torna alle modalità", reset));
     } else {
-      actions.append(button("Rivincita", rematch, "primary"), button("Cambia eroe", reset));
+      actions.append(button("Rivincita", rematch, "primary"), button("Torna al menu principale", reset));
     }
     end.append(actions);
     end.classList.add(won ? "won" : "lost");
@@ -2078,7 +2080,9 @@ function renderTable() {
     arena.append(side);
   } else {
     if (!finished) veil.append(side);
-    if (allow) arena.append(handRow(view));
+    // la tua mano resta sempre in vista, anche nel turno dell'avversario (scurita: non si può giocare);
+    // con due giocatori sullo stesso telefono si vede solo la mano di chi sta giocando
+    if (allow || (mode === "cpu" && !finished)) arena.append(handRow(view));
   }
   table.append(arena);
 }

@@ -1172,5 +1172,7 @@ export default {
  "La laguna ha fame da mille anni.": "The lagoon has been hungry for a thousand years.",
  "Il Carnevale non finisce mai. Io nemmeno.": "The Carnival never ends. Neither do I.",
  "Una creatura alleata ottiene +1 Attacco in modo permanente e +1 Difesa fino al tuo prossimo turno.": "An allied creature gets +1 Attack permanently and +1 Defense until your next turn.",
- "Sei molto indietro sul tavolo: peschi una carta in più.": "You're far behind on the board: you draw an extra card."
+ "Sei molto indietro sul tavolo: peschi una carta in più.": "You're far behind on the board: you draw an extra card.",
+ "Torna al menu principale": "Back to main menu",
+ "Sei molto indietro sul tavolo: peschi una carta in più (al massimo ogni 3 turni).": "You're far behind on the board: you draw an extra card (at most every 3 turns)."
 };

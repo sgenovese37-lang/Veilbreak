@@ -1172,5 +1172,7 @@ export default {
  "La laguna ha fame da mille anni.": "La laguna lleva mil años con hambre.",
  "Il Carnevale non finisce mai. Io nemmeno.": "El Carnaval nunca termina. Yo tampoco.",
  "Una creatura alleata ottiene +1 Attacco in modo permanente e +1 Difesa fino al tuo prossimo turno.": "Una criatura aliada obtiene +1 de Ataque de forma permanente y +1 de Defensa hasta tu próximo turno.",
- "Sei molto indietro sul tavolo: peschi una carta in più.": "Vas muy por detrás en el tablero: robas una carta más."
+ "Sei molto indietro sul tavolo: peschi una carta in più.": "Vas muy por detrás en el tablero: robas una carta más.",
+ "Torna al menu principale": "Volver al menú principal",
+ "Sei molto indietro sul tavolo: peschi una carta in più (al massimo ogni 3 turni).": "Vas muy por detrás en el tablero: robas una carta más (como máximo cada 3 turnos)."
 };

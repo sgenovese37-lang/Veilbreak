@@ -1,5 +1,16 @@
 [
   {
+    "id": "2026-12-03-a",
+    "data": "3 dicembre 2026",
+    "titolo": "Nuovo tavolo in orizzontale",
+    "voci": [
+      "In orizzontale il tavolo è ridisegnato come nei grandi giochi di carte: un unico tavolo al centro, eroi al centro in alto e in basso con il potere accanto, creature più grandi, mano a ventaglio in basso, Essenza a destra e «Fine turno» a metà del lato destro.",
+      "Le tue carte restano in mano anche durante il turno dell'avversario.",
+      "A fine partita il pulsante «Torna al menu principale» sostituisce «Cambia eroe».",
+      "L'avviso «Soccorso del Velo» è più piccolo e non copre più il tavolo."
+    ]
+  },
+  {
     "id": "2026-12-02-b",
     "data": "2 dicembre 2026",
     "titolo": "Correzioni dell'orizzontale",

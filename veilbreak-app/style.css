@@ -2101,76 +2101,6 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
 .type-band.ven { left: 10%; right: 10%; background: none; box-shadow: none !important; }
 .type-band.ven b { font-size: 3.2cqw; }
 
-/* ==================== Fase 6 · GIOCO IN ORIZZONTALE ====================
-   Telefono ruotato (altezza fino a 600px): partita impaginata come i giochi di carte per tablet.
-   Nato dall'anteprima tools/prova-orizzontale.css mostrata all'utente il 26 novembre. */
-@media (orientation: landscape) and (max-height: 600px) {
-  body.in-match, html:has(body.in-match) { overflow: hidden; }   /* solo in partita: nei menu si deve poter scorrere */
-  .speech, .turn-splash { display: none !important; }
-  .arena { position: fixed; inset: 0; max-width: none; min-height: 0; height: 100dvh; padding: .3rem .5rem;
-    display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr auto 1fr; gap: 0; overflow: hidden; }
-  /* barra in alto: piccola, in un angolo */
-  .arena > .topbar { position: absolute; top: .3rem; left: .5rem; right: auto; z-index: 30; padding: 0; gap: .3rem; }
-  .arena > .topbar .banner { display: none; }
-  .arena > .topbar button { min-height: 1.9rem; padding: .2rem .55rem; font-size: .75rem; }
-  /* metà del tavolo: eroe al centro verso il bordo, campo verso il centro */
-  .zone { display: grid; grid-template-columns: 1fr; padding: .15rem 7.5rem .15rem 7.5rem; }
-  .zone.enemy { grid-template-rows: auto 1fr; }
-  .zone.mine { grid-template-rows: 1fr auto; padding-bottom: 3.4rem; }
-  .zone .board { min-height: 0; margin: .1rem 0; padding: .2rem; align-self: center; }
-  .token { width: 3.6rem; height: 4.7rem; }
-  .token .att, .token .dif { width: 1.35rem; height: 1.35rem; font-size: .8rem; bottom: -.4rem; }
-  /* striscia dell'eroe compatta e centrata */
-  .hero-strip.mine, .hero-strip.enemy { justify-self: center; grid-template-columns: auto auto auto; grid-template-areas: "power portrait info"; gap: .5rem; }
-  .hero-strip .hero-portrait { width: 3.3rem !important; height: 3.3rem !important; }
-  .hero-strip .hero-portrait .life { min-width: 1.8rem; height: 1.8rem; font-size: 1rem; right: -.5rem; bottom: -.35rem; }
-  .hero-strip .hero-power { width: 2.2rem; height: 2.2rem; }
-  .hero-strip .hero-info { font-size: .72rem; }
-  .hero-strip .hero-info strong { font-size: .8rem; }
-  .hero-strip .hero-info small, .hero-strip .card-backs, .hero-strip .perms { display: none; }
-  .hero-strip .pile { padding: .05rem .4rem; font-size: .7rem; }
-  /* Essenza: a destra, in verticale accanto al campo */
-  .hero-strip .crystals { position: absolute; right: .6rem; flex-direction: column; align-items: flex-end; gap: .1rem; }
-  .zone.enemy .hero-strip .crystals { top: .8rem; } .zone.mine .hero-strip .crystals { bottom: 4rem; }
-  .crystals i { width: .55rem; height: .55rem; }
-  /* linea del Velo con il pulsante Fine turno a destra */
-  .veil-line { margin: 0; }
-  .veil-line .turn-bar { right: .3rem; }
-  .veil-line .end-turn { min-height: 2.4rem; padding: .3rem 1rem; font-size: .85rem; }
-  /* mano: a ventaglio in basso, metà fuori dallo schermo come nei giochi di carte */
-  .arena > .hand { position: absolute; left: 50%; bottom: -2.6rem; transform: translateX(-50%); z-index: 20; min-height: 0; padding: 0; overflow: visible; width: auto; }
-  .hand-slot { margin: 0 -.9rem; }
-  .hand-slot:nth-child(1) { transform: rotate(-12deg) translateY(.9rem); } .hand-slot:nth-child(2) { transform: rotate(-7deg) translateY(.35rem); }
-  .hand-slot:nth-child(3) { transform: rotate(-2deg); } .hand-slot:nth-child(4) { transform: rotate(2deg); }
-  .hand-slot:nth-child(5) { transform: rotate(7deg) translateY(.35rem); } .hand-slot:nth-child(6) { transform: rotate(12deg) translateY(.9rem); }
-  .hand-slot:nth-child(n+7) { transform: rotate(15deg) translateY(1.4rem); }
-  .hand-card { width: 4.2rem; height: 6.3rem; }
-  .zone-decor .orn { width: 4rem; height: 1.8rem; }
-}
-@media (orientation: landscape) and (max-height: 600px) {
-  .zone { position: relative; }
-  .hero-strip { position: static; }
-  .hero-strip .hero-info strong { display: none; }
-  .hero-strip .pile-counts { display: flex; flex-direction: column; gap: .15rem; }
-  .zone.mine { grid-template-rows: 1fr auto; padding-bottom: 2.2rem; }
-  .token { width: 3.4rem; height: 4.45rem; }
-  .arena > .hand { bottom: -3.1rem; }
-  .hand-card { width: 3.9rem; height: 5.85rem; }
-  .hero-strip .crystals { position: absolute; right: .7rem; top: auto; bottom: auto; flex-direction: row; flex-wrap: wrap; width: 5.4rem; justify-content: flex-end; }
-  .zone.enemy .hero-strip .crystals { top: .6rem; }
-  .zone.mine .hero-strip .crystals { bottom: .6rem; }
-  .crystals .count { width: 100%; text-align: right; font-size: 1.1rem; }
-}
-@media (orientation: landscape) and (max-height: 600px) {
-  .zone > .hero-strip { position: static; }
-  .zone.mine { padding-bottom: 1.5rem; }
-  .zone .board { min-height: 0 !important; padding: .1rem; }
-  .token { width: 3.2rem; height: 4.2rem; }
-  .arena > .hand { bottom: -3.5rem; }
-  .zone.mine .hero-strip { margin-top: .5rem; }
-}
-/* Menu in orizzontale: la barra delle sezioni diventa una colonna a sinistra e la barra in alto si stringe,
-   così resta quasi tutto lo schermo per il contenuto. */
 @media (orientation: landscape) and (max-height: 600px) {
   nav.dock { top: 0; bottom: 0; right: auto; width: 4.4rem; grid-template-columns: 1fr; grid-auto-rows: 1fr; align-content: center;
     padding: calc(.3rem + env(safe-area-inset-top)) .15rem .3rem calc(.15rem + env(safe-area-inset-left));
@@ -2215,23 +2145,8 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
   .arena:has(.hand.mulligan) .turn-bar { position: fixed !important; right: max(1rem, env(safe-area-inset-right)); bottom: .6rem; left: auto; top: auto; z-index: 40; }
   .arena:has(.hand.mulligan) .turn-bar .end-turn { min-height: 2.6rem; }
 }
-@media (orientation: landscape) and (max-height: 600px) {
-  /* eroi a sinistra (la mano al centro non copre più la vita), campo al centro, Essenza a destra */
-  .hero-strip.mine, .hero-strip.enemy { justify-self: start; margin-left: .4rem; }
-  .zone { padding-left: .6rem; padding-right: 6.5rem; }
-  .zone.enemy .hero-strip { margin-left: 7.2rem; }   /* lascia posto a Menu e Registro */
-  /* mano più visibile; la carta scelta (o toccata) sale */
-  .arena > .hand { bottom: -2.3rem; left: 56%; }
-  .arena > .hand .hand-card { width: 4.4rem; height: 6.6rem; }
-  .arena > .hand .hand-slot { transition: transform .15s; }
-  .arena > .hand .hand-slot:has(.hand-card[aria-pressed="true"]), .arena > .hand .hand-slot:active { transform: translateY(-2.6rem) scale(1.25) !important; z-index: 5; }
-  .zone.mine { padding-bottom: 2.6rem; }
 }
 .center-alert.rescue .ico { color: #9fe0d6; }
-@media (orientation: landscape) and (max-height: 600px) {
-  .hero-strip .permanents { position: absolute; left: .3rem; bottom: -.2rem; gap: .15rem; transform: scale(.55); transform-origin: left bottom; }
-  .zone.enemy .hero-strip .permanents { bottom: auto; top: 3.6rem; transform-origin: left top; }
-  .hero-strip .tide-meter, .hero-strip .quest-chip { font-size: .65rem; padding: 0 .35rem; }
 }
 @media (orientation: landscape) and (max-height: 600px) {
   /* dettaglio carta: illustrazione a sinistra alta quanto lo schermo, testo a destra che scorre */
@@ -2248,4 +2163,77 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
   .peek-card .peek-face { grid-column: 2; grid-row: 1 / span 4; width: calc(88dvh * 2 / 3); max-width: 40vw; justify-self: end; }
   .peek-card > :not(.peek-face) { grid-column: 1; }
   .peek-card .peek-rules { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
+}
+
+/* ==================== Fase 6 · TAVOLO IN ORIZZONTALE (impaginazione dei grandi giochi di carte) ====================
+   Un unico tavolo al centro; eroi al centro in alto e in basso con il potere accanto; due file di creature grandi
+   al centro; mano a ventaglio in basso che esce dallo schermo; Essenza in basso a destra (avversario in alto a destra);
+   «Fine turno» sul lato destro, a metà tavolo. Tutto in proporzione all'altezza dello schermo (--u). */
+@media (orientation: landscape) and (max-height: 600px) {
+  body.in-match, html:has(body.in-match) { overflow: hidden; }
+  body.in-match .speech, body.in-match .turn-splash { display: none !important; }
+  .arena:not(.mulligan) { --u: calc(100dvh / 100); position: fixed; inset: 0; max-width: none; min-height: 0; height: 100dvh; margin: 0;
+    padding: calc(var(--u) * 1.5) 0 calc(var(--u) * 19); display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr 0 1fr; overflow: hidden; }
+  /* Menu e Registro piccoli in alto a sinistra, niente scritta del turno */
+  .arena:not(.mulligan) > .topbar { position: absolute; top: .3rem; left: .5rem; right: auto; z-index: 30; padding: 0; gap: .3rem; width: auto; }
+  .arena:not(.mulligan) > .topbar .banner, .arena:not(.mulligan) > .env-name, .arena:not(.mulligan) > .recap, .arena:not(.mulligan) .order-note { display: none; }
+  .arena:not(.mulligan) > .topbar button { min-height: 1.9rem; padding: .2rem .55rem; font-size: .75rem; }
+  /* il tavolo: le due metà formano un'unica plancia centrata */
+  .arena:not(.mulligan) > .zone { justify-self: center; width: min(calc(100vw - 13rem), calc(var(--u) * 190)); min-height: 0; margin: 0; padding: 0 1rem;
+    display: grid; grid-template-columns: 1fr; position: relative; }
+  .arena:not(.mulligan) > .zone.enemy { grid-template-rows: calc(var(--u) * 16) 1fr; border-radius: 2.2rem 2.2rem .4rem .4rem; }
+  .arena:not(.mulligan) > .zone.mine { grid-template-rows: 1fr calc(var(--u) * 16); border-radius: .4rem .4rem 2.2rem 2.2rem; }
+  .arena:not(.mulligan) .zone .board { min-height: 0 !important; margin: 0; padding: calc(var(--u) * 1) .4rem; align-self: center; justify-content: center; gap: calc(var(--u) * 1.2); background: none; box-shadow: none; }
+  .arena:not(.mulligan) .zone .board .empty { font-size: .8rem; }
+  /* creature grandi, come i segnalini dei giochi di carte */
+  .arena:not(.mulligan) .token { width: calc(var(--u) * 15.5); height: calc(var(--u) * 20.5); }
+  .arena:not(.mulligan) .board[data-count="6"] .token, .arena:not(.mulligan) .board[data-count="7"] .token { width: calc(var(--u) * 15); height: calc(var(--u) * 20); }
+  .arena:not(.mulligan) .token .att, .arena:not(.mulligan) .token .dif { width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); font-size: calc(var(--u) * 3.4); bottom: calc(var(--u) * -1.5); }
+  .arena:not(.mulligan) .token .kw-row { transform: scale(.85); transform-origin: top center; }
+  /* eroe al centro, potere alla sua destra; mazzo e mano a sinistra */
+  .arena:not(.mulligan) .hero-strip.mine, .arena:not(.mulligan) .hero-strip.enemy { position: static; justify-self: stretch; align-self: center; margin: 0;
+    display: grid; grid-template-columns: 1fr auto auto 1fr; grid-template-areas: "info portrait power extras"; gap: calc(var(--u) * 2); align-items: center; }
+  .arena:not(.mulligan) .hero-strip .hero-portrait { grid-area: portrait; width: calc(var(--u) * 14.5) !important; height: calc(var(--u) * 14.5) !important; }
+  .arena:not(.mulligan) .hero-strip .hero-portrait .life { min-width: calc(var(--u) * 7.5); height: calc(var(--u) * 7.5); font-size: calc(var(--u) * 4.6); right: calc(var(--u) * -2.5); bottom: calc(var(--u) * -1.5); }
+  .arena:not(.mulligan) .hero-strip .hero-power { grid-area: power; width: calc(var(--u) * 11); height: calc(var(--u) * 11); margin: 0; }
+  .arena:not(.mulligan) .hero-strip .hero-info { grid-area: info; justify-self: end; display: grid; justify-items: end; gap: .15rem; font-size: .7rem; }
+  .arena:not(.mulligan) .hero-strip .hero-info > strong, .arena:not(.mulligan) .hero-strip .hero-info > small { display: none; }
+  .arena:not(.mulligan) .hero-strip .pile-counts { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
+  .arena:not(.mulligan) .hero-strip .pile { padding: .05rem .45rem; font-size: .68rem; }
+  .arena:not(.mulligan) .hero-strip .card-backs { display: none; }
+  .arena:not(.mulligan) .hero-strip .permanents { justify-content: flex-end; }
+  .arena:not(.mulligan) .hero-strip .permanents .perm { width: calc(var(--u) * 6); height: calc(var(--u) * 8.5); }
+  .arena:not(.mulligan) .hero-strip .tide-meter, .arena:not(.mulligan) .hero-strip .quest-chip { font-size: .65rem; padding: 0 .4rem; }
+  /* Essenza fuori dal tavolo, in basso a destra (l'avversario in alto a destra) */
+  /* (posizionate rispetto alla metà del tavolo: subito fuori dal bordo destro) */
+  .arena:not(.mulligan) .hero-strip .crystals { position: absolute; right: -6.3rem; width: 5.6rem; margin: 0; z-index: 6;
+    display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .12rem; }
+  .arena:not(.mulligan) .zone.enemy .hero-strip .crystals { top: .2rem; }
+  .arena:not(.mulligan) .zone.mine .hero-strip .crystals { bottom: .2rem; }
+  .arena:not(.mulligan) .crystals i { width: .58rem; height: .58rem; }
+  .arena:not(.mulligan) .crystals .count { width: 100%; text-align: right; font-size: 1.15rem; }
+  /* la crepa del Velo tra le due metà; «Fine turno» sul bordo destro, fuori dal tavolo */
+  .arena:not(.mulligan) > .veil-line { margin: 0; height: 0; position: relative; z-index: 8; }
+  .arena:not(.mulligan) > .veil-line .turn-bar { position: absolute; right: max(.6rem, env(safe-area-inset-right)); top: -1.35rem; left: auto; bottom: auto; margin: 0; box-shadow: none; z-index: 9; }
+  .arena:not(.mulligan) > .veil-line .end-turn { min-height: 2.6rem; width: 5.8rem; padding: .3rem .4rem; font-size: .78rem; letter-spacing: .04em; line-height: 1.1; }
+  /* mano a ventaglio in basso, metà fuori dallo schermo; la carta toccata o scelta sale */
+  .arena:not(.mulligan) > .hand { position: fixed; left: 50%; bottom: calc(var(--u) * -6); transform: translateX(-50%); z-index: 20; width: auto; min-height: 0;
+    padding: 0; margin: 0; overflow: visible; display: flex; justify-content: center; }
+  .arena:not(.mulligan) > .hand .hand-slot { margin: 0 calc(var(--u) * -2.2); transition: transform .15s; transform-origin: 50% 120%;
+    transform: translateY(calc(var(--off, 0) * var(--off, 0) * var(--u) * .35)) rotate(calc(var(--tilt, 0deg) * 3)); }
+  .arena:not(.mulligan) > .hand .hand-card { width: calc(var(--u) * 15); height: calc(var(--u) * 22.5); }
+  .arena:not(.mulligan) > .hand .hand-slot:has(.hand-card[aria-pressed="true"]), .arena:not(.mulligan) > .hand .hand-slot:active { transform: translateY(calc(var(--u) * -13)) scale(1.3) !important; z-index: 5; }
+  .arena:not(.mulligan) .zone-decor .orn { width: 3.6rem; height: 1.6rem; }
+  /* fine partita sopra a tutto */
+  .arena:not(.mulligan) > .result { z-index: 60; }
+}
+
+/* Soccorso del Velo: avviso piccolo in alto, non copre il tavolo */
+.center-alert.rescue { top: 4.2rem; transform: translateX(-50%); display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; align-items: center;
+  width: auto; max-width: min(30rem, 92vw); padding: .45rem .9rem; text-align: left; }
+.center-alert.rescue .ico, .center-alert.rescue svg { grid-row: 1 / span 2; width: 1.8rem; height: 1.8rem; }
+.center-alert.rescue strong { margin: 0; font-size: 1rem; }
+.center-alert.rescue p { margin: 0; font-size: .82rem; }
+@media (orientation: landscape) and (max-height: 600px) {
+  .center-alert.rescue { left: max(.6rem, env(safe-area-inset-left)); top: 2.8rem; transform: none; max-width: min(17rem, 30vw); }
 }
