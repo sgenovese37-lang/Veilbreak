@@ -2664,7 +2664,7 @@ function startBrawl(faction) {
 }
 
 // ---------- Buste ----------
-let shopTab = "buste";
+let shopTab = "evidenza";
 // Busta decorata: ogni set e ogni fazione ha la sua confezione (colori, simbolo, nome del set).
 // Fase 6: buste in stile «carta da collezione»: cornice del colore della fazione con bordo d'argento,
 // stemma pentagonale in alto a sinistra, ritratto al centro, nastro di pergamena con il nome e gemma.
@@ -2698,28 +2698,21 @@ function packVisual(offer, size = "") {
   return pack;
 }
 
+// ---------- Fase 7 · Negozio a schede (In evidenza, Buste, Fazioni, Dorsi) ----------
 function drawShop() {
   const shop = get("shop");
+  shop.classList.add("shop-v2");
   const profile = loadProfile();
   const { have, max } = collectionProgress();
-  const head = element("div", undefined, "section-head");
-  head.append(element("h2", "Negozio"), element("span", t("Collezione {n}/{max}", { n: have, max }), "muted"));
-  const wallet = element("div", undefined, "wallet-card");
-  const coins = element("div", undefined, "coin-total");
-  coins.append(icon("gem", "ico coin-icon"), element("strong", profile.shards), element("span", "Schegge"));
-  const packsBox = element("div", undefined, "coin-total");
-  packsBox.append(icon("pack", "ico coin-icon pack"), element("strong", profile.packs), element("span", profile.packs === 1 ? "busta da aprire" : "buste da aprire"));
-  wallet.append(coins, packsBox,
-    element("p", "Le Schegge sono le monete del gioco: le guadagni vincendo le partite (15, 25 o 40 secondo la difficoltà, 5 se perdi), con le missioni, la Storia e il tutorial.", "muted"));
-  // schede del Negozio
-  const tabs = element("div", undefined, "seg shop-tabs");
-  for (const [id, label, ico] of [["buste", "Buste", "pack"], ["dorsi", "Dorsi delle carte", "cards"]]) {
-    const b = button(undefined, () => { shopTab = id; drawShop(); }, "seg-item");
-    b.setAttribute("aria-pressed", shopTab === id);
-    b.append(icon(ico), element("span", label));
-    tabs.append(b);
-  }
-  const children = [head, wallet, tabs];
+  if (!["evidenza", "buste", "fazioni", "dorsi"].includes(shopTab)) shopTab = "evidenza";
+  // barra in alto: monete, scorta di buste e apertura sempre a portata di mano
+  const bar = element("div", undefined, "shop-bar");
+  const title = element("h2", "Negozio");
+  const coins = element("span", undefined, "shop-coins"); coins.append(icon("gem"), element("b", profile.shards), element("small", "Schegge"));
+  const stock = element("span", undefined, "shop-coins packs"); stock.append(icon("pack"), element("b", profile.packs), element("small", profile.packs === 1 ? "busta" : "buste"));
+  const open = button(t("Apri una busta ({n})", { n: profile.packs }), () => { const r = openPack(); if (r) showResult(r); }, "primary shop-open");
+  open.disabled = profile.packs < 1;
+  bar.append(title, coins, stock, open);
   const showResult = cardsWon => {
     lastPack = cardsWon;
     sound("pack");
@@ -2727,48 +2720,76 @@ function drawShop() {
     drawShop();
     get("shop").querySelector(".pack-result")?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
-  if (shopTab === "buste") {
-    // scorta di buste da aprire
-    const packArt = element("div", undefined, `pack-art${profile.packs ? " ready" : ""}`);
-    packArt.setAttribute("aria-hidden", "true");
-    packArt.append(packVisual({ id: "busta" }, "big"), element("span", profile.packs, "pack-count"));
-    const open = button(t("Apri una busta ({n})", { n: profile.packs }), () => { const r = openPack(); if (r) showResult(r); }, "primary");
-    open.disabled = profile.packs < 1;
-    children.push(packArt, open);
-    if (lastPack) {
-      const row = element("div", undefined, "cards pack-result");
-      for (const result of lastPack) {
-        const c = byId.get(result.id);
-        row.append(drawCard(c, { meta: true, art: "full", badge: result.newCopy ? "Nuova copia!" : t("Doppione · +{n} Schegge", { n: result.shards }), action: () => showCard(c) }));
-      }
-      children.push(row);
+  // schede a sinistra
+  const tabs = element("nav", undefined, "shop-tabs-v");
+  for (const [id, label, ico] of [["evidenza", "In evidenza", "crown"], ["buste", "Buste", "pack"], ["fazioni", "Fazioni", "shield"], ["dorsi", "Dorsi delle carte", "cards"]]) {
+    const b = button(undefined, () => { shopTab = id; drawShop(); }, "shop-tab");
+    b.id = `stab-${id}`;
+    b.setAttribute("aria-pressed", shopTab === id);
+    b.append(icon(ico), element("span", label));
+    tabs.append(b);
+  }
+  const body = element("div", undefined, "shop-body");
+  if (lastPack) {
+    const box = element("section", undefined, "shop-opened");
+    box.append(element("h3", "Busta aperta"));
+    const row = element("div", undefined, "cards pack-result");
+    for (const result of lastPack) {
+      const c = byId.get(result.id);
+      row.append(drawCard(c, { meta: true, art: "full", badge: result.newCopy ? "Nuova copia!" : t("Doppione · +{n} Schegge", { n: result.shards }), action: () => showCard(c) }));
     }
-    children.push(element("h3", "Buste di carte"), element("p", "Ogni busta contiene 5 carte. Le copie oltre il massimo giocabile (3, o 1 per le Leggendarie) diventano Schegge.", "muted"));
+    box.append(row, button("Chiudi", () => { lastPack = null; drawShop(); }, "small"));
+    body.append(box);
+  }
+  const offerTile = (offer, extra = "") => {
+    const tile = element("article", undefined, `offer${offer.legendary ? " legendary" : ""}${offer.faction ? " faction" : ""} ${extra}`.trim());
+    if (offer.faction) tile.dataset.faction = offer.faction;
+    const name = offer.faction ? `${t("Busta")}: ${t(offer.faction)}` : t(offer.name);
+    const buy = button(undefined, () => {
+      const r = buyOffer(offer.id);
+      if (!r) return;
+      if (r.cards) showResult(r.cards);
+      else { sound("reward"); updateWallet(); showToast(t("Aggiunte alla tua scorta: {n} buste.", { n: offer.count ?? 1 })); drawShop(); }
+    }, "primary shop-price");
+    buy.append(icon("gem"), element("span", offer.price));
+    buy.disabled = profile.shards < offer.price;
+    buy.setAttribute("aria-label", t("Compra {name} per {n} Schegge", { name, n: offer.price }));
+    const art = element("div", undefined, "offer-stage");
+    art.append(packVisual(offer, "offer-art"));
+    if (offer.count > 1) art.append(element("span", `×${offer.count}`, "offer-count"));
+    tile.append(art, element("strong", name), element("small", offer.text), element("small", offer.special ? "Si apre subito" : "Va nella tua scorta", "offer-note"), buy);
+    return tile;
+  };
+  const section = (title, note) => { const h = element("div", undefined, "shop-sec"); h.append(element("h3", title)); if (note) h.append(element("small", note, "muted")); return h; };
+  if (shopTab === "evidenza") {
+    // la novità grande in alto (come la vetrina dei grandi giochi di carte), poi le offerte migliori
+    const hero = packOffers.find(o => o.id === "venezia");
+    const banner = element("article", undefined, "shop-feature");
+    banner.dataset.faction = "Carnevale degli Annegati";
+    const img = element("img", undefined, "shop-feature-art"); img.src = "assets/ambientazioni/venice.webp"; img.alt = "";
+    const text = element("div", undefined, "shop-feature-text");
+    text.append(element("span", "Novità", "shop-new"), element("strong", "Venezia Sommersa"), element("p", "Il Carnevale degli Annegati: 30 carte nuove con Maschera, Acqua alta e Missione."));
+    banner.append(img, text, offerTile(hero, "in-feature"));
+    body.append(banner, section("Offerte"));
     const grid = element("div", undefined, "offer-grid");
-    for (const offer of packOffers) {
-      const tile = element("div", undefined, `offer${offer.legendary ? " legendary" : ""}${offer.faction ? " faction" : ""}`);
-      if (offer.faction) tile.dataset.faction = offer.faction;
-      const art = packVisual(offer, "offer-art");
-      const name = offer.faction ? `${t("Busta")}: ${offer.faction}` : t(offer.name);
-      const buy = button(t("{n} Schegge", { n: offer.price }), () => {
-        const r = buyOffer(offer.id);
-        if (!r) return;
-        if (r.cards) showResult(r.cards);
-        else { sound("reward"); updateWallet(); drawShop(); }
-      }, "primary");
-      buy.disabled = profile.shards < offer.price;
-      buy.setAttribute("aria-label", t("Compra {name} per {n} Schegge", { name, n: offer.price }));
-      if (offer.count > 1) tile.append(element("span", `×${offer.count}`, "offer-count"));
-      tile.append(art, element("strong", name), element("small", offer.text), element("small", offer.special ? "Si apre subito" : "Va nella tua scorta", "offer-note"), buy);
-      grid.append(tile);
-    }
-    children.push(grid);
+    for (const id of ["scorta", "leggenda", "busta"]) grid.append(offerTile(packOffers.find(o => o.id === id)));
+    body.append(grid);
+  } else if (shopTab === "buste") {
+    body.append(section("Buste di carte", "Ogni busta contiene 5 carte. Le copie oltre il massimo giocabile (3, o 1 per le Leggendarie) diventano Schegge."));
+    const grid = element("div", undefined, "offer-grid");
+    for (const offer of packOffers.filter(o => !o.faction)) grid.append(offerTile(offer));
+    body.append(grid);
+  } else if (shopTab === "fazioni") {
+    body.append(section("Buste di una fazione", "5 carte tutte della stessa fazione: per completare il mazzo che preferisci."));
+    const grid = element("div", undefined, "offer-grid");
+    for (const offer of packOffers.filter(o => o.faction)) grid.append(offerTile(offer));
+    body.append(grid);
   } else {
-    children.push(element("p", "I dorsi cambiano il retro delle tue carte in partita e delle buste nel Negozio.", "muted"));
+    body.append(section("Dorsi delle carte", "I dorsi cambiano il retro delle tue carte in partita e delle buste nel Negozio."));
     const grid = element("div", undefined, "offer-grid backs");
     const mine = ownedBacks(profile);
     for (const back of cardBacks) {
-      const tile = element("div", undefined, `offer back-tile${currentBack(profile) === back.id ? " equipped" : ""}`);
+      const tile = element("article", undefined, `offer back-tile${currentBack(profile) === back.id ? " equipped" : ""}`);
       const art = element("img", undefined, "offer-art"); art.src = backSrc(back.id, true); art.alt = "";
       tile.append(art, element("strong", back.name));
       let action;
@@ -2781,9 +2802,12 @@ function drawShop() {
       tile.append(action);
       grid.append(tile);
     }
-    children.push(grid);
+    body.append(grid);
   }
-  shop.replaceChildren(...children);
+  body.append(element("p", t("Le Schegge si guadagnano giocando: vittorie, missioni, Percorso ricompense, Storia e tutorial. Collezione {n}/{max}.", { n: have, max }), "muted shop-foot"));
+  const layout = element("div", undefined, "shop-layout");
+  layout.append(tabs, body);
+  shop.replaceChildren(bar, layout);
 }
 
 // Nell'app Android i file sono già sul telefono: il service worker serve solo nel browser.

@@ -89,19 +89,21 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
 
   // Missioni
   await page.click('#quests-nav');
-  const progress = await page.locator('.quest-list li').allInnerTexts();
+  const progress = await page.locator('.q-tile').allInnerTexts();
   console.log('missioni:', progress.map(t => t.replace(/\n/g, ' ')).join(' || '));
   await page.screenshot({ path: shots + '23-missioni.png', fullPage: true });
-  const claim = page.locator('.quest-list button:not([disabled])');
+  const claim = page.locator('.q-claim');
   if (await claim.count()) {
     await claim.first().click();
-    console.log('riscatto:', await page.locator('#quests [role=status]').innerText());
+    console.log('riscatto:', await page.locator('.toast').innerText());
   }
+  await page.click('#qtab-percorso');
+  console.log('percorso:', (await page.locator('.tr-head').innerText()).replace(/\n/g, ' ').slice(0, 80), '| livelli in pagina:', await page.locator('.tr-node').count());
   await checkWidth('missioni');
 
   // Buste
   await page.click('#shop-nav');
-  console.log('negozio:', (await page.locator('.wallet-card').innerText()).split('\n').slice(0, 4).join(' '));
+  console.log('negozio:', (await page.locator('.shop-bar').innerText()).split('\n').slice(0, 6).join(' '));
   const before = await page.locator('#wallet').innerText();
   await page.click('text=/Apri una busta/');
   await page.waitForTimeout(900);

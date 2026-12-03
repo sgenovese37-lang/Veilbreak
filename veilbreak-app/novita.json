@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-03-b",
+    "data": "3 dicembre 2026",
+    "titolo": "Mazzi, Missioni e Negozio rinnovati",
+    "voci": [
+      "Tavolo in orizzontale ancora più pulito: le due metà formano un unico tavolo, senza cornici separate.",
+      "Mazzi rifatti da capo: le scatole dei tuoi mazzi, la scelta della fazione con tre modelli di partenza (predefinito, crea per me, vuoto) e il costruttore con la collezione a sinistra, filtri per costo e ricerca, e la lista del mazzo a destra con N/30 e Fine.",
+      "Missioni in un pannello a schede: Missioni, Percorso ricompense e Imprese.",
+      "Nuovo Percorso ricompense al posto del Sentiero da 15 passi: 30 livelli ogni mese, un premio a ogni livello, esperienza da partite e missioni, titolo «Viandante del Velo» al livello 30.",
+      "Negozio a schede: In evidenza (con la novità Venezia Sommersa), Buste, Fazioni e Dorsi, con la scorta di buste e «Apri una busta» sempre in alto."
+    ]
+  },
+  {
     "id": "2026-12-03-a",
     "data": "3 dicembre 2026",
     "titolo": "Nuovo tavolo in orizzontale",

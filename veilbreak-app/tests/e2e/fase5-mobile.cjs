@@ -31,10 +31,11 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   const prof = await page.evaluate(() => JSON.parse(localStorage.getItem('veilbreak-profile')));
   console.log('dorso comprato:', prof.backs, '| in uso:', prof.back, '| Schegge', before, '→', prof.shards, '| scheda:', (await page.locator('.back-tile.equipped').innerText()).replace(/\n/g, ' '));
   await page.screenshot({ path: shots + 'f5-dorsi.png' });
-  // Missioni: Sentiero settimanale
+  // Missioni: Percorso ricompense (fase 7, sostituisce il Sentiero settimanale)
   await page.click('#quests-nav');
+  await page.click('#qtab-percorso');
   await page.waitForTimeout(300);
-  console.log('sentiero:', (await page.locator('.pass-head').innerText()).replace(/\n/g, ' '), '| tappe:', await page.locator('.pass-node').count(), '| premi:', await page.locator('.pass-reward').count());
+  console.log('percorso:', (await page.locator('.tr-level').innerText()).replace(/\n/g, ' '), '| livelli in pagina:', await page.locator('.tr-node').count(), '|', await page.locator('.tr-nav').innerText());
   await page.screenshot({ path: shots + 'f5-sentiero.png' });
   // Partita: tavolo
   await page.click('#match');

@@ -1,4 +1,4 @@
-# Stato del progetto VEILBREAK (2 dicembre 2026)
+# Stato del progetto VEILBREAK (3 dicembre 2026)
 
 Riepilogo per riprendere il lavoro in una nuova sessione.
 
@@ -142,6 +142,14 @@ Riepilogo per riprendere il lavoro in una nuova sessione.
 - Mazzo predefinito del Carnevale **approvato dall'utente** il 2 dicembre. Bilanciamento a 5 fazioni: 46-53% (vedi BILANCIAMENTO.md).
 - **Gioco in orizzontale**: Android `screenOrientation="fullUser"` (segue la rotazione e il blocco rotazione), manifest web `any`. CSS in fondo a `style.css` (media query orizzontale, altezza ≤ 600px): colonna delle sezioni a sinistra, tavolo con eroi a sinistra ed Essenza a destra, mano a ventaglio, mano iniziale con pulsante fisso, dettaglio carta a due colonne. Test `tests/e2e/orizzontale-mobile.cjs`.
 - Per salvare senza compilare l'APK a metà lavoro: commit con `[skip ci]`.
+
+## Fase 7a · schermate rifatte sul modello dei grandi giochi di carte (3 dicembre)
+L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non di grafica: niente elementi copiati).
+- Tavolo in orizzontale: plancia unica (le due metà senza cornici separate), eroi al centro con il potere a destra, creature grandi, mano a ventaglio, Essenza fuori dal tavolo a destra, «Fine turno» a metà del lato destro. Misure in `--u` (1% dell'altezza). La mano resta visibile nel turno avversario (prima spariva). Fine partita: «Torna al menu principale».
+- Mazzi (`renderDeckList/renderDeckPick/renderDeckBuild` in app.mjs): scatole dei mazzi + «Nuovo mazzo»; scelta della fazione con modelli (predefinito, Consigliere, vuoto); costruttore con schede delle fazioni del mazzo (massimo 2), filtri costo 0-7+ e ricerca, carte con «n/max nel mazzo», lista a destra con barre per costo, N/30, curva, Crea per me, Svuota, Fine (salva anche se incompleto). In verticale la lista è una barra in basso che si apre.
+- Missioni (`renderQuests`): schede Missioni / Percorso / Imprese. **Percorso ricompense** in `missions.mjs` (sostituisce il Sentiero da 15 passi): stagione mensile, 30 livelli da 150 XP, XP: vittoria 50, sconfitta 25, missione giornaliera 100, settimanale 250; premi a ogni livello, buste ogni 5, finale al 30 con titolo «Viandante del Velo».
+- Negozio (`drawShop`): schede In evidenza / Buste / Fazioni / Dorsi, barra in alto con Schegge, scorta e «Apri una busta».
+- Soccorso del Velo: avviso piccolo (in orizzontale a sinistra), spiegato all'utente; si può togliere se lo chiede.
 
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
