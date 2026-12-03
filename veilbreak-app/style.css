@@ -2550,13 +2550,11 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
 .art-ring { position: absolute; left: 4.8%; right: 4.8%; top: 13.4%; height: 50.6%; z-index: 2; pointer-events: none; border-radius: 9% 9% 3% 3% / 6% 6% 2% 2%;
   box-shadow: 0 0 0 2px var(--rc), 0 0 0 3.5px #000a, 0 0 5px 0 color-mix(in srgb, var(--rc) 55%, transparent), inset 0 0 6px 0 color-mix(in srgb, var(--rc) 40%, transparent); }
 .card-face.rar-Common .art-ring { box-shadow: 0 0 0 2px #e9e4da, 0 0 0 3.5px #000a; }
-.card-face:not(.rar-Common) .art-ring::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
-  background: conic-gradient(from 0deg, transparent 0 22%, #ffffff40 25%, transparent 28% 72%, #ffffff30 75%, transparent 78%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ring-spin 5s linear infinite; }
-@keyframes ring-spin { to { transform: rotate(360deg); } }
+/* 0.1.54: niente più riflesso rotante sul contorno: sui telefoni faceva lampeggiare la carta ingrandita */
+.card-face:not(.rar-Common) .art-ring::before { content: none; }
+.card-face { isolation: isolate; }
 .legend-crest { position: absolute; left: 50%; top: -15.5%; width: 84%; transform: translateX(-50%); z-index: 5; pointer-events: none; filter: drop-shadow(0 4px 6px #000c); }
 .gem-crown { display: none; }
-body.energy-save .art-ring::before { animation: none; display: none; }
 /* sul tavolo e in mano: contorno sottile, niente stemma (lo spazio è poco) */
 .hand-card .legend-crest, .token .legend-crest, .db-card .legend-crest { display: none; }
 .hand-card .art-ring { box-shadow: 0 0 0 1.5px var(--rc); } .hand-card .art-ring::before { display: none; }
