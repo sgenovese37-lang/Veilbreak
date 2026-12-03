@@ -1236,5 +1236,10 @@ export default {
  "Buste di una fazione": "Fraktionsbooster",
  "5 carte tutte della stessa fazione: per completare il mazzo che preferisci.": "5 Karten derselben Fraktion: um dein Lieblingsdeck zu vervollständigen.",
  "Viandante del Velo": "Wanderer des Schleiers",
- "Hai completato i 30 livelli di una stagione del Percorso ricompense.": "Du hast die 30 Stufen einer Saison des Belohnungspfads abgeschlossen."
+ "Hai completato i 30 livelli di una stagione del Percorso ricompense.": "Du hast die 30 Stufen einer Saison des Belohnungspfads abgeschlossen.",
+ "Tocca le carte per girarle": "Tippe auf die Karten, um sie umzudrehen",
+ "Fatto": "Fertig",
+ "Gira la carta": "Karte umdrehen",
+ "Nuova!": "Neu!",
+ "+{n} Schegge": "+{n} Splitter"
 };

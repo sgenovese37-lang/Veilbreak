@@ -2486,3 +2486,68 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
 }
 @media (orientation: landscape) and (max-height: 600px) { .shop-tabs-v { top: 2.8rem; } }
 .shop-v2 .pack.offer-art.pack-art-img { width: 7rem; transform: rotate(-3deg); } .shop-feature .pack.offer-art { width: 7.5rem; }
+
+/* ==================== Fase 7 · RARITÀ BEN RICONOSCIBILE ==================== */
+.rarity-gem { position: absolute; z-index: 3; width: 9%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(45deg); border-radius: 18%; pointer-events: none;
+  box-shadow: 0 0 0 1.5px #1a0e04, 0 0 0 3px #e8d3a6, 0 2px 6px #000c; }
+.rarity-gem::after { content: ""; position: absolute; inset: 18%; border-radius: 20%; background: linear-gradient(135deg, #ffffffcc, transparent 55%); }
+.gem-Common { background: linear-gradient(135deg, #ffffff, #b9b9b9 60%, #6d6d6d); }
+.gem-Uncommon { background: linear-gradient(135deg, #c8ffb0, #3fbf3a 55%, #145a14); box-shadow: 0 0 0 1.5px #1a0e04, 0 0 0 3px #e8d3a6, 0 0 8px #5dff6a; }
+.gem-Rare { background: linear-gradient(135deg, #cfe6ff, #2f7bff 55%, #0b2a7a); box-shadow: 0 0 0 1.5px #1a0e04, 0 0 0 3px #e8d3a6, 0 0 10px #4a9bff; }
+.gem-Epic { background: linear-gradient(135deg, #f0d0ff, #a03ff0 55%, #3a0b6b); box-shadow: 0 0 0 1.5px #1a0e04, 0 0 0 3px #e8d3a6, 0 0 12px #c45bff; }
+.gem-Legendary { width: 11%; background: linear-gradient(135deg, #fff2c0, #ff9a1f 50%, #8a3a00); box-shadow: 0 0 0 1.5px #1a0e04, 0 0 0 3px #ffe08a, 0 0 16px #ffb23d; }
+.gem-crown { position: absolute; z-index: 3; left: 50%; width: 15%; height: 6%; transform: translate(-50%, -175%); pointer-events: none;
+  background: linear-gradient(#ffe9a8, #c98a1c); clip-path: polygon(0 100%, 6% 30%, 26% 62%, 50% 0, 74% 62%, 94% 30%, 100% 100%); filter: drop-shadow(0 1px 1px #000); }
+/* cornice luminosa per Epiche e Leggendarie */
+.card-face.rar-Epic { box-shadow: 0 0 0 2px #b45bff, 0 0 .9rem #a03ff099; border-radius: .55rem; }
+.card-face.rar-Legendary { box-shadow: 0 0 0 2px #ffcf5a, 0 0 1.2rem #ffb23dbb; border-radius: .55rem; }
+.card-face.rar-Legendary::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 35%, #fff3c855 48%, transparent 60%); background-size: 250% 100%; animation: legend-shine 3.2s ease-in-out infinite; }
+@keyframes legend-shine { 0%, 40% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+body.energy-save .card-face.rar-Legendary::after { animation: none; display: none; }
+/* sul tavolo e in mano la gemma resta piccola e la cornice discreta */
+.token .rarity-gem, .hand-card .rarity-gem { display: none; }
+.hand-card .card-face.rar-Legendary, .hand-card .card-face.rar-Epic { box-shadow: none; }
+.token .gem-crown, .hand-card .gem-crown { display: none; }
+
+/* ==================== Fase 7 · APERTURA ANIMATA DELLE BUSTE ==================== */
+.pack-fx { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #2a1840ee, #07040aF7 70%); animation: fade-in .25s ease-out; transition: opacity .25s; }
+.pack-fx.leaving { opacity: 0; }
+.pack-fx .fx-pack { position: absolute; width: min(13rem, 34vh); animation: fx-shake .9s ease-in both; z-index: 3; }
+.pack-fx.torn .fx-pack { animation: fx-tear .45s ease-out forwards; }
+@keyframes fx-shake { 0% { transform: scale(.6) rotate(-6deg); opacity: 0; } 25% { transform: scale(1) rotate(0); opacity: 1; }
+  55%, 65%, 75%, 85%, 95% { transform: scale(1.03) rotate(-2deg); } 60%, 70%, 80%, 90%, 100% { transform: scale(1.06) rotate(2deg); } }
+@keyframes fx-tear { to { transform: scale(1.6); opacity: 0; filter: brightness(3); } }
+.fx-burst { position: absolute; width: 160vmax; height: 160vmax; opacity: 0; pointer-events: none; z-index: 1;
+  background: repeating-conic-gradient(from 0deg, #ffe7a855 0 4deg, transparent 4deg 14deg), radial-gradient(circle, #fff6 0, #ffb23d33 15%, transparent 40%); }
+.pack-fx.torn .fx-burst { animation: fx-burst 1.8s ease-out forwards; }
+.pack-fx.gold .fx-burst { animation: fx-gold 2.6s ease-out forwards; background: repeating-conic-gradient(from 0deg, #ffd36a88 0 5deg, transparent 5deg 13deg), radial-gradient(circle, #fff9 0, #ffb23d66 18%, transparent 45%); }
+@keyframes fx-burst { 0% { opacity: 1; transform: scale(.2) rotate(0); } 100% { opacity: 0; transform: scale(1) rotate(40deg); } }
+@keyframes fx-gold { 0% { opacity: 1; transform: scale(.3) rotate(0); } 60% { opacity: .9; } 100% { opacity: .25; transform: scale(1.1) rotate(70deg); } }
+.fx-fan { position: relative; z-index: 4; width: 100%; height: 60%; }
+.fx-card { --w: min(9.5rem, 17vw, 24vh); position: absolute; left: 50%; top: 50%; width: var(--w); aspect-ratio: 2 / 3; padding: 0; border: 0; background: none; box-shadow: none; perspective: 900px;
+  transform: translate(-50%, -50%) translateX(calc(var(--off) * var(--w) * 1.08)) rotate(calc(var(--off) * 4deg)) translateY(calc(var(--off) * var(--off) * .4rem));
+  animation: fx-fly .55s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i) * .08s); }
+@keyframes fx-fly { from { transform: translate(-50%, -50%) scale(.2) rotate(0); opacity: 0; } }
+.fx-back, .fx-front { position: absolute; inset: 0; border-radius: .7rem; backface-visibility: hidden; transition: transform .55s cubic-bezier(.3, 1.4, .5, 1); }
+.fx-back { background: var(--card-back, url("assets/ornamenti/dorso.webp")) center / cover; box-shadow: 0 0 0 2px #f0c27b, 0 .6rem 1.4rem #000c; }
+.fx-front { transform: rotateY(180deg); }
+.fx-front .card-face, .fx-front .card { width: 100%; }
+.fx-card.open .fx-back { transform: rotateY(-180deg); }
+.fx-card.open .fx-front { transform: rotateY(0); }
+.fx-card.open { filter: drop-shadow(0 0 .9rem var(--glow)) drop-shadow(0 0 .3rem var(--glow)); }
+.fx-card.rar-Common.open { filter: drop-shadow(0 .4rem .8rem #000); }
+.fx-card.legendary { animation: fx-legend 1.2s ease-out; z-index: 5; }
+@keyframes fx-legend { 0% { scale: 1; } 30% { scale: 1.25; } 100% { scale: 1; } }
+/* prima di girarsi, le rare e oltre "brillano" del loro colore sul dorso: un piccolo indizio come nei grandi giochi */
+.fx-card.rar-Rare:not(.open) .fx-back { box-shadow: 0 0 0 2px #f0c27b, 0 0 1rem #4a9bffaa; }
+.fx-card.rar-Epic:not(.open) .fx-back { box-shadow: 0 0 0 2px #f0c27b, 0 0 1.2rem #c45bffcc; }
+.fx-card.rar-Legendary:not(.open) .fx-back { box-shadow: 0 0 0 2px #ffe08a, 0 0 1.6rem #ffb23d; animation: playable-pulse 1s ease-in-out infinite; }
+.fx-tag { position: absolute; left: 50%; bottom: -1.6rem; transform: translateX(-50%); white-space: nowrap; padding: .1rem .55rem; border-radius: 99rem; font: 800 .75rem var(--display); color: #fff3dc; background: #000c; }
+.fx-tag.new { color: #1a0f08; background: linear-gradient(#ffe39a, #d9a35f); }
+.fx-hint { position: absolute; bottom: 4.6rem; z-index: 5; color: #e6d9ff; }
+.fx-done { position: absolute; bottom: 1.2rem; z-index: 6; min-width: 10rem; min-height: 2.8rem; font: 800 1.05rem var(--display); letter-spacing: .1em; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .fx-card { --w: min(7.5rem, 24vw); transform: translate(-50%, -50%) translateX(calc(var(--off) * var(--w) * .58)) translateY(calc(var(--off) * var(--off) * .9rem)) rotate(calc(var(--off) * 7deg)); }
+}

@@ -1236,5 +1236,10 @@ export default {
  "Buste di una fazione": "Sobres de una facción",
  "5 carte tutte della stessa fazione: per completare il mazzo che preferisci.": "5 cartas de la misma facción: para completar tu mazo favorito.",
  "Viandante del Velo": "Caminante del Velo",
- "Hai completato i 30 livelli di una stagione del Percorso ricompense.": "Completaste los 30 niveles de una temporada del Camino de recompensas."
+ "Hai completato i 30 livelli di una stagione del Percorso ricompense.": "Completaste los 30 niveles de una temporada del Camino de recompensas.",
+ "Tocca le carte per girarle": "Toca las cartas para darles la vuelta",
+ "Fatto": "Hecho",
+ "Gira la carta": "Dar la vuelta a la carta",
+ "Nuova!": "¡Nueva!",
+ "+{n} Schegge": "+{n} Esquirlas"
 };

@@ -1236,5 +1236,10 @@ export default {
  "Buste di una fazione": "Single-faction packs",
  "5 carte tutte della stessa fazione: per completare il mazzo che preferisci.": "5 cards all from the same faction: to complete your favourite deck.",
  "Viandante del Velo": "Wanderer of the Veil",
- "Hai completato i 30 livelli di una stagione del Percorso ricompense.": "You completed the 30 levels of a Reward Track season."
+ "Hai completato i 30 livelli di una stagione del Percorso ricompense.": "You completed the 30 levels of a Reward Track season.",
+ "Tocca le carte per girarle": "Tap the cards to flip them",
+ "Fatto": "Done",
+ "Gira la carta": "Flip the card",
+ "Nuova!": "New!",
+ "+{n} Schegge": "+{n} Shards"
 };

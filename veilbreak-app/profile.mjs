@@ -8,7 +8,12 @@ import { t } from "./i18n.mjs";
 const storageKey = "veilbreak-profile";
 export const packPrice = 100;
 export const packSize = 5;
-export const rarityWeights = { Common: 50, Uncommon: 28, Rare: 15, Epic: 5, Legendary: 2 };
+// Fase 7: le Leggendarie non escono più carta per carta. Ogni busta (di qualsiasi tipo) ha una probabilità
+// a parte di contenerne UNA: in media una ogni ~15 buste, del tutto a caso; dopo 25 buste di fila senza,
+// la successiva ne contiene sicuramente una. Le altre carte seguono questi pesi.
+export const rarityWeights = { Common: 52, Uncommon: 28, Rare: 15, Epic: 5 };
+export const legendaryChance = 0.05;
+export const legendaryPity = 25;
 export const duplicateValue = { Common: 5, Uncommon: 10, Rare: 25, Epic: 50, Legendary: 100 };
 // Creare una copia di una carta che non hai ancora al completo costa Schegge, secondo la rarità.
 export const craftCost = { Common: 40, Uncommon: 80, Rare: 200, Epic: 400, Legendary: 800 };
@@ -174,8 +179,13 @@ export function openPack(random = Math.random, profile = loadProfile()) {
 
 function rollPack(random, profile, { filter = () => true, legendary = false } = {}) {
   const results = [];
+  const dry = profile.packsSinceLegendary ?? 0;
+  const hasLegend = cards.some(c => c.rarity === "Legendary" && filter(c));
+  const withLegend = hasLegend && (legendary || dry + 1 >= legendaryPity || random() < legendaryChance);
+  profile.packsSinceLegendary = withLegend ? 0 : dry + 1;
+  const legendSlot = withLegend ? Math.floor(random() * packSize) : -1;
   for (let i = 0; i < packSize; i++) {
-    let rarity = legendary && i === packSize - 1 ? "Legendary" : pickRarity(random);
+    let rarity = i === legendSlot ? "Legendary" : pickRarity(random);
     let pool = cards.filter(card => card.rarity === rarity && filter(card));
     if (!pool.length) pool = cards.filter(filter);
     const card = pool[Math.floor(random() * pool.length)] ?? cards[0];

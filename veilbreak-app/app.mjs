@@ -1800,7 +1800,7 @@ function boardRow(side, own, allow) {
 // Carta illustrata con i cerchi di costo, Attacco e Difesa. Le scritte stampate sono state tolte dalle
 // immagini (tools/pulisci_carte.py): i cerchi mostrano i valori attuali, verdi se migliorati, rossi se peggiorati.
 function cardFace(c, art, values = {}, { thumb = false, className = "" } = {}) {
-  const face = element("div", undefined, `card-face ${className}`.trim());
+  const face = element("div", undefined, `card-face ${className} rar-${c?.rarity ?? "Common"}`.trim());
   if (c?.faction) face.dataset.faction = c.faction;
   const img = element("img"); img.src = thumb ? art.thumb : art.src; img.alt = ""; img.decoding = "async";
   face.append(img);
@@ -1823,6 +1823,19 @@ function cardFace(c, art, values = {}, { thumb = false, className = "" } = {}) {
     tag.style.height = `${Math.max(band[1] * 1.35, 3.2)}%`;
     tag.append(element("b", c.type === "Creatura" ? `${t(c.faction)} • ${tribeLabel(c)}` : `${t(c.faction)} • ${t(c.type)}`));
     face.append(tag);
+  }
+  // Fase 7: gemma della rarità sul medaglione in basso al centro (bianca, verde, blu, viola, arancio con corona)
+  if (c?.rarity && !c.token) {
+    const gem = element("span", undefined, `rarity-gem gem-${c.rarity}`);
+    gem.style.left = "50%";
+    gem.style.top = `${(at.att ?? at.dif ?? [0, 90.4])[1]}%`;
+    gem.title = t(rarity[c.rarity]);
+    face.append(gem);
+    if (c.rarity === "Legendary") {
+      const crown = element("i", undefined, "gem-crown");
+      crown.style.top = gem.style.top;
+      face.append(crown);
+    }
   }
   const cmp = (now, base, lowerIsBetter = false) => now === base ? undefined : (lowerIsBetter ? now < base : now > base);
   if (at.cost && c.cost !== undefined) {
@@ -2698,6 +2711,62 @@ function packVisual(offer, size = "") {
   return pack;
 }
 
+// ---------- Fase 7 · Apertura animata delle buste ----------
+// La busta trema, si strappa con un lampo; le carte volano fuori coperte a ventaglio e si girano una alla volta
+// (o toccandole). Il colore della luce dice la rarità; la Leggendaria ha una pioggia d'oro.
+const rarityGlow = { Common: "#e8e8e8", Uncommon: "#5dff6a", Rare: "#4a9bff", Epic: "#c45bff", Legendary: "#ffb23d" };
+function openPackFx(results, offerId = "busta") {
+  return new Promise(resolve => {
+    const quick = document.body.classList.contains("energy-save") || navigator.webdriver;
+    const layer = element("div", undefined, "pack-fx");
+    layer.setAttribute("role", "dialog");
+    layer.setAttribute("aria-label", t("Busta aperta"));
+    const offer = packOffers.find(o => o.id === offerId) ?? { id: "busta" };
+    const pack = packVisual(offer, "fx-pack");
+    const burst = element("div", undefined, "fx-burst");
+    const fan = element("div", undefined, "fx-fan");
+    const done = button("Fatto", () => { layer.classList.add("leaving"); setTimeout(() => { layer.remove(); resolve(); }, 250); }, "primary fx-done");
+    done.hidden = true;
+    const hint = element("small", "Tocca le carte per girarle", "fx-hint");
+    hint.hidden = true;
+    layer.append(burst, pack, fan, hint, done);
+    document.body.append(layer);
+    let flipped = 0;
+    const flip = (slot, r) => {
+      if (slot.classList.contains("open")) return;
+      const c = byId.get(r.id);
+      slot.classList.add("open");
+      slot.style.setProperty("--glow", rarityGlow[c.rarity] ?? "#fff");
+      if (c.rarity === "Legendary") { sound("win"); slot.classList.add("legendary"); layer.classList.add("gold"); buzz?.(60, "heavy"); }
+      else sound(c.rarity === "Epic" ? "reward" : "select");
+      if (++flipped === results.length) { done.hidden = false; hint.hidden = true; done.focus(); }
+    };
+    const start = () => {
+      sound("pack");
+      layer.classList.add("torn");
+      results.forEach((r, i) => {
+        const c = byId.get(r.id);
+        const slot = button(undefined, () => flip(slot, r), `fx-card rar-${c.rarity}`);
+        slot.style.setProperty("--i", i);
+        slot.style.setProperty("--off", i - (results.length - 1) / 2);
+        slot.setAttribute("aria-label", t("Gira la carta"));
+        const back = element("span", undefined, "fx-back");
+        const front = element("span", undefined, "fx-front");
+        const art = illustrationFor(c.id);
+        front.append(art?.circles ? cardFace(c, art, {}, { thumb: true }) : drawCard(c, { art: "full" }));
+        front.append(element("b", r.newCopy ? t("Nuova!") : t("+{n} Schegge", { n: r.shards }), `fx-tag${r.newCopy ? " new" : ""}`));
+        slot.append(back, front);
+        fan.append(slot);
+      });
+      hint.hidden = false;
+      // si girano da sole una dopo l'altra (le Leggendarie per ultime, per la sorpresa)
+      const order = [...fan.children].map((el, i) => [el, results[i]]).sort((a, b) => (a[1] && byId.get(a[1].id).rarity === "Legendary") - (b[1] && byId.get(b[1].id).rarity === "Legendary"));
+      order.forEach(([el, r], k) => setTimeout(() => flip(el, r), (quick ? 120 : 1100) + k * (quick ? 60 : 650)));
+    };
+    setTimeout(start, quick ? 50 : 900);
+  });
+}
+
 // ---------- Fase 7 · Negozio a schede (In evidenza, Buste, Fazioni, Dorsi) ----------
 function drawShop() {
   const shop = get("shop");
@@ -2713,10 +2782,10 @@ function drawShop() {
   const open = button(t("Apri una busta ({n})", { n: profile.packs }), () => { const r = openPack(); if (r) showResult(r); }, "primary shop-open");
   open.disabled = profile.packs < 1;
   bar.append(title, coins, stock, open);
-  const showResult = cardsWon => {
+  const showResult = async (cardsWon, offerId = "busta") => {
     lastPack = cardsWon;
-    sound("pack");
     updateWallet();
+    await openPackFx(cardsWon, offerId);   // fase 7: apertura animata
     drawShop();
     get("shop").querySelector(".pack-result")?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
@@ -2748,7 +2817,7 @@ function drawShop() {
     const buy = button(undefined, () => {
       const r = buyOffer(offer.id);
       if (!r) return;
-      if (r.cards) showResult(r.cards);
+      if (r.cards) showResult(r.cards, offer.id);
       else { sound("reward"); updateWallet(); showToast(t("Aggiunte alla tua scorta: {n} buste.", { n: offer.count ?? 1 })); drawShop(); }
     }, "primary shop-price");
     buy.append(icon("gem"), element("span", offer.price));
@@ -2818,6 +2887,8 @@ if (window.Capacitor?.isNativePlatform?.()) setTimeout(offerApkUpdate, 2500);
 if (navigator.webdriver) window.__vb = {
   legend: id => legendaryEntrance(byId.get(id), 0),
   impact: (faction, selector) => impactFx(document.querySelector(selector), faction),
+  face: id => { const c = byId.get(id); return cardFace(c, illustrationFor(id), {}, { className: "viewer-art" }); },
+  packFx: ids => openPackFx(ids.map(id => ({ id, newCopy: true, shards: 0 }))),
 };
 renderExtraModes();
 showSection("match");

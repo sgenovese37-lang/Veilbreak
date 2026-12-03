@@ -76,3 +76,22 @@ test("service worker: nessun file ripetuto e tutti esistono (un doppione blocca 
   assert.equal(new Set(shell).size, shell.length, "file ripetuti nella cache");
   for (const f of shell) if (f !== "./") assert.ok(existsSync(new URL(f, root)), f);
 });
+
+test("buste: al massimo una Leggendaria, in media una ogni ~15 buste, mai più di 25 buste di fila senza", async () => {
+  const { openPack, loadProfile } = await import("../profile.mjs");
+  const { cards } = await import("../cards.mjs");
+  const legend = new Set(cards.filter(c => c.rarity === "Legendary").map(c => c.id));
+  const p = loadProfile();
+  let seed = 77; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  let withLegend = 0, longest = 0, dry = 0;
+  const N = 3000;
+  for (let i = 0; i < N; i++) {
+    p.packs = 1;
+    const got = openPack(rnd, p).filter(r => legend.has(r.id)).length;
+    assert.ok(got <= 1, "mai due Leggendarie nella stessa busta");
+    if (got) { withLegend++; dry = 0; } else longest = Math.max(longest, ++dry);
+  }
+  const every = N / withLegend;
+  assert.ok(every > 12 && every < 17, `una Leggendaria ogni ${every.toFixed(1)} buste`);
+  assert.ok(longest < 25, `buste di fila senza: ${longest}`);
+});
