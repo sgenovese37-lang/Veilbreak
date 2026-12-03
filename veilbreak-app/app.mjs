@@ -2669,10 +2669,10 @@ let shopTab = "evidenza";
 // Fase 6: buste in stile «carta da collezione»: cornice del colore della fazione con bordo d'argento,
 // stemma pentagonale in alto a sinistra, ritratto al centro, nastro di pergamena con il nome e gemma.
 const packStyles = {
-  busta: { cls: "pack-velo", set: "Il Velo Spezzato", icon: "veil" },
-  scorta: { cls: "pack-velo", set: "Il Velo Spezzato", icon: "veil" },
-  archivi: { cls: "pack-archivi", set: "Gli Archivi del Velo", icon: "book" },
-  leggenda: { cls: "pack-reliquia", set: "Reliquiario Leggendario", icon: "crown" },
+  busta: { cls: "pack-velo pack-art-img", set: "Il Velo Spezzato", icon: "veil", img: "assets/buste/velo.webp" },
+  scorta: { cls: "pack-velo pack-art-img", set: "Il Velo Spezzato", icon: "veil", img: "assets/buste/velo.webp" },
+  archivi: { cls: "pack-archivi pack-art-img", set: "Gli Archivi del Velo", icon: "book", img: "assets/buste/archivi.webp" },
+  leggenda: { cls: "pack-reliquia pack-art-img", set: "Reliquiario Leggendario", icon: "crown", img: "assets/buste/reliquia.webp" },
   venezia: { cls: "pack-venice pack-art-img", set: "Venezia Sommersa", icon: "mask", img: "assets/miniature/busta-venezia.webp" },
 };
 const factionIcon = { hollow: "crown", neon: "bolt", saints: "candle", undercity: "chain", venice: "mask" };
@@ -2680,7 +2680,7 @@ function packVisual(offer, size = "") {
   const hero = offer?.faction ? heroFor(offer.faction) : null;
   const theme = hero?.theme ?? null;
   const style = hero
-    ? { cls: `pack-faction pack-${theme}`, set: offer.faction, icon: factionIcon[theme] ?? "veil", portrait: hero.portrait, scene: `assets/ambientazioni/${theme}.webp` }
+    ? { cls: `pack-faction pack-${theme} pack-art-img`, set: offer.faction, icon: factionIcon[theme] ?? "veil", portrait: hero.portrait, img: `assets/buste/${theme}.webp` }   // fase 7: busta illustrata (tools/crea_buste.cjs)
     : packStyles[offer?.id] ?? packStyles.busta;
   const pack = element("div", undefined, `pack ${style.cls} ${size}`.trim());
   pack.setAttribute("aria-hidden", "true");

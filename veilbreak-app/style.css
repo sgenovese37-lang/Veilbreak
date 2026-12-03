@@ -2485,3 +2485,4 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
   .shop-v2 .offer-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (orientation: landscape) and (max-height: 600px) { .shop-tabs-v { top: 2.8rem; } }
+.shop-v2 .pack.offer-art.pack-art-img { width: 7rem; transform: rotate(-3deg); } .shop-feature .pack.offer-art { width: 7.5rem; }

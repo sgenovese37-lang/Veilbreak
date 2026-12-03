@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Modello delle buste (fase 7): tools/crea_buste.cjs lo apre con ?id=… e ne salva l'immagine in assets/buste/. -->
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: CinzelD; src: url("../assets/fonts/cinzel-decorative-latin-900-normal.woff2"); }
+@font-face { font-family: Cinzel; src: url("../assets/fonts/cinzel-latin-900-normal.woff2"); }
+html, body { margin: 0; background: transparent; }
+.pack { --a: #5a1022; --b: #12050a; --metal: #f0c27b; --metal-dark: #6b4416; --glow: #ff6a5a55; --ink: #2a1a0e;
+  position: relative; width: 720px; height: 1080px; overflow: hidden; border-radius: 28px;
+  background: radial-gradient(ellipse at 50% 45%, var(--glow), transparent 60%), linear-gradient(160deg, var(--a), var(--b) 70%);
+  box-shadow: inset 0 0 0 6px #000, inset 0 0 80px #000c; }
+/* lucentezza della carta metallizzata */
+.pack::before { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  background: linear-gradient(115deg, transparent 20%, #ffffff22 32%, transparent 40%, transparent 62%, #ffffff14 70%, transparent 78%),
+    repeating-linear-gradient(90deg, #ffffff05 0 3px, transparent 3px 9px); }
+/* bordi zigrinati (saldatura della busta) */
+.crimp { position: absolute; left: 0; right: 0; height: 54px; z-index: 5;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--metal) 80%, #000) 0 6px, color-mix(in srgb, var(--metal-dark) 70%, #000) 6px 12px);
+  box-shadow: 0 0 18px #000; }
+.crimp.top { top: 0; } .crimp.bottom { bottom: 0; }
+.crimp::after { content: ""; position: absolute; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, var(--metal-dark), var(--metal), var(--metal-dark)); }
+.crimp.top::after { bottom: 0; } .crimp.bottom::after { top: 0; }
+/* cornice dorata */
+.frame { position: absolute; inset: 78px 34px; border-radius: 22px; z-index: 2;
+  box-shadow: inset 0 0 0 4px var(--metal), inset 0 0 0 9px #0008, inset 0 0 0 12px var(--metal-dark), 0 0 30px #000a; }
+.orn { position: absolute; width: 190px; height: 86px; z-index: 3; background: url("../assets/ornamenti/filigrana.webp") center / contain no-repeat;
+  filter: sepia(1) saturate(2.4) hue-rotate(var(--hue, 0deg)) brightness(1.15) drop-shadow(0 2px 4px #000); }
+.orn.tl { left: 34px; top: 70px; } .orn.tr { right: 34px; top: 70px; transform: scaleX(-1); }
+.orn.bl { left: 34px; bottom: 70px; transform: scaleY(-1); } .orn.br { right: 34px; bottom: 70px; transform: scale(-1); }
+/* titolo */
+.title { position: absolute; top: 120px; left: 0; right: 0; z-index: 4; text-align: center; font: 900 92px/1 CinzelD, serif; letter-spacing: 2px;
+  background: linear-gradient(180deg, #fff6d8, var(--metal) 45%, var(--metal-dark)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 2px #1a0e04; filter: drop-shadow(0 4px 6px #000); }
+/* finestra dell'illustrazione: arco in alto */
+.window { position: absolute; left: 92px; right: 92px; top: 250px; height: 560px; z-index: 2; border-radius: 268px 268px 30px 30px; overflow: hidden;
+  box-shadow: 0 0 0 6px var(--metal), 0 0 0 12px #000a, 0 0 0 16px var(--metal-dark), 0 0 50px var(--glow); background: #000; }
+.window img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 30%); filter: saturate(1.05) contrast(1.05); }
+.window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #000a), radial-gradient(ellipse at 50% 30%, transparent 50%, #0008); }
+/* stemma sopra l'illustrazione */
+.emblem { position: absolute; left: 50%; top: 690px; z-index: 4; width: 170px; height: 170px; transform: translateX(-50%); display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--a) 70%, #fff 10%), var(--b)); box-shadow: 0 0 0 6px var(--metal), 0 0 0 11px #000a, 0 0 0 14px var(--metal-dark), 0 0 40px var(--glow); }
+.emblem svg { width: 96px; height: 96px; stroke: #fff6d8; fill: none; stroke-width: 1.5; filter: drop-shadow(0 0 10px var(--metal)); }
+.emblem img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; }
+/* nastro con il nome */
+.ribbon { position: absolute; left: 60px; right: 60px; bottom: 112px; z-index: 4; height: 118px; display: grid; place-items: center; text-align: center;
+  clip-path: polygon(0 0, 100% 0, 93% 50%, 100% 100%, 0 100%, 7% 50%);
+  background: linear-gradient(180deg, #fbf1dc, #e6d2ac 55%, #c9ae7e); box-shadow: inset 0 0 18px #7a5a2a; }
+.ribbon span { padding: 0 90px; font: 900 44px/1.05 Cinzel, serif; color: var(--ink); text-transform: uppercase; letter-spacing: 1px; }
+.ribbon span.long { font-size: 36px; }
+</style></head><body>
+<div class="pack" id="pack">
+  <div class="crimp top"></div><div class="crimp bottom"></div>
+  <div class="frame"></div>
+  <i class="orn tl"></i><i class="orn tr"></i><i class="orn bl"></i><i class="orn br"></i>
+  <div class="title">VEILBREAK</div>
+  <div class="window"><img id="art" alt=""></div>
+  <div class="emblem" id="emblem"></div>
+  <div class="ribbon"><span id="name"></span></div>
+</div>
+<script>
+const icons = {
+  veil: '<path d="M4 12c2.5-4 5-6 8-6s5.5 2 8 6c-2.5 4-5 6-8 6s-5.5-2-8-6z"/><path d="M3 21 21 3"/>',
+  book: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  crown: '<path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z"/><path d="M4 21h16"/>',
+  vcrack: '<path d="M5 4h4l3 10 3-10h4l-5.5 16h-3z"/><path d="M12 2l-.6 3.5 1.2 2.4-1.4 3 1.3 3-1 3.5" stroke-width="1"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  candle: '<path d="M12 2c1.8 2.6 3.5 4 3.5 6.6a3.5 3.5 0 0 1-7 0C8.5 6.4 10.2 4.8 12 2z"/><path d="M9.5 13h5v8h-5z"/>',
+  chain: '<rect x="2.5" y="8.5" width="10" height="7" rx="3.5" transform="rotate(-35 7.5 12)"/><rect x="11.5" y="8.5" width="10" height="7" rx="3.5" transform="rotate(-35 16.5 12)"/>',
+  mask: '<path d="M3 8c3-1.5 6-1.8 9-.6 3-1.2 6-.9 9 .6-.3 5-3.2 8.6-6.4 8.6-1.2 0-1.9-.9-2.6-2.1-.7 1.2-1.4 2.1-2.6 2.1C6.2 16.6 3.3 13 3 8z"/><path d="M6.5 10.5c.8-.7 2-.8 3 0M14.5 10.5c1-.8 2.2-.7 3 0"/>',
+};
+// colori: a = colore principale, b = scuro, metal = oro/argento, glow = alone, hue = tono degli ornamenti
+const packs = {
+  velo:      { name: "Il Velo Spezzato", art: "../assets/sfondi/home-undercity.webp", pos: "50% 40%", icon: "vcrack", a: "#7a1426", b: "#14040a", metal: "#f0c27b", metalDark: "#6b4416", glow: "#ff4a5a66", hue: "0deg" },
+  archivi:   { name: "Gli Archivi del Velo", art: "../assets/ambientazioni/hollow.webp", pos: "45% 50%", icon: "book", a: "#13716e", b: "#031a1c", metal: "#d9c48a", metalDark: "#5e4a1c", glow: "#6fe0d066", hue: "120deg" },
+  reliquia:  { name: "Reliquiario Leggendario", art: "../assets/sfondi/home-saints.webp", pos: "50% 35%", icon: "crown", a: "#b07a14", b: "#2a1803", metal: "#fff0c0", metalDark: "#8a6420", glow: "#ffd26a88", hue: "15deg" },
+  hollow:    { name: "Corte di Hollow", art: "../assets/originali-chatgpt/eroe-ada-vesper.webp", pos: "50% 25%", icon: "crown", a: "#6b34c0", b: "#150828", metal: "#e6dcff", metalDark: "#5a4a7a", glow: "#a06aff77", hue: "230deg" },
+  neon:      { name: "Patto Neon", art: "../assets/originali-chatgpt/eroe-iona-volt.webp", pos: "50% 25%", icon: "bolt", a: "#1f55d8", b: "#050f33", metal: "#cfe6ff", metalDark: "#3d5a8a", glow: "#3d7bff88", hue: "180deg" },
+  saints:    { name: "Senza Santi", art: "../assets/originali-chatgpt/eroe-elena-voss.webp", pos: "50% 25%", icon: "candle", a: "#b01c28", b: "#2a0408", metal: "#f0c27b", metalDark: "#6b2a16", glow: "#ff3a4a77", hue: "330deg" },
+  undercity: { name: "Sottocittà", art: "../assets/originali-chatgpt/eroe-mara-sottorotaia.webp", pos: "50% 25%", icon: "chain", a: "#2f8a24", b: "#062006", metal: "#d6e8b0", metalDark: "#4a5a24", glow: "#6dff5a66", hue: "60deg" },
+  venice:    { name: "Carnevale degli Annegati", art: "../assets/eroi/carte/dottore-della-peste.webp", pos: "50% 25%", icon: "mask", a: "#5b6b7c", b: "#0b1118", metal: "#eef2f6", metalDark: "#5d636c", glow: "#9fe0d677", hue: "150deg" },
+};
+const id = new URLSearchParams(location.search).get("id") ?? "velo";
+const p = packs[id];
+const el = document.getElementById("pack");
+for (const [k, v] of Object.entries({ a: p.a, b: p.b, metal: p.metal, "metal-dark": p.metalDark, glow: p.glow, hue: p.hue, pos: p.pos })) el.style.setProperty("--" + k, v);
+document.getElementById("art").src = p.art;
+document.getElementById("emblem").innerHTML = `<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${icons[p.icon]}</svg>`;
+const name = document.getElementById("name");
+name.textContent = p.name;
+if (p.name.length > 18) name.classList.add("long");
+window.packIds = Object.keys(packs);
+</script></body></html>
