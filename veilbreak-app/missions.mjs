@@ -1,7 +1,7 @@
 // Missioni giornaliere e settimanali. Ogni giorno e ogni settimana ne vengono scelte tre,
 // sempre le stesse per tutti nello stesso periodo. Valgono le partite contro il computer e la Storia.
 import { factions } from "./game.mjs";
-import { loadProfile, saveProfile, addShards, addPacks } from "./profile.mjs";
+import { loadProfile, saveProfile, addShards, addPacks, grantTitle } from "./profile.mjs";
 import { t } from "./i18n.mjs";
 
 const perPeriod = 3;
@@ -83,6 +83,8 @@ export function recordEvent(event, date = new Date(), profile = loadProfile()) {
       }
     }
   }
+  // esperienza per il Percorso ricompense: ogni partita conta, la vittoria di più
+  { const track = trackOf(profile, seasonKey(date)); track.xp = Math.min(trackLevels * xpPerLevel, track.xp + (full.won ? xpFor.win : xpFor.loss)); }
   saveProfile(profile);
 }
 
@@ -92,7 +94,7 @@ export function claimMission(id, date = new Date(), profile = loadProfile()) {
     const mission = list.find(m => m.id === id);
     if (!mission || !mission.done || mission.claimed) continue;
     profile.missions[slot].claimed.push(id);
-    passOf(profile, weekKey(date)).steps++;   // il Sentiero settimanale avanza
+    { const track = trackOf(profile, seasonKey(date)); track.xp = Math.min(trackLevels * xpPerLevel, track.xp + (slot === "weekly" ? xpFor.weekly : xpFor.daily)); }   // esperienza per il Percorso ricompense
     const reason = t("missione «{name}»", { name: t(mission.text, mission.vars) });
     addShards(mission.shards, reason, profile);
     if (mission.packs) addPacks(mission.packs, reason, profile);
@@ -101,38 +103,54 @@ export function claimMission(id, date = new Date(), profile = loadProfile()) {
   return null;
 }
 
-// ---------- Sentiero settimanale (fase 5): un pass gratuito ----------
-// Ogni missione riscattata (giornaliera o settimanale) fa avanzare di un passo. Ogni 5 passi c'è un premio
-// più grande, al passo 15 il premio finale. Si azzera ogni lunedì.
-export const passLength = 15;
-export const passRewards = {
-  5: { shards: 100, packs: 1 },
-  10: { shards: 200, packs: 1 },
-  15: { shards: 500, packs: 3, final: true },
-};
-
-function passOf(profile, key) {
-  if (profile.pass?.key !== key) profile.pass = { key, steps: 0, claimed: [] };
-  return profile.pass;
+// ---------- Percorso ricompense (fase 7, sostituisce il Sentiero settimanale da 15 passi) ----------
+// Una stagione al mese con 30 livelli e un premio a ogni livello (buste ogni 5, premio finale al 30).
+// L'esperienza (XP) arriva dalle partite contro il computer e dalle missioni riscattate.
+export const trackLevels = 30;
+export const xpPerLevel = 150;
+export const xpFor = { win: 50, loss: 25, daily: 100, weekly: 250 };
+export const trackTitle = "viandante-del-velo";
+export const seasonKey = (date = new Date()) => `stagione-${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+export const seasonEnd = (date = new Date()) => new Date(date.getFullYear(), date.getMonth() + 1, 1);
+export function trackReward(level) {
+  if (level === trackLevels) return { shards: 500, packs: 3, title: trackTitle, final: true };
+  if (level % 10 === 0) return { shards: 200, packs: 2 };
+  if (level % 5 === 0) return { packs: 1 };
+  return { shards: 30 + Math.floor(level / 5) * 10 };
 }
-
-export function passState(date = new Date(), profile = loadProfile()) {
-  const pass = passOf(profile, weekKey(date));
-  return { steps: Math.min(pass.steps, passLength), claimed: [...pass.claimed], length: passLength,
-    rewards: Object.entries(passRewards).map(([step, r]) => ({ step: Number(step), ...r, ready: pass.steps >= Number(step) && !pass.claimed.includes(Number(step)), claimed: pass.claimed.includes(Number(step)) })) };
+function trackOf(profile, key) {
+  if (profile.track?.key !== key) profile.track = { key, xp: 0, claimed: [] };
+  return profile.track;
 }
-
-export function claimPassReward(step, date = new Date(), profile = loadProfile()) {
-  const pass = passOf(profile, weekKey(date));
-  const reward = passRewards[step];
-  if (!reward || pass.steps < step || pass.claimed.includes(step)) return null;
-  pass.claimed.push(step);
-  const reason = t(reward.final ? "premio finale del Sentiero settimanale" : "Sentiero settimanale · passo {n}", { n: step });
-  if (reward.shards) addShards(reward.shards, reason, profile);
-  if (reward.packs) addPacks(reward.packs, reason, profile);
+export function trackState(date = new Date(), profile = loadProfile()) {
+  const track = trackOf(profile, seasonKey(date));
+  const level = Math.min(trackLevels, Math.floor(track.xp / xpPerLevel));
+  return {
+    key: track.key, xp: track.xp, level, levels: trackLevels, perLevel: xpPerLevel,
+    into: level >= trackLevels ? xpPerLevel : track.xp % xpPerLevel, ends: seasonEnd(date),
+    rewards: Array.from({ length: trackLevels }, (_, i) => {
+      const lv = i + 1;
+      return { level: lv, ...trackReward(lv), reached: level >= lv, claimed: track.claimed.includes(lv), ready: level >= lv && !track.claimed.includes(lv) };
+    }),
+  };
+}
+export function addTrackXp(n, date = new Date(), profile = loadProfile()) {
+  const track = trackOf(profile, seasonKey(date));
+  track.xp = Math.min(trackLevels * xpPerLevel, track.xp + Math.max(0, n));
   saveProfile(profile);
-  return reward;
+  return track.xp;
 }
-
-// Premi del Sentiero pronti da riscattare (per il segnale sul pulsante Missioni)
-export const passReady = (date = new Date(), profile = loadProfile()) => passState(date, profile).rewards.filter(r => r.ready).length;
+export function claimTrackReward(level, date = new Date(), profile = loadProfile()) {
+  const state = trackState(date, profile);
+  const r = state.rewards[level - 1];
+  if (!r || !r.ready) return null;
+  profile.track.claimed.push(level);
+  const reason = t("Percorso ricompense · livello {n}", { n: level });
+  if (r.shards) addShards(r.shards, reason, profile);
+  if (r.packs) addPacks(r.packs, reason, profile);
+  if (r.title) grantTitle(r.title, profile);
+  saveProfile(profile);
+  return r;
+}
+// Premi del Percorso pronti da riscattare (per il segnale sul pulsante Missioni)
+export const trackReady = (date = new Date(), profile = loadProfile()) => trackState(date, profile).rewards.filter(r => r.ready).length;

@@ -16,7 +16,7 @@ import {
   packOffers, buyOffer, cardBacks, ownedBacks, currentBack, buyBack, setBack,
   craftCost, canCraft, craftCard, addShards, addPacks,
 } from "./profile.mjs";
-import { currentMissions, recordEvent, claimMission, passState, claimPassReward } from "./missions.mjs";
+import { currentMissions, recordEvent, claimMission, trackState, claimTrackReward, xpFor } from "./missions.mjs";
 import { currentAchievements, recordAchievements, claimAchievement, lifetimeStats } from "./achievements.mjs";
 import { chapters, storyTitle, storyProgress, isUnlocked, completeChapter, finalReward, unlockedHeroes, actTwoReward, actOneLength } from "./story.mjs";
 import { option, setOption, speed } from "./options.mjs";
@@ -111,7 +111,7 @@ function questsToClaim(profile = loadProfile()) {
   const now = new Date();
   const m = currentMissions(now, profile);
   return [...m.daily, ...m.weekly].filter(x => x.done && !x.claimed).length
-    + passState(now, profile).rewards.filter(r => r.ready).length
+    + trackState(now, profile).rewards.filter(r => r.ready).length
     + currentAchievements(profile).filter(a => a.done && !a.claimed).length;
 }
 function updateQuestBadge(profile) {
@@ -2300,87 +2300,135 @@ function renderStory() {
 
 // ---------- Missioni e profilo ----------
 // Sentiero settimanale: 15 passi, uno per ogni missione riscattata; premi grandi ogni 5 passi e premio finale.
-function passTrack(refresh) {
-  const pass = passState();
-  const box = element("section", undefined, "quest-block pass-block");
-  const title = element("div", undefined, "pass-head");
-  title.append(element("h3", "Sentiero settimanale"), element("b", `${pass.steps}/${pass.length}`));
-  box.append(title, element("p", "Ogni missione riscattata è un passo. Ogni 5 passi un premio più grande, al passo 15 il premio finale. Gratis, si rinnova ogni lunedì.", "muted"));
-  const track = element("ol", undefined, "pass-track");
-  track.style.setProperty("--done", pass.steps / pass.length);
-  for (let i = 1; i <= pass.length; i++) {
-    const reward = pass.rewards.find(r => r.step === i);
-    const node = element("li", undefined, ["pass-node", i <= pass.steps ? "reached" : "", reward ? "milestone" : "", reward?.final ? "final" : "", reward?.claimed ? "claimed" : "", reward?.ready ? "ready" : ""].filter(Boolean).join(" "));
-    if (reward) node.append(icon(reward.final ? "crown" : reward.packs ? "pack" : "gem"));
-    else node.append(element("span", String(i)));
-    track.append(node);
-  }
-  box.append(track);
-  const rewards = element("div", undefined, "pass-rewards");
-  for (const r of pass.rewards) {
-    const card = element("div", undefined, `pass-reward${r.final ? " final" : ""}${r.claimed ? " claimed" : ""}`);
-    card.append(element("strong", r.final ? t("Passo {n} · premio finale", { n: r.step }) : t("Passo {n}", { n: r.step })), element("small", rewardText(r)));
-    const b = button(r.claimed ? "Riscattato" : r.ready ? "Riscatta" : t("{n} passi", { n: Math.max(0, r.step - pass.steps) }), () => {
-      const got = claimPassReward(r.step);
-      if (got) { sound("reward"); updateWallet(); refresh(t("Hai ottenuto {reward}.", { reward: rewardText(got) })); }
-    }, r.ready ? "primary" : "");
-    b.disabled = !r.ready;
-    card.append(b);
-    rewards.append(card);
-  }
-  box.append(rewards);
+// ---------- Fase 7 · Missioni, Percorso ricompense e Imprese (pannello a schede) ----------
+let questTab = "missioni";
+let trackPage = null;
+const untilText = date => {
+  const ms = date - new Date();
+  const h = Math.max(0, Math.floor(ms / 3600e3));
+  return h >= 48 ? t("{n} giorni", { n: Math.ceil(h / 24) }) : t("{n} ore", { n: Math.max(1, h) });
+};
+function rewardChips(r) {
+  const box = element("span", undefined, "rw");
+  if (r.shards) { const c = element("span", undefined, "rw-chip shards"); c.append(icon("gem"), element("b", r.shards)); box.append(c); }
+  if (r.packs) { const c = element("span", undefined, "rw-chip packs"); c.append(icon("pack"), element("b", `×${r.packs}`)); box.append(c); }
+  if (r.title) { const c = element("span", undefined, "rw-chip title"); c.append(icon("crown"), element("b", t(titles[r.title]?.name ?? ""))); box.append(c); }
   return box;
 }
-
-function renderQuests(message = "") {
-  const panel = get("quests");
-  const profile = loadProfile();
+function questTile(m, claimFn, xp) {
+  const tile = element("article", undefined, `q-tile${m.claimed ? " claimed" : m.done ? " done" : ""}`);
+  const top = element("div", undefined, "q-reward");
+  top.append(rewardChips(m));
+  if (xp) top.append(element("span", `+${xp} XP`, "q-xp"));
+  const text = element("p", t(m.text, m.vars), "q-text");
+  const bar = element("div", undefined, "q-bar");
+  const fill = element("i"); fill.style.width = `${Math.round(m.value / m.goal * 100)}%`; bar.append(fill);
+  bar.append(element("span", m.claimed ? t("Completata") : `${m.value}/${m.goal}`));
+  bar.setAttribute("aria-label", `${t(m.text, m.vars)}: ${t("{n} su {max}", { n: m.value, max: m.goal })}`);
+  tile.append(top, text, bar);
+  if (m.done && !m.claimed) {
+    const claim = button("Riscatta", () => {
+      const got = claimFn(m.id);
+      if (got) { sound("reward"); updateWallet(); showToast(t("Hai ottenuto {reward}.", { reward: rewardText(got) })); renderQuests(); }
+    }, "primary q-claim");
+    tile.append(claim);
+  } else if (m.claimed) tile.append(element("span", "✓", "q-check"));
+  return tile;
+}
+function questsPanel() {
   const all = currentMissions();
-  const head = element("div", undefined, "section-head");
-  head.append(element("h2", "Missioni"));
-  const status = element("p", message, "reward-line");
-  status.setAttribute("role", "status");
-  const block = (title, note, list, claimFn = claimMission) => {
-    const box = element("section", undefined, "quest-block");
-    box.append(element("h3", title), element("p", note, "muted"));
-    const ul = element("ul", undefined, "quest-list");
-    for (const m of list) {
-      const li = element("li", undefined, m.claimed ? "claimed" : m.done ? "done" : "");
-      const text = element("div");
-      text.append(element("strong", t(m.text, m.vars)), element("small", t("Premio: {reward}", { reward: rewardText(m) })));
-      const bar = element("progress");
-      bar.max = m.goal; bar.value = m.value;
-      bar.setAttribute("aria-label", `${t(m.text, m.vars)}: ${t("{n} su {max}", { n: m.value, max: m.goal })}`);
-      const claim = button(m.claimed ? "Riscattata" : m.done ? "Riscatta" : `${m.value}/${m.goal}`, () => {
-        const got = claimFn(m.id);
-        if (got) { sound("reward"); updateWallet(); renderQuests(t("Hai ottenuto {reward}.", { reward: rewardText(got) })); }
-      }, m.done && !m.claimed ? "primary" : "");
-      claim.disabled = !m.done || m.claimed;
-      li.append(text, bar, claim);
-      ul.append(li);
-    }
-    box.append(ul);
-    return box;
+  const box = element("div", undefined, "q-pane");
+  const tomorrow = new Date(); tomorrow.setHours(24, 0, 0, 0);
+  const monday = new Date(); monday.setHours(0, 0, 0, 0); monday.setDate(monday.getDate() + ((8 - monday.getDay()) % 7 || 7));
+  const row = (title, list, xp, until) => {
+    const head = element("div", undefined, "q-row-head");
+    head.append(element("h3", title), element("small", t("Nuove tra {time}", { time: untilText(until) }), "muted"));
+    const grid = element("div", undefined, "q-grid");
+    for (const m of list) grid.append(questTile(m, claimMission, xp));
+    box.append(head, grid);
   };
-  const profileBox = element("section", undefined, "quest-block");
-  profileBox.append(element("h3", "Profilo"));
-  profileBox.append(element("p", t("Partite contro il computer {n} · Vittorie {won}", { n: profile.stats.played, won: profile.stats.won })));
-  const { have, max } = collectionProgress();
-  profileBox.append(element("p", t("Collezione {n}/{max} copie giocabili", { n: have, max })));
-  profileBox.append(element("p", profile.titles.length ? t("Titoli: {list}", { list: profile.titles.map(id => t(titles[id]?.name)).join(", ") }) : "Nessun titolo ancora: completa il tutorial e la Storia.", "muted"));
-  if (profile.history.length) {
-    const details = element("details");
-    details.append(element("summary", "Ultimi premi"));
-    const ol = element("ul", undefined, "log");
-    for (const line of profile.history.slice(0, 10)) ol.append(element("li", typeof line === "string" ? line : t(line.text, line.vars)));
-    details.append(ol);
-    profileBox.append(details);
+  row("Giornaliere", all.daily, xpFor.daily, tomorrow);
+  row("Settimanali", all.weekly, xpFor.weekly, monday);
+  box.append(element("p", t("Ogni missione riscattata dà Schegge e esperienza per il Percorso ricompense. Contano le partite contro il computer e la Storia."), "muted q-note"));
+  return box;
+}
+function trackPanel() {
+  const st = trackState();
+  const box = element("div", undefined, "q-pane track");
+  const head = element("div", undefined, "tr-head");
+  const lv = element("div", undefined, "tr-level");
+  lv.append(element("small", "Livello"), element("b", st.level));
+  const xp = element("div", undefined, "tr-xp");
+  const bar = element("div", undefined, "q-bar big");
+  const fill = element("i"); fill.style.width = `${Math.round(st.into / st.perLevel * 100)}%`; bar.append(fill);
+  bar.append(element("span", st.level >= st.levels ? t("Percorso completato!") : t("{n}/{max} XP per il livello {l}", { n: st.into, max: st.perLevel, l: st.level + 1 })));
+  xp.append(bar, element("small", t("Partita vinta +{w} XP · persa +{l} XP · missioni +{d}/+{k} XP · la stagione finisce tra {time}", { w: xpFor.win, l: xpFor.loss, d: xpFor.daily, k: xpFor.weekly, time: untilText(st.ends) }), "muted"));
+  head.append(lv, xp);
+  // pagine da 6 livelli, come un sentiero sulla mappa
+  const perPage = 6, pages = Math.ceil(st.levels / perPage);
+  const firstReady = st.rewards.find(r => r.ready)?.level;
+  if (trackPage === null) trackPage = Math.floor(((firstReady ?? Math.max(1, st.level + 1)) - 1) / perPage);
+  trackPage = Math.max(0, Math.min(pages - 1, trackPage));
+  const path = element("ol", undefined, "tr-path");
+  for (const r of st.rewards.slice(trackPage * perPage, trackPage * perPage + perPage)) {
+    const node = element("li", undefined, `tr-node${r.final ? " final" : r.packs ? " big" : ""}${r.claimed ? " claimed" : r.ready ? " ready" : r.reached ? "" : " locked"}`);
+    node.append(element("span", r.level, "tr-num"));
+    const prize = element("div", undefined, "tr-prize");
+    prize.append(icon(r.final ? "crown" : r.packs ? "pack" : "gem"), rewardChips(r));
+    node.append(prize);
+    if (r.ready) node.append(button("Riscatta", () => {
+      const got = claimTrackReward(r.level);
+      if (got) { sound("reward"); updateWallet(); showToast(t("Hai ottenuto {reward}.", { reward: rewardText(got) + (got.title ? ` + ${t(titles[got.title].name)}` : "") })); renderQuests(); }
+    }, "primary tr-claim"));
+    else node.append(element("small", r.claimed ? "✓" : t("Livello {n}", { n: r.level }), "tr-state"));
+    path.append(node);
   }
-  panel.replaceChildren(head, status, passTrack(renderQuests),
-    block("Giornaliere", "Si rinnovano a mezzanotte. Contano le partite contro il computer e la Storia.", all.daily),
-    block("Settimanali", "Si rinnovano ogni lunedì.", all.weekly),
-    block("Obiettivi", "Traguardi permanenti: il premio si riscatta una volta sola.", currentAchievements(), claimAchievement),
-    profileBox);
+  const nav = element("div", undefined, "tr-nav");
+  const prev = button("‹", () => { trackPage--; renderQuests(); }, "tr-arrow"); prev.disabled = trackPage === 0;
+  const next = button("›", () => { trackPage++; renderQuests(); }, "tr-arrow"); next.disabled = trackPage >= pages - 1;
+  prev.setAttribute("aria-label", t("Pagina precedente")); next.setAttribute("aria-label", t("Pagina successiva"));
+  nav.append(prev, element("small", t("Pagina {n} di {max}", { n: trackPage + 1, max: pages })), next);
+  box.append(head, path, nav, element("p", "Gratis per tutti: una nuova stagione ogni mese. Buste ogni 5 livelli, premio finale e titolo al livello 30.", "muted q-note"));
+  return box;
+}
+function achievementsPanel() {
+  const profile = loadProfile();
+  const list = currentAchievements(profile);
+  const box = element("div", undefined, "q-pane");
+  const head = element("div", undefined, "q-row-head");
+  head.append(element("h3", "Imprese"), element("small", t("{n}/{max} completate", { n: list.filter(a => a.done).length, max: list.length }), "muted"));
+  const grid = element("div", undefined, "q-grid wide");
+  for (const a of list) grid.append(questTile(a, claimAchievement));
+  const titlesLine = element("p", profile.titles.length ? t("Titoli: {list}", { list: profile.titles.map(id => t(titles[id]?.name)).join(", ") }) : "Nessun titolo ancora: completa il tutorial, la Storia e il Percorso ricompense.", "muted q-note");
+  box.append(head, grid, titlesLine);
+  return box;
+}
+function renderQuests() {
+  const panel = get("quests");
+  panel.classList.add("q-panel");
+  const head = element("div", undefined, "q-title");
+  head.append(element("h2", { missioni: "Missioni", percorso: "Percorso ricompense", imprese: "Imprese" }[questTab]));
+  const tabs = element("nav", undefined, "q-tabs");
+  tabs.setAttribute("aria-label", t("Sezioni delle missioni"));
+  const now = new Date();
+  const m = currentMissions(now);
+  const counts = {
+    missioni: [...m.daily, ...m.weekly].filter(x => x.done && !x.claimed).length,
+    percorso: trackState(now).rewards.filter(r => r.ready).length,
+    imprese: currentAchievements().filter(a => a.done && !a.claimed).length,
+  };
+  for (const [id, label, ic] of [["missioni", "Missioni", "scroll"], ["percorso", "Percorso", "crown"], ["imprese", "Imprese", "shield"]]) {
+    const b = button(undefined, () => { questTab = id; renderQuests(); }, "q-tab");
+    b.id = `qtab-${id}`;
+    b.setAttribute("aria-pressed", questTab === id);
+    b.append(icon(ic), element("span", label));
+    if (counts[id]) b.append(element("b", counts[id], "nav-badge"));
+    tabs.append(b);
+  }
+  const pane = questTab === "percorso" ? trackPanel() : questTab === "imprese" ? achievementsPanel() : questsPanel();
+  const body = element("div", undefined, "q-body");
+  body.append(head, pane);
+  panel.replaceChildren(tabs, body);
 }
 
 // ---------- Altre modalità: Discesa nel Velo e Rissa della settimana ----------

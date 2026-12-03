@@ -18,6 +18,7 @@ export const titles = {
   "custode-del-velo": { name: "Custode del Velo", text: "Hai completato la modalità Storia." },
   "signore-delle-cisterne": { name: "Signore delle Cisterne", text: "Hai completato l’Atto II della Storia." },
   "collezionista": { name: "Collezionista della Notte", text: "Possiedi tutte le copie giocabili di ogni carta." },
+  "viandante-del-velo": { name: "Viandante del Velo", text: "Hai completato i 30 livelli di una stagione del Percorso ricompense." },
 };
 
 const byId = new Map(cards.map(card => [card.id, card]));

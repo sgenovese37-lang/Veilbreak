@@ -42,23 +42,24 @@ test("ogni creatura ha un tipo tra quelli previsti", () => {
   assert.equal(tribeOf(byId.get(9)), null, "gli incantesimi non hanno tipo");
 });
 
-test("Sentiero settimanale: ogni missione riscattata è un passo, premi ogni 5 passi", async () => {
-  const { claimMission, currentMissions, passState, claimPassReward, recordEvent } = await import("../missions.mjs");
+test("Percorso ricompense (fase 7): esperienza da partite e missioni, 30 livelli, premi da riscattare una volta", async () => {
+  const { claimMission, currentMissions, trackState, claimTrackReward, recordEvent, xpPerLevel, trackLevels } = await import("../missions.mjs");
   const profile = { shards: 0, packs: 0, history: [], extra: {}, titles: [], stats: { played: 0, won: 0 } };
-  const day = new Date(2026, 10, 23);   // lunedì
-  for (let d = 0; d < 7; d++) {
-    const date = new Date(2026, 10, 23 + d);
-    for (const faction of ["Sottocittà", "Patto Neon"]) recordEvent({ won: true, faction, level: "Difficile", chapterCleared: true, stats: { cards: 99, creatures: 99, spells: 99, heroDamage: 999, kills: 99, powers: 99 } }, date, profile);
-    for (const m of [...currentMissions(date, profile).daily, ...currentMissions(date, profile).weekly]) claimMission(m.id, date, profile);
-  }
-  const pass = passState(day, profile);
-  assert.ok(pass.steps >= 15, `passi: ${pass.steps}`);
-  const before = profile.packs;
-  assert.ok(claimPassReward(5, day, profile));
-  assert.equal(profile.packs, before + 1);
-  assert.equal(claimPassReward(5, day, profile), null, "un premio si riscatta una volta sola");
-  assert.ok(claimPassReward(15, day, profile).final);
-  assert.equal(passState(new Date(2026, 10, 30), profile).steps, 0, "il lunedì dopo si ricomincia");
+  const day = new Date(2026, 11, 3);
+  recordEvent({ won: true, faction: "Patto Neon", level: "Normale", stats: { cards: 99, creatures: 99, spells: 99, heroDamage: 999, kills: 99, powers: 99 } }, day, profile);
+  assert.equal(trackState(day, profile).xp, 50, "vittoria: +50 XP");
+  for (const m of currentMissions(day, profile).daily) claimMission(m.id, day, profile);
+  const st = trackState(day, profile);
+  assert.ok(st.xp >= 50 + 100, `XP dalle missioni: ${st.xp}`);
+  assert.equal(st.level, Math.floor(st.xp / xpPerLevel));
+  assert.equal(st.rewards.length, trackLevels);
+  assert.ok(claimTrackReward(1, day, profile));
+  assert.equal(claimTrackReward(1, day, profile), null, "un premio si riscatta una volta sola");
+  assert.equal(claimTrackReward(trackLevels, day, profile), null, "il livello 30 non è ancora raggiunto");
+  profile.track.xp = trackLevels * xpPerLevel;
+  const final = claimTrackReward(trackLevels, day, profile);
+  assert.ok(final.final && profile.titles.includes("viandante-del-velo"));
+  assert.equal(trackState(new Date(2027, 0, 2), profile).xp, 0, "il mese dopo inizia una nuova stagione");
 });
 
 import { attack, useHeroPower, currentPower, tradeCard, canTrade, stats } from "../game.mjs";
