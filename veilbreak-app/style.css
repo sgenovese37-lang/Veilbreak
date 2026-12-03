@@ -2237,3 +2237,15 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
 @media (orientation: landscape) and (max-height: 600px) {
   .center-alert.rescue { left: max(.6rem, env(safe-area-inset-left)); top: 2.8rem; transform: none; max-width: min(17rem, 30vw); }
 }
+/* Tavolo unico (niente riquadri separati per le due metà): una sola plancia con bordo sottile e luce al centro */
+@media (orientation: landscape) and (max-height: 600px) {
+  .arena:not(.mulligan) > .zone, .arena[data-env]:not(.mulligan) > .zone { box-shadow: none !important; border: 0 !important; background: none !important; background-image: none !important; border-radius: 0; }
+  .arena:not(.mulligan) .zone-decor { display: none; }
+  .arena:not(.mulligan) > .veil-line::after { content: ""; position: absolute; z-index: -1; pointer-events: none;
+    left: 50%; transform: translateX(-50%); top: calc(var(--u) * -39.75); height: calc(var(--u) * 79.5);
+    width: min(calc(100vw - 13rem), calc(var(--u) * 190)); border-radius: 2.6rem;
+    background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--env-light, #c9a8ff) 8%, #120f1455), #0b090da6 80%);
+    box-shadow: inset 0 0 0 1px #ffffff14, inset 0 0 3rem #000c, 0 .8rem 2rem #000a; }
+  .arena:not(.mulligan) > .veil-line { z-index: 1; }
+  .arena:not(.mulligan) > .zone { z-index: 2; }
+}
