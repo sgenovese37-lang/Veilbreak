@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-03-e",
+    "data": "3 dicembre 2026",
+    "titolo": "Nuovo aspetto delle rarità",
+    "voci": [
+      "L'illustrazione di ogni carta ha un contorno del colore della sua rarità: bianco comune, verde non comune, blu rara, viola epica, oro leggendaria.",
+      "Le Leggendarie hanno in cima uno stemma alato con la corona e l'occhio del Velo.",
+      "Resta la gemma colorata in basso al centro."
+    ]
+  },
+  {
     "id": "2026-12-03-d",
     "data": "3 dicembre 2026",
     "titolo": "Apertura delle buste e rarità",

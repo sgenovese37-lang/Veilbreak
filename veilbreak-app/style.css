@@ -2498,16 +2498,8 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
 .gem-Legendary { width: 11%; background: linear-gradient(135deg, #fff2c0, #ff9a1f 50%, #8a3a00); box-shadow: 0 0 0 1.5px #1a0e04, 0 0 0 3px #ffe08a, 0 0 16px #ffb23d; }
 .gem-crown { position: absolute; z-index: 3; left: 50%; width: 15%; height: 6%; transform: translate(-50%, -175%); pointer-events: none;
   background: linear-gradient(#ffe9a8, #c98a1c); clip-path: polygon(0 100%, 6% 30%, 26% 62%, 50% 0, 74% 62%, 94% 30%, 100% 100%); filter: drop-shadow(0 1px 1px #000); }
-/* cornice luminosa per Epiche e Leggendarie */
-.card-face.rar-Epic { box-shadow: 0 0 0 2px #b45bff, 0 0 .9rem #a03ff099; border-radius: .55rem; }
-.card-face.rar-Legendary { box-shadow: 0 0 0 2px #ffcf5a, 0 0 1.2rem #ffb23dbb; border-radius: .55rem; }
-.card-face.rar-Legendary::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(115deg, transparent 35%, #fff3c855 48%, transparent 60%); background-size: 250% 100%; animation: legend-shine 3.2s ease-in-out infinite; }
-@keyframes legend-shine { 0%, 40% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
-body.energy-save .card-face.rar-Legendary::after { animation: none; display: none; }
 /* sul tavolo e in mano la gemma resta piccola e la cornice discreta */
 .token .rarity-gem, .hand-card .rarity-gem { display: none; }
-.hand-card .card-face.rar-Legendary, .hand-card .card-face.rar-Epic { box-shadow: none; }
 .token .gem-crown, .hand-card .gem-crown { display: none; }
 
 /* ==================== Fase 7 · APERTURA ANIMATA DELLE BUSTE ==================== */
@@ -2551,3 +2543,23 @@ body.energy-save .card-face.rar-Legendary::after { animation: none; display: non
 @media (max-width: 760px) and (orientation: portrait) {
   .fx-card { --w: min(7.5rem, 24vw); transform: translate(-50%, -50%) translateX(calc(var(--off) * var(--w) * .58)) translateY(calc(var(--off) * var(--off) * .9rem)) rotate(calc(var(--off) * 7deg)); }
 }
+
+/* ==================== Fase 7 · CONTORNO DELL'ILLUSTRAZIONE PER RARITÀ + STEMMA DELLE LEGGENDARIE (approvati) ==================== */
+.card-face { --rc: #e9e4da; }
+.card-face.rar-Uncommon { --rc: #4fb85a; } .card-face.rar-Rare { --rc: #4a86d8; } .card-face.rar-Epic { --rc: #9a5ad6; } .card-face.rar-Legendary { --rc: #d9a23a; }
+.art-ring { position: absolute; left: 4.8%; right: 4.8%; top: 13.4%; height: 50.6%; z-index: 2; pointer-events: none; border-radius: 9% 9% 3% 3% / 6% 6% 2% 2%;
+  box-shadow: 0 0 0 2px var(--rc), 0 0 0 3.5px #000a, 0 0 5px 0 color-mix(in srgb, var(--rc) 55%, transparent), inset 0 0 6px 0 color-mix(in srgb, var(--rc) 40%, transparent); }
+.card-face.rar-Common .art-ring { box-shadow: 0 0 0 2px #e9e4da, 0 0 0 3.5px #000a; }
+.card-face:not(.rar-Common) .art-ring::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 22%, #ffffff40 25%, transparent 28% 72%, #ffffff30 75%, transparent 78%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ring-spin 5s linear infinite; }
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+.legend-crest { position: absolute; left: 50%; top: -15.5%; width: 84%; transform: translateX(-50%); z-index: 5; pointer-events: none; filter: drop-shadow(0 4px 6px #000c); }
+.gem-crown { display: none; }
+body.energy-save .art-ring::before { animation: none; display: none; }
+/* sul tavolo e in mano: contorno sottile, niente stemma (lo spazio è poco) */
+.hand-card .legend-crest, .token .legend-crest, .db-card .legend-crest { display: none; }
+.hand-card .art-ring { box-shadow: 0 0 0 1.5px var(--rc); } .hand-card .art-ring::before { display: none; }
+/* dove le carte sono in griglia, spazio sopra per lo stemma */
+.cards.catalogue .card:has(.rar-Legendary), .pack-result .card:has(.rar-Legendary), .deck-view-card:has(.rar-Legendary) { margin-top: 1.2rem; }
+.fx-front .legend-crest { top: -14%; }

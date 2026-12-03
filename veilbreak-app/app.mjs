@@ -1799,6 +1799,19 @@ function boardRow(side, own, allow) {
 // Gemma del costo: verde se scontata, rossa se rincarata; goccia di sangue con «PV» per i Patti.
 // Carta illustrata con i cerchi di costo, Attacco e Difesa. Le scritte stampate sono state tolte dalle
 // immagini (tools/pulisci_carte.py): i cerchi mostrano i valori attuali, verdi se migliorati, rossi se peggiorati.
+// Stemma delle Leggendarie: due ali d'ombra bordate d'oro, una corona e l'occhio del Velo (disegno originale di VEILBREAK).
+const legendCrest = `<svg class="legend-crest" viewBox="0 0 240 90" aria-hidden="true">
+<defs><linearGradient id="lc-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#e0a23a"/><stop offset="1" stop-color="#6b3a08"/></linearGradient>
+<linearGradient id="lc-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a3a"/><stop offset="1" stop-color="#120a12"/></linearGradient>
+<radialGradient id="lc-e" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe6ff"/><stop offset=".4" stop-color="#c45bff"/><stop offset="1" stop-color="#3a0b6b"/></radialGradient></defs>
+<g fill="url(#lc-w)" stroke="url(#lc-g)" stroke-width="2.2" stroke-linejoin="round">
+<path d="M104 52 C80 20 46 10 6 18 C26 24 34 30 38 38 C24 36 14 40 8 48 C26 46 36 50 42 56 C30 58 22 64 18 72 C40 64 66 64 100 66 Z"/>
+<path d="M136 52 C160 20 194 10 234 18 C214 24 206 30 202 38 C216 36 226 40 232 48 C214 46 204 50 198 56 C210 58 218 64 222 72 C200 64 174 64 140 66 Z"/></g>
+<g fill="none" stroke="#e0a23a" stroke-width="1.2" opacity=".8"><path d="M96 54 C76 34 50 26 22 26"/><path d="M98 60 C74 48 46 46 26 50"/><path d="M144 54 C164 34 190 26 218 26"/><path d="M142 60 C166 48 194 46 214 50"/></g>
+<path d="M92 50 L98 18 L109 36 L120 8 L131 36 L142 18 L148 50 Z" fill="url(#lc-g)" stroke="#3a1a04" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="98" cy="17" r="3.5" fill="#ffe9a8"/><circle cx="120" cy="7" r="4" fill="#ffe9a8"/><circle cx="142" cy="17" r="3.5" fill="#ffe9a8"/>
+<ellipse cx="120" cy="58" rx="24" ry="20" fill="url(#lc-g)" stroke="#3a1a04" stroke-width="2"/><ellipse cx="120" cy="58" rx="17" ry="13" fill="#140a14"/>
+<path d="M105 58 Q120 46 135 58 Q120 70 105 58 Z" fill="url(#lc-e)"/><circle cx="120" cy="58" r="4" fill="#140a14"/><path d="M120 50 L118 56 L122 60 L120 66" stroke="#fff" stroke-width="1" fill="none"/></svg>`;
 function cardFace(c, art, values = {}, { thumb = false, className = "" } = {}) {
   const face = element("div", undefined, `card-face ${className} rar-${c?.rarity ?? "Common"}`.trim());
   if (c?.faction) face.dataset.faction = c.faction;
@@ -1831,11 +1844,9 @@ function cardFace(c, art, values = {}, { thumb = false, className = "" } = {}) {
     gem.style.top = `${(at.att ?? at.dif ?? [0, 90.4])[1]}%`;
     gem.title = t(rarity[c.rarity]);
     face.append(gem);
-    if (c.rarity === "Legendary") {
-      const crown = element("i", undefined, "gem-crown");
-      crown.style.top = gem.style.top;
-      face.append(crown);
-    }
+    // contorno dell'illustrazione del colore della rarità; stemma alato in cima alle Leggendarie (approvati il 3 dicembre)
+    face.append(element("i", undefined, "art-ring"));
+    if (c.rarity === "Legendary") face.insertAdjacentHTML("beforeend", legendCrest);
   }
   const cmp = (now, base, lowerIsBetter = false) => now === base ? undefined : (lowerIsBetter ? now < base : now > base);
   if (at.cost && c.cost !== undefined) {
