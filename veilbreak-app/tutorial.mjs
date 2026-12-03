@@ -103,7 +103,7 @@ const missions = [
     choices: ["La regola speciale.", "Il numero di punti vita dell’eroe: sempre 1.", "Niente."],
     answer: 0,
   },
-  // 0.1.56: La Fiera del Velo
+  // 0.1.57: La Fiera del Velo
   {
     title: "La Fiera del Velo",
     lesson: "Nella Fiera del Velo otto campioni si sfidano. A ogni turno ricevi oboli per comprare creature al Banco (3 oboli), rinnovarlo (1) o salire di Livello di Fiera. Poi le creature combattono da sole contro un altro campione. Tre copie della stessa creatura si fondono in una versione Ascesa più forte.",

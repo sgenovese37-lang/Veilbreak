@@ -2791,7 +2791,7 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
   #catalogue .section-head { justify-content: space-between; }
 }
 
-/* ---------- La Fiera del Velo (0.1.56) ---------- */
+/* ---------- La Fiera del Velo (0.1.57) ---------- */
 .mode-tile.fiera { background: linear-gradient(90deg, rgba(20,10,22,.92), rgba(20,10,22,.55)), url("assets/fiera/copertina-fiera.webp") center / cover; border-color: #c99a52; }
 .mode-tile.fiera svg { color: #ffc46b; }
 .fair-cover { position: relative; border-radius: .6rem; overflow: hidden; border: 1px solid #a9783f; margin: .6rem 0 .9rem; }
