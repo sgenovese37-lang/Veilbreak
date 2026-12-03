@@ -18,7 +18,6 @@ const D = { cardFace: null, sound: () => {}, buzz: () => {}, playMusic: () => {}
 export function setupFiera(deps) { Object.assign(D, deps); }
 
 const saveKey = "veilbreak-fiera";
-const opponentNames = ["Il Mangiafuoco", "La Contessa Grigia", "Mastro Uncino", "La Vedova Rossa", "Il Cartomante", "Zia Lanterna", "Il Barone Muto", "La Domatrice", "Il Notaio Cieco", "La Sorella Corvo", "Il Venditore d'Ossa"];
 const difficulties = ["Facile", "Normale", "Difficile"];
 
 let g = null;          // partita in corso
@@ -115,7 +114,6 @@ function closeScreen() {
 
 function chooseHero(level) {
   const seed = Date.now() >>> 0;
-  const names = [null, ...shuffleNames(seed)];
   openScreen();
   const box = el("div", undefined, "fair-heroes");
   box.append(el("h2", t("Scegli il tuo campione")), el("p", t("Ogni campione ha un potere diverso nella Fiera."), "muted"));
@@ -123,7 +121,8 @@ function chooseHero(level) {
   for (const id of heroOffer(seed)) {
     const h = heroWithId(id), pw = fairPowers[id];
     const b = btn(undefined, () => {
-      g = createGame({ seed, difficulty: level, human: { name: h.name, hero: id }, names });
+      g = createGame({ seed, difficulty: level, human: { name: h.name, hero: id } });
+      for (const x of g.players) x.name = heroWithId(x.hero)?.name ?? x.name;   // ogni avversario si presenta con il nome del suo eroe
       D.sound("select");
       startTurn(g);
       showShop();
@@ -134,12 +133,6 @@ function chooseHero(level) {
   }
   box.append(grid, btn(t("‹ Indietro"), closeScreen));
   screen.replaceChildren(box);
-}
-function shuffleNames(seed) {
-  const list = [...opponentNames];
-  let s = seed;
-  for (let i = list.length - 1; i > 0; i--) { s = (s * 1103515245 + 12345) >>> 0; const j = s % (i + 1); [list[i], list[j]] = [list[j], list[i]]; }
-  return list.slice(0, 7);
 }
 
 // ---------- Creature ----------
