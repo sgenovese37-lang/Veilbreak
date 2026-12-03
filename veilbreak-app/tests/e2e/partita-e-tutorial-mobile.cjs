@@ -42,7 +42,7 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
     for (let k = 0; k < 10; k++) {
       const playable = page.locator('.hand .hand-card.playable');
       if (!(await playable.count())) break;
-      await playable.first().click(); plays++;
+      { const b = await playable.first().boundingBox(); await playable.first().click({ position: { x: b.width * .2, y: b.height * .3 } }); } plays++;
       if ((await status()).includes('bersaglio')) {
         const t = page.locator('#table .target');
         if (await t.count()) await t.first().click(); else await page.click('text=Annulla');

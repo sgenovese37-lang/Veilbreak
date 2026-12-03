@@ -13,7 +13,7 @@ import { runComputer } from "./ai.mjs";
 import { opponentSkill, adaptOpponent, opponentPercent } from "./avversario.mjs";
 import {
   loadProfile, owned, buyPack, openPack, packPrice, collectionProgress, rewardMatch, titles,
-  packOffers, buyOffer, cardBacks, ownedBacks, currentBack, buyBack, setBack,
+  packOffers, buyOffer, packStock, totalPacks, cardBacks, ownedBacks, currentBack, buyBack, setBack,
   craftCost, canCraft, craftCard, addShards, addPacks,
 } from "./profile.mjs";
 import { currentMissions, recordEvent, claimMission, trackState, claimTrackReward, xpFor } from "./missions.mjs";
@@ -73,7 +73,7 @@ let storyChapter = null;
 let storyPick = null;
 let storyFaction = factions[0];
 let storyHero = factions[0];
-let lastPack = null;
+let storyDeck = "custom";   // 0.1.55: nella Storia si sceglie il mazzo (il tuo o quello predefinito della fazione)
 let outcome = null;
 let previous = new Map();
 let replaying = false;     // il computer sta mostrando le sue mosse una alla volta
@@ -131,7 +131,8 @@ function updateWallet() {
   const shards = element("span", undefined, "res shards");
   shards.append(icon("gem"), element("b", profile.shards), element("small", "Schegge"));
   const packs = element("span", undefined, "res packs");
-  packs.append(icon("pack"), element("b", profile.packs), element("small", profile.packs === 1 ? "busta" : "buste"));
+  const nPacks = totalPacks(profile);
+  packs.append(icon("pack"), element("b", nPacks), element("small", nPacks === 1 ? "busta" : "buste"));
   get("wallet").replaceChildren(shards, packs);
   updateQuestBadge(profile);
   const toggle = get("sound-toggle");
@@ -263,11 +264,11 @@ form.elements.second.selectedIndex = 1;
 // compaiono bloccati finché non si vince il capitolo che li sblocca.
 const chosenHero = { first: factions[0], second: factions[1] ?? factions[0] };
 const unlockChapter = id => chapters.findIndex(chapter => chapter.reward.hero === id);
-function heroChoices(current, onPick, id) {
+function heroChoices(current, onPick, id, only = null) {
   const grid = element("div", undefined, "hero-picker");
   if (id) grid.id = id;
   const unlocked = unlockedHeroes();
-  for (const faction of factions) {
+  for (const faction of only ? [only] : factions) {
     const list = heroesOf(faction, unlocked);
     for (const locked of lockedHeroesOf(faction)) if (!unlocked.includes(locked.id)) list.push({ ...heroWithId(locked.id), unavailable: true });
     if (!list.length) list.push({ id: faction, faction, name: faction });
@@ -519,12 +520,108 @@ function drawCatalogue() {
   }
   const complete = cards.filter(c => owned(c.id) >= copyLimit(c)).length;
   box.append(element("small", t("Carte complete {n} su {max} · tocca una carta per crearne una copia con le Schegge", { n: complete, max: cards.length }), "muted"));
-  get("cards").replaceChildren(...(shown.length ? shown.map(c => drawCard(c, { meta: true, art: "full", copies: owned(c.id), action: () => showCard(c) }))
-    : [element("p", "Nessuna carta con questi filtri: hai già tutte le copie!", "muted")]));
+  // 0.1.55: la collezione è un libro, come nei grandi giochi di carte: una pagina alla volta, frecce ai lati
+  // (o scorrimento col dito), filtro per costo e ricerca in basso, i tuoi mazzi sulla destra.
+  const query = collQuery.trim().toLowerCase();
+  const list = shown.filter(c => (collCost === null || (collCost === 7 ? c.cost >= 7 : c.cost === collCost))
+    && (!query || `${t(c.name)} ${c.name} ${t(c.text ?? "")}`.toLowerCase().includes(query)))
+    .sort((a, b) => factions.indexOf(a.faction) - factions.indexOf(b.faction) || a.cost - b.cost || a.name.localeCompare(b.name));
+  const per = collPerPage();
+  const pages = Math.max(1, Math.ceil(list.length / per));
+  collPage = Math.min(Math.max(0, collPage), pages - 1);
+  drawCollTools();
+  const book = get("cards");
+  book.dataset.total = list.length;
+  book.style.setProperty("--per-row", per === 9 ? 3 : 4);
+  const page = element("div", undefined, "coll-page");
+  const slice = list.slice(collPage * per, collPage * per + per);
+  if (slice.length) for (const c of slice) {
+    const n = owned(c.id);
+    const cell = element("div", undefined, `coll-cell${n ? "" : " missing"}`);
+    cell.append(drawCard(c, { meta: true, art: "full", copies: n, action: () => showCard(c) }));
+    if (n > 1) cell.append(element("span", `×${n}`, "coll-copies"));
+    page.append(cell);
+  } else page.append(element("p", "Nessuna carta con questi filtri: hai già tutte le copie!", "muted coll-empty"));
+  const head = element("div", undefined, "coll-page-head");
+  const first = slice[0];
+  head.append(element("strong", first ? t(first.faction) : t("Collezione")), element("small", t("Pagina {n} di {max}", { n: collPage + 1, max: pages }), "coll-pageno"));
+  if (first) head.dataset.faction = first.faction;
+  const prev = button("‹", () => turnPage(-1), "coll-arrow prev");
+  const next = button("›", () => turnPage(1), "coll-arrow next");
+  prev.setAttribute("aria-label", t("Pagina precedente")); next.setAttribute("aria-label", t("Pagina successiva"));
+  prev.disabled = collPage === 0; next.disabled = collPage >= pages - 1;
+  book.replaceChildren(head, prev, page, next);
+  drawCollDecks();
+}
+let collPage = 0, collCost = null, collQuery = "", collTurn = 0;
+const collPerPage = () => (matchMedia("(orientation: portrait)").matches ? 9 : 8);
+function turnPage(step) {
+  const before = collPage;
+  collPage += step;
+  drawCatalogue();
+  if (collPage !== before) {
+    sound("select");
+    const page = get("cards").querySelector(".coll-page");
+    page?.classList.add(step > 0 ? "flip-next" : "flip-prev");
+  }
+}
+// scorrimento col dito per girare pagina
+{
+  let x0 = null, y0 = 0;
+  const book = get("cards");
+  book.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  book.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turnPage(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+function drawCollTools() {
+  const box = get("coll-tools");
+  // schede delle fazioni con il loro colore
+  const tabs = element("div", undefined, "coll-tabs");
+  for (const f of ["", ...factions]) {
+    const b = button(undefined, () => { filter.value = f; collPage = 0; drawCatalogue(); }, "coll-tab");
+    if (f) b.dataset.faction = f;
+    b.setAttribute("aria-pressed", filter.value === f);
+    b.title = f ? t(f) : t("Tutte");
+    b.append(f ? icon(factionIcon[heroFor(f)?.theme] ?? "veil") : icon("cards"), element("span", f ? t(f) : t("Tutte")));
+    tabs.append(b);
+  }
+  const costs = element("div", undefined, "coll-costs");
+  for (let n = 0; n <= 7; n++) {
+    const b = button(n === 7 ? "7+" : String(n), () => { collCost = collCost === n ? null : n; collPage = 0; drawCatalogue(); }, "coll-cost");
+    b.setAttribute("aria-pressed", collCost === n);
+    b.setAttribute("aria-label", t("Costo {n}", { n: n === 7 ? "7+" : n }));
+    costs.append(b);
+  }
+  let search = box.querySelector(".coll-search");
+  if (!search) {
+    search = element("input", undefined, "coll-search");
+    search.type = "search"; search.placeholder = t("Cerca una carta…"); search.setAttribute("aria-label", t("Cerca una carta"));
+    search.addEventListener("input", () => { collQuery = search.value; collPage = 0; drawCatalogue(); search.focus(); });
+  }
+  box.replaceChildren(tabs, costs, search);
+}
+// colonna «I miei mazzi»: un mazzo per fazione, si tocca per aprirlo nel costruttore
+function drawCollDecks() {
+  const side = get("coll-decks");
+  const list = element("div", undefined, "coll-deck-list");
+  for (const faction of factions) {
+    const ready = playableDeck(faction);
+    const b = button(undefined, () => { showSection("decks"); openBuilder(faction); }, `coll-deck${ready ? " custom" : ""}`);
+    b.dataset.faction = faction;
+    b.style.setProperty("--art", `url("${heroArt(faction)}")`);
+    b.append(element("strong", ready?.ally ? `${t(faction)} + ${t(ready.ally)}` : t(faction)), element("small", ready ? t("{n}/{max} carte", { n: ready.cards.length, max: deckSize }) : t("Predefinito")));
+    list.append(b);
+  }
+  const add = button("＋ Nuovo mazzo", () => { showSection("decks"); deckScreen = "pick"; pickFaction = pickFaction ?? factions[0]; renderDeckEditor(); }, "coll-deck new");
+  side.replaceChildren(element("h3", "I miei mazzi"), list, add);
 }
 for (const name of tribes) get("tribe-filter").append(new Option(t(name), name));
-get("tribe-filter").onchange = drawCatalogue;
-get("missing-filter").onchange = drawCatalogue;
+get("tribe-filter").onchange = () => { collPage = 0; drawCatalogue(); };
+get("missing-filter").onchange = () => { collPage = 0; drawCatalogue(); };
 
 let draftAlly = null;   // fazione alleata del mazzo in costruzione (al massimo 2 fazioni)
 let choosingAlly = false;
@@ -858,7 +955,7 @@ function showSection(name) {
 
 for (const id of sections) get(id).onclick = () => showSection(id);
 get("tutorial").addEventListener("click", () => setTimeout(updateWallet));
-filter.onchange = drawCatalogue;
+filter.onchange = () => { collPage = 0; drawCatalogue(); };
 form.onsubmit = event => {
   event.preventDefault();
   mode = form.elements.mode.value;
@@ -1674,6 +1771,17 @@ function tideMeter(p) {
   box.append(bar);
   return box;
 }
+function deckStack(p, who) {
+  const n = p.deck.length;
+  const box = element("div", undefined, `deck-stack ${who}${n === 0 ? " empty" : n <= 3 ? " low" : ""}`);
+  box.setAttribute("aria-label", t(who === "mine" ? "Il tuo mazzo: {n} carte" : "Mazzo dell’avversario: {n} carte", { n }));
+  box.title = box.getAttribute("aria-label");
+  box.style.setProperty("--layers", Math.min(6, Math.ceil(n / 5)));
+  const pile = element("span", undefined, "deck-pile");
+  if (n) pile.style.backgroundImage = `url("${cardBackSrc()}")`;
+  box.append(pile, element("b", n, "deck-n"));
+  return box;
+}
 function heroStrip(side, own, allow) {
   const p = game.players[side];
   const hero = heroFor(p);
@@ -1707,6 +1815,8 @@ function heroStrip(side, own, allow) {
   }
   strip.append(heroPortrait(side, allow), powerButton(side, own, allow), info);
   strip.append(crystals(p, side, !own));
+  // in verticale il mazzo sta accanto all'eroe (in orizzontale ai lati di «Fine turno»)
+  { const stack = deckStack(p, own ? "mine" : "enemy"); stack.classList.add("in-strip"); strip.append(stack); }
   return strip;
 }
 
@@ -1922,6 +2032,8 @@ function handRow(side) {
   const p = game.players[side];
   const hand = element("div", undefined, `hand${game.phase === "mulligan" ? " mulligan" : ""}${p.mustDiscard && game.active === side ? " discarding" : ""}`);
   hand.setAttribute("aria-label", t("La tua mano"));
+  hand.dataset.count = p.hand.length;   // con tante carte il ventaglio si stringe
+  hand.style.setProperty("--n", Math.max(1, p.hand.length));
   p.hand.forEach((id, i) => hand.append(handCard(side, id, i)));
   return hand;
 }
@@ -2180,6 +2292,8 @@ function renderTable() {
     arena.append(side);
   } else {
     if (!finished) veil.append(side);
+    // 0.1.55: i due mazzi in vista sul bordo destro, sopra e sotto «Fine turno» (più carte, più spessi)
+    if (!finished) veil.append(deckStack(game.players[1 - view], "enemy"), deckStack(game.players[view], "mine"));
     // la tua mano resta sempre in vista, anche nel turno dell'avversario (scurita: non si può giocare);
     // con due giocatori sullo stesso telefono si vede solo la mano di chi sta giocando
     if (allow || (mode === "cpu" && !finished)) arena.append(handRow(view));
@@ -2217,7 +2331,7 @@ async function playChapter(index, { skipScene = false } = {}) {
   storyPick = index;
   mode = "cpu";
   level = chapter.level;
-  startMatch([storyFaction, chapter.opponent], [playableDeck(storyFaction), null], { lives: chapter.lives, env: heroFor(chapter.opponent)?.theme, heroes: [heroOption(storyHero), scene?.enemyHero ?? null] });
+  startMatch([storyFaction, chapter.opponent], [storyDeck === "custom" ? playableDeck(storyFaction) : null, null], { lives: chapter.lives, env: heroFor(chapter.opponent)?.theme, heroes: [heroOption(storyHero), scene?.enemyHero ?? null] });
 }
 
 // ---------- Scene di dialogo della Storia ----------
@@ -2310,8 +2424,30 @@ function renderStory() {
   const firstTime = storyPick >= cleared;
   const heroPrize = chapter.reward.hero && heroWithId(chapter.reward.hero);
   detail.append(element("p", firstTime ? t("Premio alla prima vittoria: {reward}", { reward: rewardText(chapter.reward) }) + (heroPrize ? t(" e il nuovo eroe {hero}", { hero: heroPrize.name }) : "") : "Capitolo già superato: puoi rigiocarlo per le Schegge della vittoria.", "reward-line"));
+  // 0.1.55: scelta del mazzo come nei grandi giochi di carte: i tuoi mazzi e quelli predefiniti
+  if (storyDeck === "custom" && !playableDeck(storyFaction)) storyDeck = "default";
   const pickFaction = element("div", undefined, "picker-box");
-  pickFaction.append(element("h3", "Il tuo eroe"), heroChoices(storyHero, hero => { storyFaction = hero.faction; storyHero = hero.id; sound("select"); renderStory(); }));
+  const decks = element("div", undefined, "story-decks");
+  decks.setAttribute("role", "list");
+  for (const faction of factions) {
+    const options = playableDeck(faction) ? ["custom", "default"] : ["default"];
+    for (const kind of options) {
+      const tile = button(undefined, () => {
+        if (storyFaction !== faction) { storyFaction = faction; storyHero = heroesOf(faction, unlockedHeroes())[0]?.id ?? faction; }
+        storyDeck = kind; sound("select"); renderStory();
+      }, "story-deck");
+      tile.dataset.faction = faction;
+      tile.dataset.kind = kind;
+      tile.setAttribute("aria-pressed", storyFaction === faction && storyDeck === kind);
+      const img = element("img"); img.src = heroArt(faction); img.alt = ""; img.loading = "lazy";
+      const ally = kind === "custom" ? playableDeck(faction)?.ally : null;
+      tile.append(img, element("strong", ally ? `${t(faction)} + ${t(ally)}` : t(faction)), element("small", kind === "custom" ? "Il tuo mazzo" : "Mazzo predefinito"));
+      decks.append(tile);
+    }
+  }
+  pickFaction.append(element("h3", "Il tuo mazzo"), decks);
+  if (heroesOf(storyFaction, unlockedHeroes()).length + lockedHeroesOf(storyFaction).length > 1)
+    pickFaction.append(element("h3", "Il tuo eroe"), heroChoices(storyHero, hero => { storyFaction = hero.faction; storyHero = hero.id; sound("select"); renderStory(); }, undefined, storyFaction));
   const start = button("Gioca il capitolo", () => playChapter(storyPick), "primary");
   if (storyPick < cleared && scenes[storyPick]) {
     const again = button("Rivedi i dialoghi", async () => { await playScene(scenes[storyPick].before, chapter); await playScene(scenes[storyPick].after, chapter); });
@@ -2795,17 +2931,17 @@ function drawShop() {
   const bar = element("div", undefined, "shop-bar");
   const title = element("h2", "Negozio");
   const coins = element("span", undefined, "shop-coins"); coins.append(icon("gem"), element("b", profile.shards), element("small", "Schegge"));
-  const stock = element("span", undefined, "shop-coins packs"); stock.append(icon("pack"), element("b", profile.packs), element("small", profile.packs === 1 ? "busta" : "buste"));
-  const open = button(t("Apri una busta ({n})", { n: profile.packs }), () => { const r = openPack(); if (r) showResult(r); }, "primary shop-open");
-  open.disabled = profile.packs < 1;
-  bar.append(title, coins, stock, open);
+  const nPacks = totalPacks(profile);
+  const stock = element("span", undefined, "shop-coins packs"); stock.append(icon("pack"), element("b", nPacks), element("small", nPacks === 1 ? "busta" : "buste"));
+  bar.append(title, coins, stock);
+  // 0.1.55: le carte trovate vanno nella Collezione; nel Negozio non restano in evidenza
   const showResult = async (cardsWon, offerId = "busta") => {
-    lastPack = cardsWon;
     updateWallet();
     await openPackFx(cardsWon, offerId);   // fase 7: apertura animata
     drawShop();
-    get("shop").querySelector(".pack-result")?.scrollIntoView({ block: "start", behavior: "smooth" });
+    showToast(t("Le carte trovate sono nella tua Collezione."));
   };
+  const openFromStock = id => { const r = openPack(Math.random, loadProfile(), id); if (r) showResult(r, id); };
   // schede a sinistra
   const tabs = element("nav", undefined, "shop-tabs-v");
   for (const [id, label, ico] of [["evidenza", "In evidenza", "crown"], ["buste", "Buste", "pack"], ["fazioni", "Fazioni", "shield"], ["dorsi", "Dorsi delle carte", "cards"]]) {
@@ -2816,17 +2952,26 @@ function drawShop() {
     tabs.append(b);
   }
   const body = element("div", undefined, "shop-body");
-  if (lastPack) {
-    const box = element("section", undefined, "shop-opened");
-    box.append(element("h3", "Busta aperta"));
-    const row = element("div", undefined, "cards pack-result");
-    for (const result of lastPack) {
-      const c = byId.get(result.id);
-      row.append(drawCard(c, { meta: true, art: "full", badge: result.newCopy ? "Nuova copia!" : t("Doppione · +{n} Schegge", { n: result.shards }), action: () => showCard(c) }));
+  // le tue buste: si aprono quando vuoi tu
+  const shelf = element("section", undefined, "shop-stock");
+  shelf.append(element("h3", "Le tue buste"));
+  const owned = packStock(profile);
+  if (!owned.length) shelf.append(element("p", "Non hai buste da aprire. Comprane una qui sotto o guadagnala giocando.", "muted"));
+  else {
+    const row = element("div", undefined, "stock-row");
+    for (const { id, count } of owned) {
+      const offer = packOffers.find(o => o.id === id) ?? packOffers[0];
+      const item = element("article", undefined, "stock-pack");
+      item.dataset.pack = id;
+      const art = element("div", undefined, "offer-stage");
+      art.append(packVisual(offer, "offer-art"), element("span", `×${count}`, "offer-count"));
+      const name = offer.faction ? `${t("Busta")}: ${t(offer.faction)}` : t(id === "scorta" ? "Busta del Velo" : offer.name);
+      item.append(art, element("strong", name), button(t("Apri"), () => openFromStock(id), "primary stock-open"));
+      row.append(item);
     }
-    box.append(row, button("Chiudi", () => { lastPack = null; drawShop(); }, "small"));
-    body.append(box);
+    shelf.append(row);
   }
+  body.append(shelf);
   const offerTile = (offer, extra = "") => {
     const tile = element("article", undefined, `offer${offer.legendary ? " legendary" : ""}${offer.faction ? " faction" : ""} ${extra}`.trim());
     if (offer.faction) tile.dataset.faction = offer.faction;
@@ -2834,8 +2979,9 @@ function drawShop() {
     const buy = button(undefined, () => {
       const r = buyOffer(offer.id);
       if (!r) return;
-      if (r.cards) showResult(r.cards, offer.id);
-      else { sound("reward"); updateWallet(); showToast(t("Aggiunte alla tua scorta: {n} buste.", { n: offer.count ?? 1 })); drawShop(); }
+      sound("reward"); updateWallet();
+      showToast(r.stored === 1 ? t("Busta aggiunta a «Le tue buste»: aprila quando vuoi.") : t("Aggiunte alla tua scorta: {n} buste.", { n: r.stored }));
+      drawShop();
     }, "primary shop-price");
     buy.append(icon("gem"), element("span", offer.price));
     buy.disabled = profile.shards < offer.price;
@@ -2843,7 +2989,7 @@ function drawShop() {
     const art = element("div", undefined, "offer-stage");
     art.append(packVisual(offer, "offer-art"));
     if (offer.count > 1) art.append(element("span", `×${offer.count}`, "offer-count"));
-    tile.append(art, element("strong", name), element("small", offer.text), element("small", offer.special ? "Si apre subito" : "Va nella tua scorta", "offer-note"), buy);
+    tile.append(art, element("strong", name), element("small", offer.text), element("small", "Va nelle tue buste", "offer-note"), buy);
     return tile;
   };
   const section = (title, note) => { const h = element("div", undefined, "shop-sec"); h.append(element("h3", title)); if (note) h.append(element("small", note, "muted")); return h; };
@@ -2906,6 +3052,7 @@ if (navigator.webdriver) window.__vb = {
   impact: (faction, selector) => impactFx(document.querySelector(selector), faction),
   face: id => { const c = byId.get(id); return cardFace(c, illustrationFor(id), {}, { className: "viewer-art" }); },
   packFx: ids => openPackFx(ids.map(id => ({ id, newCopy: true, shards: 0 }))),
+  shards: n => { addShards(n, "prova"); updateWallet(); },
 };
 renderExtraModes();
 showSection("match");

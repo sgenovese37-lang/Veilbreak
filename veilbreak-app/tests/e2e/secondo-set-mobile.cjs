@@ -16,8 +16,9 @@ const url = 'http://127.0.0.1:8000/veilbreak-app/';
   await page.goto(url);
   await page.click('#library');
   await page.selectOption('#filter', 'Patto Neon');
-  console.log('carte del Patto Neon in Collezione:', await page.locator('.card').count(), '| provvisorie:', await page.locator('.card .art.placeholder').count(),
+  console.log('carte del Patto Neon in Collezione:', await page.locator('#cards').getAttribute('data-total'), '| provvisorie:', await page.locator('.card .art.placeholder').count(),
     '| immagini non caricate:', await page.evaluate(() => [...document.querySelectorAll('.card img.art')].filter(i => i.complete && !i.naturalWidth).length));
+  await page.fill('.coll-search', 'La Regina Statica');
   await page.locator('.card', { hasText: 'La Regina Statica' }).first().click();
   const notes = await page.locator('#card-viewer .keyword-notes dt').allInnerTexts();
   console.log('parole chiave spiegate nella scheda della Regina Statica:', notes.join(', '));

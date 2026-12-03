@@ -113,7 +113,13 @@
         <label>Tipo <select id="tribe-filter"><option value="">Tutti</option></select></label>
         <label class="check"><input id="missing-filter" type="checkbox"> Solo carte incomplete</label>
       </div>
-      <div id="cards" class="cards catalogue"></div>
+      <div class="coll-layout">
+        <div class="coll-main">
+          <div id="coll-tools" class="coll-tools"></div>
+          <div id="cards" class="cards catalogue coll-book"></div>
+        </div>
+        <aside id="coll-decks" class="coll-decks" aria-label="I miei mazzi"></aside>
+      </div>
     </section>
   </main>
   <dialog id="card-viewer" aria-label="Dettaglio carta"></dialog>

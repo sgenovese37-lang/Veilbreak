@@ -1184,7 +1184,7 @@ export default {
  "Non possiedi {card}: puoi crearla nella Collezione con le Schegge.": "You don't own {card}: you can craft it in the Collection with Shards.",
  "Seconda fazione tolta: {n} carte uscite dal mazzo.": "Second faction removed: {n} cards left the deck.",
  "Costo {n}": "Cost {n}",
- "Cerca una carta": "Search a card",
+ "Cerca una carta": "Search for a card",
  "{n}/{max} nel mazzo": "{n}/{max} in deck",
  "Non posseduta": "Not owned",
  "Il tuo mazzo": "Your deck",
@@ -1241,5 +1241,16 @@ export default {
  "Fatto": "Done",
  "Gira la carta": "Flip the card",
  "Nuova!": "New!",
- "+{n} Schegge": "+{n} Shards"
+ "+{n} Schegge": "+{n} Shards",
+ "Cerca una carta…": "Search for a card…",
+ "Le carte trovate sono nella tua Collezione.": "The cards you found are in your Collection.",
+ "Apri": "Open",
+ "Busta aggiunta a «Le tue buste»: aprila quando vuoi.": "Pack added to «Your packs»: open it whenever you like.",
+ "Le tue buste": "Your packs",
+ "Non hai buste da aprire. Comprane una qui sotto o guadagnala giocando.": "You have no packs to open. Buy one below or earn one by playing.",
+ "Va nelle tue buste": "Goes to your packs",
+ "Il tuo mazzo: {n} carte": "Your deck: {n} cards",
+ "Mazzo dell’avversario: {n} carte": "Opponent's deck: {n} cards",
+ "I miei mazzi": "My decks",
+ "＋ Nuovo mazzo": "＋ New deck"
 };

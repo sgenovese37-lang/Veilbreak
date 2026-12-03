@@ -1477,7 +1477,7 @@ body.energy-save #embers { display: none; }
 .card-face { position: relative; container-type: inline-size; line-height: 0; --ring: 13.5cqw; }
 .card-face > img { display: block; width: 100%; height: auto; border-radius: inherit; }
 .stat-ring {
-  position: absolute; z-index: 1; width: var(--ring); aspect-ratio: 1; transform: translate(-50%, -50%);
+  position: absolute; z-index: 4; width: var(--ring); aspect-ratio: 1; transform: translate(-50%, -50%);
   display: grid; place-items: center; border-radius: 50%; line-height: 1; pointer-events: none;
   color: #fff8ec; font: 900 calc(var(--ring) * .56) / 1 "Cinzel", serif; text-shadow: 0 .25cqw .5cqw #000;
   background: radial-gradient(circle at 38% 30%, #3b3442, #110d14 72%);
@@ -1499,7 +1499,7 @@ body.energy-save #embers { display: none; }
 /* in mano le carte sono piccole: cerchi più grandi in proporzione */
 .hand-card .card-face.mini-art { position: absolute; inset: 0; --ring: 25cqw; }
 .hand-card .card-face.mini-art > img { width: 100%; height: 100%; object-fit: contain; border-radius: .35rem; }
-.hand.mulligan .hand-card .card-face.mini-art { --ring: 22cqw; }
+.hand.mulligan .hand-card .card-face.mini-art { --ring: 19cqw; }
 .hand.mulligan .hand-card[aria-pressed="true"] .card-face.mini-art > img { filter: brightness(.55); }
 .viewer-art.card-face { width: 100%; height: auto; border-radius: .4rem; }
 .cast-preview .cast-face { width: min(62vw, 17rem); border-radius: .8rem; box-shadow: 0 0 2.5rem #b98cffaa, 0 1rem 2rem #000; animation: card-in .35s cubic-bezier(.2,.9,.3,1.2); }
@@ -1642,7 +1642,8 @@ body.energy-save #embers { display: none; }
 .peek-note.type { background: #8fb4ff12; box-shadow: inset 3px 0 0 #8fb4ff; }
 .peek-note.type b { color: #b9d0ff; }
 /* in mano le carte si sovrappongono a destra: il costo va in alto a sinistra, sempre visibile */
-.hand-card .stat-ring.ring-cost { left: 15% !important; top: 9% !important; }
+.hand-card .stat-ring.ring-cost { left: 11% !important; top: 7% !important; }
+.hand-card .card-face.mini-art { --ring: 21cqw; }
 .hand-card .placeholder .gem, .hand-card > .gem.big { left: -.5rem; right: auto; }
 
 /* ---------- Fase 4: impostazioni, profilo, testo grande ---------- */
@@ -2169,7 +2170,7 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
    Un unico tavolo al centro; eroi al centro in alto e in basso con il potere accanto; due file di creature grandi
    al centro; mano a ventaglio in basso che esce dallo schermo; Essenza in basso a destra (avversario in alto a destra);
    «Fine turno» sul lato destro, a metà tavolo. Tutto in proporzione all'altezza dello schermo (--u). */
-@media (orientation: landscape) and (max-height: 600px) {
+@media (orientation: landscape) {
   body.in-match, html:has(body.in-match) { overflow: hidden; }
   body.in-match .speech, body.in-match .turn-splash { display: none !important; }
   .arena:not(.mulligan) { --u: calc(100dvh / 100); position: fixed; inset: 0; max-width: none; min-height: 0; height: 100dvh; margin: 0;
@@ -2234,11 +2235,11 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
 .center-alert.rescue .ico, .center-alert.rescue svg { grid-row: 1 / span 2; width: 1.8rem; height: 1.8rem; }
 .center-alert.rescue strong { margin: 0; font-size: 1rem; }
 .center-alert.rescue p { margin: 0; font-size: .82rem; }
-@media (orientation: landscape) and (max-height: 600px) {
+@media (orientation: landscape) {
   .center-alert.rescue { left: max(.6rem, env(safe-area-inset-left)); top: 2.8rem; transform: none; max-width: min(17rem, 30vw); }
 }
 /* Tavolo unico (niente riquadri separati per le due metà): una sola plancia con bordo sottile e luce al centro */
-@media (orientation: landscape) and (max-height: 600px) {
+@media (orientation: landscape) {
   .arena:not(.mulligan) > .zone, .arena[data-env]:not(.mulligan) > .zone { box-shadow: none !important; border: 0 !important; background: none !important; background-image: none !important; border-radius: 0; }
   .arena:not(.mulligan) .zone-decor { display: none; }
   .arena:not(.mulligan) > .veil-line::after { content: ""; position: absolute; z-index: -1; pointer-events: none;
@@ -2575,3 +2576,217 @@ html.ios .backdrop .fog { animation: none; opacity: .5; }
     radial-gradient(ellipse 10% 3.5% at 50% 1.5%, var(--rc), transparent 70%); }
 .card-face.rar-Legendary .rar-tint { opacity: .7; }
 .hand-card .rar-tint { opacity: .35; }
+/* 0.1.55: «Le tue buste» — le buste comprate restano chiuse finché non le apri tu */
+.shop-stock { display: grid; gap: .5rem; padding: .7rem; border-radius: .9rem; background: linear-gradient(#1a1020e6, #0b080ee6); box-shadow: inset 0 0 0 1.5px #f0c27b66, 0 .4rem 1rem #0008; }
+.shop-stock h3 { margin: 0; color: var(--gold-hi); }
+.shop-stock p { margin: 0; }
+.stock-row { display: flex; gap: .7rem; overflow-x: auto; padding-bottom: .3rem; scroll-snap-type: x mandatory; }
+.stock-pack { flex: 0 0 8.4rem; display: grid; gap: .35rem; justify-items: center; text-align: center; scroll-snap-align: start; }
+.stock-pack strong { font: 700 .8rem/1.15 var(--display); color: #f6e7c8; min-height: 1.9rem; }
+.stock-pack .pack.offer-art { width: 6.2rem; }
+.stock-open { width: 100%; min-height: 2.4rem; }
+/* 0.1.55: Storia · scelta del mazzo */
+.story-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr)); gap: .5rem; }
+.story-deck { position: relative; display: grid; grid-template-rows: auto auto auto; gap: .15rem; padding: .3rem .3rem .45rem; text-align: center; border-radius: .7rem; background: linear-gradient(#20141f, #0c0910); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fc, #f0c27b) 55%, transparent); }
+.story-deck img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 20%; border-radius: .5rem; }
+.story-deck strong { font: 700 .78rem/1.15 var(--display); color: #f6e7c8; }
+.story-deck small { font-size: .68rem; color: var(--muted); }
+.story-deck[data-kind="custom"] small { color: #9dff8f; }
+.story-deck[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--gold-hi, #ffd98a), 0 0 1rem #ffd98a66; transform: translateY(-2px); }
+
+/* ==================== 0.1.55 · MAZZI IN VISTA (come nei grandi giochi di carte) ====================
+   Una pila di dorsi sul bordo destro: quella dell'avversario sopra «Fine turno», la tua sotto.
+   Lo spessore cresce con le carte rimaste; il numero è sempre visibile. In verticale la pila sta accanto all'eroe. */
+.deck-stack { --layers: 4; position: relative; display: grid; place-items: center; width: 4.4rem; height: 3.1rem; pointer-events: auto; }
+.deck-pile { position: absolute; inset: 0; border-radius: .35rem; background: #2a1d22 center / cover; transform: rotate(90deg) scale(.7, 1.43);
+  box-shadow: calc(var(--layers) * -1px) 0 0 #c9a06a, calc(var(--layers) * -2px) 0 0 #6b4a2a, calc(var(--layers) * -3px) 0 0 #c9a06a, calc(var(--layers) * -4px) 0 0 #3b2716, 0 .4rem .8rem #000c; }
+.deck-stack.empty .deck-pile { background: repeating-linear-gradient(135deg, #ffffff10 0 .3rem, transparent .3rem .6rem), #120c10; box-shadow: inset 0 0 0 1.5px #ff6b6b88; }
+.deck-n { position: relative; z-index: 1; min-width: 1.7rem; padding: .05rem .35rem; border-radius: 99rem; font: 900 .95rem/1.2 var(--display); color: #fff; text-align: center;
+  background: #0b080dd9; box-shadow: 0 0 0 1.5px #f0c27b99; }
+.deck-stack.low .deck-n { color: #ffd36a; box-shadow: 0 0 0 1.5px #ffb23d; }
+.deck-stack.empty .deck-n { color: #ff8a8a; box-shadow: 0 0 0 1.5px #ff6b6b; }
+.hero-strip .deck-stack.in-strip { display: none; }
+.veil-line > .deck-stack { display: none; }
+.arena.mulligan .deck-stack { display: none !important; }
+@media (orientation: landscape) {
+  .arena:not(.mulligan) > .veil-line > .deck-stack { display: grid; position: absolute; right: calc(max(.6rem, env(safe-area-inset-right)) + .7rem); z-index: 9;
+    width: calc(var(--u) * 10); height: calc(var(--u) * 7); }
+  .arena:not(.mulligan) > .veil-line > .deck-stack.enemy { bottom: calc(1.6rem + var(--u) * 3); }
+  .arena:not(.mulligan) > .veil-line > .deck-stack.mine { top: calc(1.6rem + var(--u) * 3); }
+  /* il numero di carte nel mazzo ora si vede sulla pila */
+  .arena:not(.mulligan) .hero-strip .pile-deck:not(.empty):not(.low) { display: none; }
+  /* mano più grande, a ventaglio, che esce dal bordo (come nei grandi giochi di carte) */
+  .arena:not(.mulligan) { padding-bottom: calc(var(--u) * 21); }
+  .arena:not(.mulligan) > .hand { bottom: calc(var(--u) * -10); }
+  .arena:not(.mulligan) > .hand .hand-slot { margin: 0 calc(var(--u) * -3.2); }
+  .arena:not(.mulligan) > .hand .hand-card { width: calc(var(--u) * 19); height: calc(var(--u) * 28.5); }
+  .arena:not(.mulligan) > .hand .hand-slot:has(.hand-card[aria-pressed="true"]), .arena:not(.mulligan) > .hand .hand-slot:active { transform: translateY(calc(var(--u) * -16)) scale(1.25) !important; }
+  .arena:not(.mulligan) .hero-strip .hero-portrait { width: calc(var(--u) * 16) !important; height: calc(var(--u) * 16) !important; }
+  .arena:not(.mulligan) .hero-strip .hero-power { width: calc(var(--u) * 11.5); height: calc(var(--u) * 11.5); }
+  .arena:not(.mulligan) > .zone.enemy { grid-template-rows: calc(var(--u) * 17) 1fr; }
+  .arena:not(.mulligan) > .zone.mine { grid-template-rows: 1fr calc(var(--u) * 17); }
+  .arena:not(.mulligan) .token, .arena:not(.mulligan) .board[data-count] .token { width: calc(var(--u) * 14.4); height: calc(var(--u) * 19); }
+}
+
+/* ==================== 0.1.55 · TAVOLO IN VERTICALE come quello in orizzontale ====================
+   Un tavolo unico a tutto schermo: eroe avversario in alto al centro, il tuo in basso al centro, potere alla destra
+   dell'eroe, mazzo ed Essenza sul lato destro, due file di creature al centro, «Fine turno» sul bordo destro,
+   mano a ventaglio in basso che esce dallo schermo. Misure in proporzione allo schermo (--u). */
+@media (orientation: portrait) {
+  body.in-match, html:has(body.in-match) { overflow: hidden; }
+  .arena:not(.mulligan) { --u: min(1vw, .5dvh); --pt: 2.9rem; --pb: calc(var(--u) * 30);
+    position: fixed; inset: 0; max-width: none; min-height: 0; height: 100dvh; margin: 0; padding: var(--pt) 0 var(--pb);
+    display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr 0 1fr; overflow: hidden; }
+  .arena:not(.mulligan) > .zone.enemy { grid-row: 1; } .arena:not(.mulligan) > .veil-line { grid-row: 2; } .arena:not(.mulligan) > .zone.mine { grid-row: 3; }
+  /* barra in alto: Menu, messaggio del turno, Registro */
+  .arena:not(.mulligan) > .topbar { position: absolute; top: .35rem; left: .4rem; right: .4rem; z-index: 30; margin: 0; padding: 0; gap: .3rem; }
+  .arena:not(.mulligan) > .topbar button { min-height: 1.9rem; padding: .2rem .55rem; font-size: .75rem; }
+  .arena:not(.mulligan) > .topbar .banner { min-height: 1.9rem; padding: .2rem .5rem; font-size: .78rem; }
+  .arena:not(.mulligan) > .env-name, .arena:not(.mulligan) > .recap, .arena:not(.mulligan) .order-note { display: none; }
+  /* niente riquadri: un'unica plancia */
+  .arena:not(.mulligan) > .zone, .arena[data-env]:not(.mulligan) > .zone { width: 100%; min-height: 0; margin: 0; padding: 0 .3rem; display: grid; grid-template-columns: 1fr; position: relative; z-index: 2;
+    box-shadow: none !important; border: 0 !important; background: none !important; background-image: none !important; border-radius: 0; }
+  .arena:not(.mulligan) .zone-decor { display: none; }
+  .arena:not(.mulligan) > .zone.enemy { grid-template-rows: calc(var(--u) * 25) 1fr; }
+  .arena:not(.mulligan) > .zone.mine { grid-template-rows: 1fr calc(var(--u) * 25); }
+  .arena:not(.mulligan) > .veil-line { margin: 0; height: 0; position: relative; z-index: 8; }
+  /* la plancia: le due metà dipinte sotto le carte (la linea del Velo resta sopra, con «Fine turno») */
+  .arena:not(.mulligan) > .zone::before { content: ""; position: absolute; z-index: -1; inset: 0 .1rem; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--env-light, #c9a8ff) 8%, #120f1455), #0b090da6 85%); box-shadow: inset 0 0 0 1px #ffffff14, inset 0 0 2.4rem #000b; }
+  .arena:not(.mulligan) > .zone.enemy::before { border-radius: 1.8rem 1.8rem 0 0; box-shadow: inset 1px 1px 0 #ffffff14, inset -1px 0 0 #ffffff14, inset 0 2rem 2.4rem -1rem #000b; }
+  .arena:not(.mulligan) > .zone.mine::before { border-radius: 0 0 1.8rem 1.8rem; background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--env-light, #c9a8ff) 8%, #120f1455), #0b090da6 85%);
+    box-shadow: inset 1px -1px 0 #ffffff14, inset -1px 0 0 #ffffff14, inset 0 -2rem 2.4rem -1rem #000b; }
+  /* creature: fino a 7 per fila */
+  .arena:not(.mulligan) .zone .board { min-height: 0 !important; margin: 0; padding: calc(var(--u) * 1) 0; align-self: center; justify-content: center; flex-wrap: nowrap; gap: calc(var(--u) * .9); background: none; box-shadow: none; }
+  .arena:not(.mulligan) { --tw: min(12.6vw, 9.5dvh); }
+  .arena:not(.mulligan) .token { width: var(--tw); height: calc(var(--tw) * 1.33); }
+  .arena:not(.mulligan) .token .att, .arena:not(.mulligan) .token .dif { width: calc(var(--tw) * .41); height: calc(var(--tw) * .41); font-size: calc(var(--tw) * .25); bottom: calc(var(--tw) * -.13); }
+  .arena:not(.mulligan) .token .kw-row { transform: scale(.75); transform-origin: top center; }
+  /* eroe al centro, potere alla sua destra; mano e segreti a sinistra; mazzo ed Essenza a destra */
+  .arena:not(.mulligan) .hero-strip.mine, .arena:not(.mulligan) .hero-strip.enemy { position: static; justify-self: stretch; align-self: center; margin: 0; padding: 0 .2rem;
+    display: grid; grid-template-columns: 1fr auto auto 1fr; grid-template-rows: auto auto; grid-template-areas: "info portrait power deck" "info portrait power mana"; column-gap: calc(var(--u) * 2.4); row-gap: .2rem; align-items: center; }
+  .arena:not(.mulligan) .hero-strip .hero-portrait { grid-area: portrait; width: calc(var(--u) * 21) !important; height: calc(var(--u) * 21) !important; }
+  .arena:not(.mulligan) .hero-strip .hero-portrait .life { min-width: calc(var(--u) * 9.5); height: calc(var(--u) * 9.5); font-size: calc(var(--u) * 5.6); right: calc(var(--u) * -3); bottom: calc(var(--u) * -1.5); }
+  .arena:not(.mulligan) .hero-strip .hero-power { grid-area: power; width: calc(var(--u) * 14); height: calc(var(--u) * 14); margin: 0; }
+  .arena:not(.mulligan) .hero-strip .hero-info { grid-area: info; justify-self: start; display: grid; justify-items: start; gap: .15rem; font-size: .7rem; min-width: 0; }
+  .arena:not(.mulligan) .hero-strip .hero-info > strong, .arena:not(.mulligan) .hero-strip .hero-info > small { display: none; }
+  .arena:not(.mulligan) .hero-strip .pile-counts { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; }
+  .arena:not(.mulligan) .hero-strip .pile { padding: .05rem .45rem; font-size: .66rem; }
+  .arena:not(.mulligan) .hero-strip .pile-deck:not(.empty):not(.low) { display: none; }
+  .arena:not(.mulligan) .hero-strip .card-backs { display: none; }
+  .arena:not(.mulligan) .hero-strip .permanents .perm { width: calc(var(--u) * 7); height: calc(var(--u) * 10); }
+  .arena:not(.mulligan) .hero-strip .tide-meter, .arena:not(.mulligan) .hero-strip .quest-chip { font-size: .62rem; padding: 0 .4rem; }
+  .arena:not(.mulligan) .hero-strip .deck-stack.in-strip { display: grid; grid-area: deck; justify-self: end; width: calc(var(--u) * 14); height: calc(var(--u) * 9.5); }
+  .arena:not(.mulligan) .hero-strip .crystals { grid-area: mana; justify-self: end; position: static; width: calc(var(--u) * 27); margin: 0;
+    display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .1rem; }
+  .arena:not(.mulligan) .crystals i { width: calc(var(--u) * 1.9); height: calc(var(--u) * 1.9); }
+  .arena:not(.mulligan) .crystals .count { width: 100%; text-align: right; font-size: 1.05rem; }
+  .arena:not(.mulligan) .hero-strip.enemy { grid-template-areas: "info portrait power mana" "info portrait power deck"; }
+  /* «Fine turno» sul bordo destro, a metà tavolo */
+  .arena:not(.mulligan) > .veil-line .turn-bar { position: absolute; right: .35rem; top: -1.3rem; left: auto; bottom: auto; margin: 0; transform: none; box-shadow: none; z-index: 9; }
+  .arena:not(.mulligan) > .veil-line .end-turn { min-height: 2.5rem; width: 5.6rem; padding: .3rem .4rem; font-size: .76rem; letter-spacing: .04em; line-height: 1.1; }
+  .arena:not(.mulligan) > .veil-line .last-turn { display: none; }
+  /* mano a ventaglio in basso, che esce dallo schermo; la carta scelta sale e si ingrandisce */
+  .arena:not(.mulligan) > .hand { position: fixed; left: 50%; bottom: calc(var(--u) * -12); transform: translateX(-50%); z-index: 20; width: auto; max-width: none; min-height: 0;
+    padding: 0; margin: 0; overflow: visible; display: flex; justify-content: center; }
+  /* il ventaglio sta sempre nello schermo: più carte, più si sovrappongono */
+  .arena:not(.mulligan) > .hand .hand-slot, .arena:not(.mulligan) > .hand .hand-slot:first-child, .arena:not(.mulligan) > .hand .hand-slot:last-child {
+    margin: 0 calc((min(var(--u) * 20, var(--u) * 90 / var(--n, 5)) - var(--u) * 26) / 2); transition: transform .15s; transform-origin: 50% 120%;
+    transform: translateY(calc(var(--off, 0) * var(--off, 0) * var(--u) * .5)) rotate(calc(var(--tilt, 0deg) * 2)); }
+  .arena:not(.mulligan) > .hand .hand-card { width: calc(var(--u) * 26); height: calc(var(--u) * 39); }
+  .arena:not(.mulligan) > .hand .hand-slot:has(.hand-card[aria-pressed="true"]), .arena:not(.mulligan) > .hand .hand-slot:active { transform: translateY(calc(var(--u) * -22)) scale(1.3) !important; z-index: 5; }
+  .arena:not(.mulligan) > .result { z-index: 60; }
+}
+
+/* ==================== 0.1.55 · COLLEZIONE A LIBRO (come nei grandi giochi di carte) ==================== */
+#catalogue { max-width: 78rem; }
+.coll-layout { display: grid; grid-template-columns: minmax(0, 1fr) 13.5rem; gap: .8rem; align-items: start; }
+.coll-main { display: grid; gap: .5rem; min-width: 0; }
+.coll-tools { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "tabs tabs" "costs search"; gap: .45rem .6rem; align-items: center; }
+.coll-tabs { grid-area: tabs; display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; padding-bottom: .1rem; }
+.coll-tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .35rem; min-height: 2.3rem; padding: .2rem .7rem; border-radius: .7rem .7rem .3rem .3rem;
+  font: 700 .78rem var(--display); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fc, #f0c27b) 65%, transparent); }
+.coll-tab .ico { width: 1.05rem; height: 1.05rem; color: var(--fc, #f0c27b); }
+.coll-tab[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--fc, #b87333) 55%, #000), var(--fc-dark, #1a1014)); box-shadow: inset 0 0 0 2px var(--fc, #f0c27b), 0 0 .8rem color-mix(in srgb, var(--fc, #f0c27b) 40%, transparent); }
+.coll-tab[aria-pressed="true"] .ico { color: #fff; }
+.coll-costs { grid-area: costs; display: flex; gap: .25rem; flex-wrap: wrap; }
+.coll-cost { width: 2.15rem; height: 2.15rem; min-height: 0; padding: 0; border-radius: 50%; font: 800 .9rem var(--display); color: #fff; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: radial-gradient(circle at 35% 30%, #6f9cff, #1b3a8a); box-shadow: none; }
+.coll-cost[aria-pressed="true"] { background: radial-gradient(circle at 35% 30%, #fff, #6f9cff 45%, #1b3a8a); color: #0b1430; transform: scale(1.08); }
+.coll-search { grid-area: search; width: min(14rem, 40vw); min-height: 2.3rem; padding: .3rem .8rem; border-radius: 99rem; border: 0; color: var(--text); background: #07060acc; box-shadow: inset 0 0 0 1px #f0c27b55; }
+/* il libro: pagina di pergamena scura con cornice, frecce dorate ai lati */
+.coll-book.cards.catalogue { position: relative; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem; grid-template-rows: auto 1fr; gap: .3rem .2rem; padding: .6rem .3rem .9rem;
+  border-radius: 1.1rem; background: radial-gradient(ellipse at 50% 40%, #3a2a22f2, #1b120ef5 75%), #1b120e;
+  box-shadow: inset 0 0 0 2px #b8875288, inset 0 0 0 5px #1b120e, inset 0 0 0 6.5px #f0c27b55, inset 0 0 3rem #000a, 0 1rem 2rem #000b; }
+.coll-page-head { grid-column: 1 / -1; display: flex; justify-content: center; align-items: baseline; gap: .8rem; }
+.coll-page-head strong { padding: .2rem 1.4rem; border-radius: .4rem; font: 800 1.05rem var(--display); letter-spacing: .06em; color: #fbe9c6;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fc, #b87333) 45%, #2a1a12) 18% 82%, transparent); text-shadow: 0 1px 2px #000; }
+.coll-pageno { color: #d9c3a0; font-size: .75rem; }
+.coll-page { grid-column: 2; display: grid; grid-template-columns: repeat(var(--per-row, 4), minmax(0, 1fr)); gap: 1.4rem .7rem; align-content: start; min-height: 20rem; padding-top: 1rem; }
+.coll-page.flip-next { animation: page-next .28s ease-out; } .coll-page.flip-prev { animation: page-prev .28s ease-out; }
+@keyframes page-next { from { opacity: 0; transform: translateX(2.5rem) rotateY(-8deg); } }
+@keyframes page-prev { from { opacity: 0; transform: translateX(-2.5rem) rotateY(8deg); } }
+.coll-cell { position: relative; display: grid; justify-items: center; }
+.coll-cell .card { width: 100%; min-height: 0; }
+.coll-cell.missing .card { filter: grayscale(.85) brightness(.55); }
+.coll-copies { position: absolute; left: 50%; bottom: -1.05rem; transform: translateX(-50%); padding: .05rem .7rem; border-radius: .3rem .3rem .7rem .7rem; font: 800 .8rem var(--display); color: #fbe9c6;
+  background: linear-gradient(#5a4030, #2a1c14); box-shadow: inset 0 0 0 1px #f0c27b88; }
+.coll-empty { grid-column: 1 / -1; text-align: center; }
+.coll-arrow { align-self: center; grid-row: 2; width: 2.6rem; height: 4.2rem; min-height: 0; padding: 0; border-radius: .6rem; font: 900 2.4rem/1 var(--display); color: #2a1406;
+  background: linear-gradient(#ffe3a0, #d9993f 60%, #9a5a1c); box-shadow: 0 0 0 1.5px #fff3d088, 0 .4rem .8rem #000b; }
+.coll-arrow.prev { grid-column: 1; clip-path: polygon(0 50%, 100% 0, 100% 100%); padding-left: .7rem; }
+.coll-arrow.next { grid-column: 3; clip-path: polygon(0 0, 100% 50%, 0 100%); padding-right: .7rem; }
+.coll-arrow:disabled { opacity: .25; }
+/* «I miei mazzi» sulla destra, come una colonna di scatole con il ritratto dell'eroe */
+.coll-decks { position: sticky; top: 3.8rem; display: grid; gap: .4rem; padding: .55rem; border-radius: 1rem; background: linear-gradient(#24160f, #120b08); box-shadow: inset 0 0 0 2px #b8875288, 0 .8rem 1.6rem #000b; }
+.coll-decks h3 { margin: 0; padding: .2rem; text-align: center; font: 800 .85rem var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--gold-hi); }
+.coll-deck-list { display: grid; gap: .35rem; }
+.coll-deck { position: relative; display: grid; align-content: end; gap: 0; min-height: 3.4rem; padding: .3rem .6rem; text-align: left; border-radius: .6rem; overflow: hidden;
+  background: linear-gradient(90deg, #000d 35%, #0006 70%, transparent), var(--art, none) right 20% / 60% auto no-repeat, #1a1014;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fc, #b87333) 75%, transparent); }
+.coll-deck strong { font: 800 .8rem/1.15 var(--display); color: #fff; text-shadow: 0 1px 2px #000; }
+.coll-deck small { font-size: .66rem; color: #d9c3a0; } .coll-deck.custom small { color: #9dff8f; }
+.coll-deck.new { min-height: 2.6rem; place-content: center; text-align: center; font: 800 .82rem var(--display); color: var(--gold-hi); background: repeating-linear-gradient(135deg, #ffffff06 0 .6rem, transparent .6rem 1.2rem), #0d0a0f; box-shadow: inset 0 0 0 1.5px #f0c27b66; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .coll-layout { grid-template-columns: 1fr; }
+  .coll-tools { grid-template-columns: 1fr; grid-template-areas: "tabs" "costs" "search"; }
+  .coll-search { width: 100%; }
+  .coll-tab span { display: none; }
+  .coll-tab[aria-pressed="true"] span { display: inline; }
+  .coll-book.cards.catalogue { grid-template-columns: 1.6rem minmax(0, 1fr) 1.6rem; padding: .5rem .15rem .9rem; }
+  .coll-arrow { width: 1.6rem; height: 3.4rem; font-size: 1.8rem; }
+  .coll-page { gap: 1.3rem .35rem; min-height: 0; padding-top: .5rem; }
+  .coll-decks { position: static; }
+  .coll-deck-list { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .coll-deck { flex: 0 0 9rem; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .coll-layout { grid-template-columns: minmax(0, 1fr) 11.5rem; }
+  .coll-page { gap: 1.2rem .5rem; min-height: 0; }
+  .coll-decks { top: 2.8rem; }
+}
+/* nel libro si vede solo la carta, come nei grandi giochi di carte (nome e testo sono già stampati) */
+.coll-cell .card { padding: 0; background: none !important; box-shadow: none !important; border-radius: .7rem; overflow: visible; }
+.coll-cell .card > :not(.art):not(.warning) { display: none !important; }
+.coll-cell .card > .art { width: 100%; margin: 0; border-radius: .7rem; }
+.coll-cell .card .warning { position: absolute; top: .2rem; right: .2rem; width: 1.4rem; height: 1.4rem; overflow: hidden; padding: 0; border-radius: 50%; font-size: .8rem; line-height: 1.4rem; text-indent: .25rem; white-space: nowrap; color: #1a0f08; background: #ffcf6a; }
+.coll-cell .card:has(.rar-Legendary) { margin-top: 0 !important; }
+.coll-page { row-gap: 2rem; }
+/* intestazione della Collezione più compatta: il libro deve vedersi subito */
+#catalogue .section-head { margin-bottom: .3rem; }
+#catalogue .collection-progress { padding: .45rem .7rem; }
+#catalogue .collection-progress small { display: none; }
+#catalogue .catalogue-filters { margin: .3rem 0; gap: .6rem; }
+#catalogue:not([hidden]) { display: grid; grid-template-columns: auto minmax(8rem, 1fr) auto; align-items: center; gap: .4rem .8rem; }
+#catalogue > .coll-layout { grid-column: 1 / -1; }
+#catalogue .section-head { margin: 0; display: flex; align-items: center; gap: .6rem; flex-wrap: nowrap; }
+#catalogue .section-head h2 { margin: 0; font-size: 1.3rem; }
+#catalogue .section-head label, #catalogue .catalogue-filters label:not(.check) { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; }
+#catalogue select { min-height: 2.1rem; padding: .15rem 1.6rem .15rem .55rem; font-size: .82rem; width: auto; }
+#catalogue .collection-progress { margin: 0; padding: .35rem .7rem; }
+#catalogue .collection-progress .progress-row { font-size: .78rem; }
+#catalogue .catalogue-filters { margin: 0; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-size: .78rem; }
+@media (max-width: 760px) and (orientation: portrait) {
+  #catalogue:not([hidden]) { grid-template-columns: 1fr; }
+  #catalogue .section-head { justify-content: space-between; }
+}

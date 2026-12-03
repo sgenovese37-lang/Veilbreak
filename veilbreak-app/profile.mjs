@@ -113,7 +113,7 @@ function pickRarity(random) {
   return "Common";
 }
 
-// Offerte del Negozio. Le buste normali si conservano e si aprono quando vuoi; le speciali si aprono subito.
+// Offerte del Negozio. Tutte le buste si conservano e si aprono quando vuoi.
 // filter: quali carte possono uscire; legendary: l'ultima carta è sicuramente Leggendaria.
 export const packOffers = [
   { id: "busta", name: "Busta del Velo", text: "5 carte di tutte le fazioni.", price: packPrice, count: 1 },
@@ -157,24 +157,36 @@ export function setBack(id, profile = loadProfile()) {
   return true;
 }
 
-// Compra un'offerta: le buste normali vanno nella scorta, le speciali si aprono subito (restituisce le carte).
+// 0.1.55: ogni busta comprata va nella scorta, anche le speciali; si apre quando lo decide il giocatore.
+// profile.packs = Buste del Velo; profile.packStock = { idOfferta: quante } per le altre.
+export const packStock = (profile = loadProfile()) => {
+  const out = [];
+  if (profile.packs > 0) out.push({ id: "busta", count: profile.packs });
+  for (const [id, count] of Object.entries(profile.packStock ?? {})) if (count > 0 && packOffers.some(o => o.id === id)) out.push({ id, count });
+  return out;
+};
+export const totalPacks = (profile = loadProfile()) => packStock(profile).reduce((n, s) => n + s.count, 0);
 export function buyOffer(id, random = Math.random, profile = loadProfile()) {
   const offer = packOffers.find(o => o.id === id);
   if (!offer || profile.shards < offer.price) return null;
   profile.shards -= offer.price;
-  if (!offer.special) {
-    profile.packs += offer.count;
-    saveProfile(profile);
-    return { stored: offer.count };
-  }
-  return { cards: rollPack(random, profile, offer), offer: offer.id };
+  if (!offer.special) profile.packs += offer.count;
+  else profile.packStock = { ...(profile.packStock ?? {}), [id]: (profile.packStock?.[id] ?? 0) + (offer.count ?? 1) };
+  saveProfile(profile);
+  return { stored: offer.count ?? 1, offer: id };
 }
 
-// Apre una busta: 5 carte. Le copie oltre il massimo giocabile diventano Schegge.
-export function openPack(random = Math.random, profile = loadProfile()) {
-  if (profile.packs < 1) return null;
-  profile.packs--;
-  return rollPack(random, profile, {});
+// Apre una busta della scorta (di default una Busta del Velo): 5 carte. Le copie oltre il massimo giocabile diventano Schegge.
+export function openPack(random = Math.random, profile = loadProfile(), id = "busta") {
+  if (id === "busta" || id === "scorta") {
+    if (profile.packs < 1) return null;
+    profile.packs--;
+    return rollPack(random, profile, {});
+  }
+  const offer = packOffers.find(o => o.id === id);
+  if (!offer || !(profile.packStock?.[id] > 0)) return null;
+  profile.packStock[id]--;
+  return rollPack(random, profile, offer);
 }
 
 function rollPack(random, profile, { filter = () => true, legendary = false } = {}) {

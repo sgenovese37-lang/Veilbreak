@@ -1241,5 +1241,16 @@ export default {
  "Fatto": "Fertig",
  "Gira la carta": "Karte umdrehen",
  "Nuova!": "Neu!",
- "+{n} Schegge": "+{n} Splitter"
+ "+{n} Schegge": "+{n} Splitter",
+ "Cerca una carta…": "Karte suchen…",
+ "Le carte trovate sono nella tua Collezione.": "Die gefundenen Karten sind in deiner Sammlung.",
+ "Apri": "Öffnen",
+ "Busta aggiunta a «Le tue buste»: aprila quando vuoi.": "Booster zu «Deine Booster» hinzugefügt: öffne ihn, wann du willst.",
+ "Le tue buste": "Deine Booster",
+ "Non hai buste da aprire. Comprane una qui sotto o guadagnala giocando.": "Du hast keine Booster zum Öffnen. Kaufe unten einen oder verdiene ihn beim Spielen.",
+ "Va nelle tue buste": "Kommt zu deinen Boostern",
+ "Il tuo mazzo: {n} carte": "Dein Deck: {n} Karten",
+ "Mazzo dell’avversario: {n} carte": "Deck des Gegners: {n} Karten",
+ "I miei mazzi": "Meine Decks",
+ "＋ Nuovo mazzo": "＋ Neues Deck"
 };

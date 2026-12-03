@@ -44,7 +44,7 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
     for (let k = 0; k < 10; k++) {
       const playable = page.locator('.hand .hand-card.playable');
       if (!(await playable.count())) break;
-      await playable.first().click();
+      { const b = await playable.first().boundingBox(); await playable.first().click({ position: { x: b.width * .2, y: b.height * .3 } }); }   // nel ventaglio si vede il lato sinistro della carta
       if ((await status()).includes('bersaglio')) {
         const t = page.locator('#table .target');
         if (await t.count()) await t.first().click(); else await page.click('text=Annulla');
@@ -105,9 +105,21 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   await page.click('#shop-nav');
   console.log('negozio:', (await page.locator('.shop-bar').innerText()).split('\n').slice(0, 6).join(' '));
   const before = await page.locator('#wallet').innerText();
-  await page.click('text=/Apri una busta/');
-  await page.waitForTimeout(900);
-  console.log('busta aperta:', await page.locator('.pack-result .card').count(), 'carte ·', (await page.locator('.pack-result .badge').allInnerTexts()).join(', '));
+  await page.click('.stock-open');
+  await page.waitForSelector('.fx-done:not([hidden])', { timeout: 8000 });
+  console.log('busta aperta:', await page.locator('.fx-card.open').count(), 'carte ·', (await page.locator('.fx-tag').allInnerTexts()).join(', '));
+  await page.screenshot({ path: shots + '24-busta-aperta.png' });
+  await page.click('.fx-done');
+  await page.waitForTimeout(400);
+  if (await page.locator('.pack-result').count()) throw new Error('le carte trovate restano nel Negozio');
+  // le buste comprate vanno nella scorta, chiuse
+  await page.evaluate(() => window.__vb.shards(500));
+  await page.click('#stab-buste');
+  const stockBefore = await page.locator('.stock-pack').count();
+  await page.locator('.offer:has-text("Archivi") .shop-price').click();
+  await page.waitForTimeout(300);
+  if (await page.locator('.pack-fx').count()) throw new Error('la busta comprata si è aperta da sola');
+  console.log('buste in scorta:', stockBefore, '→', await page.locator('.stock-pack').count(), '·', (await page.locator('.stock-pack strong').allInnerTexts()).join(', '));
   console.log('portafoglio prima/dopo:', before, '→', await page.locator('#wallet').innerText());
   await page.screenshot({ path: shots + '24-busta.png' });
   await checkWidth('buste');

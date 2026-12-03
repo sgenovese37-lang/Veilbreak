@@ -14,9 +14,14 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   console.log('collezione:', (await page.locator('#collection-progress').innerText()).replace(/\n/g, ' | '));
   await page.selectOption('#filter', 'Sottocittà');
   await page.check('#missing-filter');
-  console.log('Sottocittà incomplete:', await page.locator('#cards .card').count(), '|', (await page.locator('#collection-progress .progress-row').nth(1).innerText()).replace(/\n/g, ' '));
+  console.log('Sottocittà incomplete:', await page.locator('#cards').getAttribute('data-total'), '|', (await page.locator('#collection-progress .progress-row').nth(1).innerText()).replace(/\n/g, ' '));
   await page.selectOption('#tribe-filter', 'Bestia');
-  console.log('Bestie incomplete della Sottocittà:', await page.locator('#cards .card').count());
+  console.log('Bestie incomplete della Sottocittà:', await page.locator('#cards').getAttribute('data-total'));
+  await page.screenshot({ path: shots + 'f5-collezione-libro.png' });
+  await page.selectOption('#tribe-filter', ''); await page.uncheck('#missing-filter'); await page.selectOption('#filter', '');
+  const pages0 = await page.locator('.coll-pageno').innerText();
+  await page.click('.coll-arrow.next');
+  console.log('libro:', pages0, '→', await page.locator('.coll-pageno').innerText(), '· carte nella pagina:', await page.locator('.coll-page .card').count(), '· mazzi a lato:', await page.locator('.coll-deck').count());
   await page.screenshot({ path: shots + 'f5-collezione.png' });
   // Negozio: buste decorate
   await page.click('#shop-nav');

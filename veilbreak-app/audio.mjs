@@ -11,10 +11,16 @@ function audio() {
   if (!context) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
-    context = new Ctx();
+    // 0.1.55: buffer più ampio («playback»): sui telefoni niente più scatti e crepitii quando il gioco è impegnato
+    try { context = new Ctx({ latencyHint: "playback" }); } catch { context = new Ctx(); }
     master = context.createGain();
-    master.gain.value = 0.9;
-    master.connect(context.destination);
+    master.gain.value = 0.72;
+    // limitatore finale: musica, effetti e ambiente sommati non superano mai il massimo (era il «gracchiare»)
+    const limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = -6; limiter.knee.value = 4; limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.2;
+    // taglia i bassissimi inudibili dagli altoparlanti del telefono, che li fanno solo vibrare e distorcere
+    const hp = context.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 38; hp.Q.value = 0.7;
+    master.connect(hp).connect(limiter).connect(context.destination);
   }
   if (context.state === "suspended") context.resume().catch(() => {});
   return context;
@@ -54,11 +60,11 @@ function effectsBus(ctx) {
   if (sfxBus?.ctx === ctx) return sfxBus.input;
   const input = ctx.createGain(); input.gain.value = 1;
   const dry = ctx.createGain(); dry.gain.value = 0.85;
-  const verb = ctx.createConvolver(); verb.buffer = impulse(ctx, 2.6, 3);
+  const verb = ctx.createConvolver(); verb.buffer = impulse(ctx, 1.8, 3);
   const wet = ctx.createGain(); wet.gain.value = 0.38;
   const limit = ctx.createDynamicsCompressor();
   limit.threshold.value = -10; limit.ratio.value = 8; limit.attack.value = 0.003; limit.release.value = 0.25;
-  const out = ctx.createGain(); out.gain.value = 1.05;
+  const out = ctx.createGain(); out.gain.value = 0.9;
   input.connect(dry).connect(limit);
   input.connect(verb).connect(wet).connect(limit);
   limit.connect(out).connect(master);

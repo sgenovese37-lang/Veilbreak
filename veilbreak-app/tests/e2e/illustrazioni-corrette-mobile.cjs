@@ -14,6 +14,7 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   console.log('avvisi ⚠ nel catalogo Corte:', await page.locator('#cards .warning').count());
   await page.screenshot({ path: shots + '30-catalogo-corte.png' });
   // Chirurgo del Vicolo (3)
+  await page.fill('.coll-search', 'Chirurgo del Vicolo');
   await page.locator('#cards button.card', { hasText: 'Chirurgo del Vicolo' }).click();
   await page.waitForTimeout(700);
   const src = await page.locator('.viewer-art').getAttribute('src');
@@ -24,6 +25,7 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   await page.waitForTimeout(600);
   console.log('dopo «Vedi originale»:', await page.locator('.viewer-art').getAttribute('src'));
   await page.click('#card-viewer >> text=Chiudi');
+  await page.fill('.coll-search', '');
   await page.selectOption('#filter', '');
   await page.waitForTimeout(400);
   console.log('avvisi ⚠ in tutto il catalogo:', await page.locator('#cards .warning').count());
