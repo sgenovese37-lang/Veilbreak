@@ -61,7 +61,7 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
     for (let k = 0; k < 6; k++) {
       const c = page.locator('.hand .hand-card.playable');
       if (!(await c.count())) break;
-      await c.first().click();
+      { const bb = await c.first().boundingBox(); await page.mouse.click(bb.x + bb.width * 0.2, bb.y + bb.height * 0.3); }
       if (await page.locator('.banner', { hasText: 'bersaglio' }).count()) {
         const t = page.locator('.token.target, .hero-portrait.target');
         if (await t.count()) await t.first().click(); else await page.click('text=Annulla');

@@ -14,7 +14,7 @@ const read = f => readFileSync(new URL(f, root), "utf8");
 // Frasi passate a t("...") nel codice
 function codeKeys() {
   const keys = new Set();
-  for (const f of ["app.mjs", "game.mjs", "tutorial.mjs", "missions.mjs", "profile.mjs", "story.mjs"]) {
+  for (const f of ["app.mjs", "game.mjs", "tutorial.mjs", "missions.mjs", "profile.mjs", "story.mjs", "fiera-ui.mjs"]) {
     for (const m of read(f).matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)) keys.add(m[1]);
   }
   return [...keys];
@@ -48,4 +48,14 @@ test("i segnaposto {nome} restano uguali nelle traduzioni", () => {
 test("senza una scelta nelle impostazioni il gioco è in italiano", async () => {
   const { currentLang } = await import("../i18n.mjs");
   assert.equal(currentLang(), "it");
+});
+
+test("La Fiera del Velo: regole delle creature, poteri e parole chiave sono tradotti", async () => {
+  const { fairCards, fairKeywords } = await import("../fiera-dati.mjs");
+  const { fairPowers } = await import("../fiera.mjs");
+  const texts = [
+    ...fairCards().map(c => c.text).filter(Boolean), ...new Set(fairCards().map(c => c.tribe).filter(Boolean)),
+    ...Object.values(fairPowers).flatMap(p => [p.name, p.text]), ...fairKeywords.flat(),
+  ];
+  for (const lang of ["en", "de", "es"]) assert.deepEqual(missing(lang, texts), [], lang);
 });

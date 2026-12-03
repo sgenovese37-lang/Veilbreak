@@ -1,0 +1,102 @@
+// La Fiera del Velo: i sette avversari del computer. Ognuno ha un carattere (persona) che decide
+// quando salire di livello e cosa comprare; la difficoltà cambia quanto bene sceglie.
+import { fairCard } from "./fiera-dati.mjs";
+import { rules, buy, sell, roll, play, levelUp, levelCost, buyCost, rollCost, usePower, canUsePower, pickDiscover, toggleFreeze, fairPowers } from "./fiera.mjs";
+
+// valore aggiunto degli effetti (oltre alle statistiche)
+const effectValue = {
+  201: 2, 202: 4, 203: 8, 204: 2, 205: 4, 206: 5, 207: 3, 208: 5, 209: 7, 210: 3, 211: 5, 212: 7, 213: 3, 214: 4, 215: 6,
+  216: 3, 217: 4, 218: 6, 219: 3, 220: 3, 221: 6, 222: 2, 223: 4, 224: 7, 225: 1, 226: 1, 227: 4, 228: 9,
+  1: 6, 2: 4, 20: 3, 28: 4, 29: 2, 31: 7, 45: 6, 46: 5, 54: 3, 59: 5, 60: 2, 62: 3, 68: 6, 75: 6, 82: 5, 83: 7, 88: 4,
+  89: 5, 96: 2, 100: 3, 105: 4, 107: 4, 110: 5, 112: 4, 116: 5, 118: 5, 120: 6, 69: 2, 99: 2,
+};
+const keywordValue = { taunt: 1.5, shield: 3, reborn: 2.5, fury: 2, veiled: 1, rapid: 1, lifesteal: 1, sniper: 1 };
+
+function tribeCounts(p) {
+  const n = {};
+  for (const u of p.board) if (u.tribe) n[u.tribe] = (n[u.tribe] ?? 0) + 1;
+  return n;
+}
+
+export function unitValue(g, p, u, { buying = false } = {}) {
+  let v = u.atk + u.hp + u.tier * 1.5 + (effectValue[u.id] ?? 0) * (u.golden ? 2 : 1);
+  for (const [k, on] of Object.entries(u.kw)) if (on) v += keywordValue[k] ?? 0;
+  const counts = tribeCounts(p);
+  if (u.tribe) v += (counts[u.tribe] ?? 0) * 1.2 + (p.favor === u.tribe ? 3 : 0);
+  if (buying && !u.golden) {
+    const copies = [...p.board, ...p.hand].filter(x => x.id === u.id && !x.golden).length;
+    if (copies === 2) v += 15; else if (copies === 1) v += 3;
+  }
+  return v;
+}
+
+// a che turno salire a ogni livello, secondo il carattere
+const curves = {
+  equilibrato: [0, 0, 2, 5, 7, 9, 11],
+  aggressivo: [0, 0, 3, 6, 8, 10, 12],
+  costruttore: [0, 0, 2, 4, 7, 8, 10],
+  tribale: [0, 0, 2, 5, 7, 9, 11],
+};
+function wantLevel(g, p) {
+  if (p.level >= 6) return false;
+  const delay = g.difficulty === "Facile" ? 2 : g.difficulty === "Difficile" ? -0.5 : 0;
+  const target = (curves[p.persona] ?? curves.equilibrato)[p.level + 1] + delay;
+  if (g.turn >= target) return true;
+  // occasione: costa poco e il campo è già pieno
+  return g.difficulty !== "Facile" && levelCost(p) <= 2 && p.board.length >= 5;
+}
+
+function playHand(g, p) {
+  while (p.hand.length && p.board.length < rules.boardMax && !p.discover) {
+    // prima le versioni Ascesa, poi le più forti
+    const order = p.hand.map((u, i) => [unitValue(g, p, u) + (u.golden ? 50 : 0), i]).sort((a, b) => b[0] - a[0]);
+    play(g, p, order[0][1], placement(p, p.hand[order[0][1]]));
+    if (p.discover) chooseDiscover(g, p);
+  }
+}
+// i Lasciti e il Ritorno a sinistra (muoiono per primi e lasciano qualcosa), le Provocazioni e i grandi a destra
+function placement(p, u) {
+  const early = u.kw.reborn || [207, 54, 62, 96, 42, 61, 104, 109, 215].includes(u.id);
+  return early ? 0 : p.board.length;
+}
+function chooseDiscover(g, p) {
+  const best = p.discover.map((id, i) => [unitValue(g, p, { id, atk: fairCard(id).attack, hp: fairCard(id).health, tier: fairCard(id).tier, tribe: fairCard(id).tribe, kw: {}, golden: false }, { buying: true }), i]).sort((a, b) => b[0] - a[0]);
+  pickDiscover(g, p, best[0][1]);
+}
+
+export function aiTurn(g, p) {
+  const r = g.r;
+  const easy = g.difficulty === "Facile", hard = g.difficulty === "Difficile";
+  const noise = () => (easy ? (r() - 0.5) * 12 : hard ? 0 : (r() - 0.5) * 3);
+  if (p.persona === "tribale" && !p.favor && p.board.length >= 3) {
+    const counts = Object.entries(tribeCounts(p)).sort((a, b) => b[1] - a[1]);
+    if (counts.length) p.favor = counts[0][0];
+  }
+  if (p.hero === "vittoria-sale" && p.life > 15 && g.turn >= 2) usePower(g, p);
+  if (wantLevel(g, p)) levelUp(g, p);
+  let rolls = 0;
+  const maxRolls = easy ? 1 : hard ? 6 : 3;
+  for (let guard = 0; guard < 60; guard++) {
+    playHand(g, p);
+    if (p.discover) { chooseDiscover(g, p); continue; }
+    const cost = buyCost(p);
+    const offers = p.shop.map((u, i) => [unitValue(g, p, u, { buying: true }) + noise(), i]).sort((a, b) => b[0] - a[0]);
+    const room = p.board.length + p.hand.length < rules.boardMax;
+    if (offers.length && p.gold >= cost && p.hand.length < rules.handMax) {
+      if (room) { buy(g, p, offers[0][1]); continue; }
+      if (!easy && p.board.length) {
+        const weakest = p.board.map((u, i) => [unitValue(g, p, u), i]).sort((a, b) => a[0] - b[0])[0];
+        if (offers[0][0] > weakest[0] + 2) { sell(g, p, weakest[1]); buy(g, p, offers[0][1]); continue; }
+      }
+    }
+    const rc = rollCost(p);
+    const rollBonus = p.board.some(u => [204, 205, 72, 26].includes(u.id));
+    if (rolls < maxRolls && p.gold >= rc && (p.gold >= rc + cost || (rollBonus && p.gold >= rc)) && (room || !easy)) { roll(g, p); rolls++; continue; }
+    if (p.level < 6 && p.gold >= levelCost(p) && wantLevel(g, p)) { levelUp(g, p); continue; }
+    break;
+  }
+  // con gli oboli avanzati: potere dell'eroe, poi congela il Banco se c'è una terza copia
+  if (canUsePower(p) && fairPowers[p.hero].cost > 0) usePower(g, p);
+  playHand(g, p);
+  if (!easy && p.shop.some(u => [...p.board, ...p.hand].filter(x => x.id === u.id && !x.golden).length >= 2) && !p.frozen) toggleFreeze(g, p);
+}

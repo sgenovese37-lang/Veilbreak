@@ -139,3 +139,11 @@ Mazzo del Carnevale approvato dall'utente (decks.mjs). Poteri finali:
 Scontri da tenere d'occhio: Patto Neon contro Senza Santi 30% (c'era già prima del Carnevale: i muri di Provocazione
 e le cure dei Santi fermano il Neon; un tetto alle cure non cambia nulla); Carnevale forte contro Corte (66%) e Santi (73%),
 debole contro Neon (39%) e Sottocittà (35%). Da rivedere con il terzo set delle quattro fazioni originali.
+
+## La Fiera del Velo (0.1.56, 3 dicembre 2026)
+Simulazione: `node tools/simula_fiera.mjs 400 Normale` (otto computer, ~4 s). Partite di 13 turni in media (da 10 a 20).
+- Rubavita nella Fiera cura 1 punto vita per colpo (con la cura piena le partite non finivano: 36 su 200 arrivavano al turno 40).
+- Danni all'eroe: livello del vincitore + livelli delle creature rimaste, massimo 5 nei turni 1-3, 10 fino al 7, 15 fino al 14, poi senza limite e +2 per turno oltre il 14.
+- Poteri ritoccati: Decreto +1/+1 (era +1/+2, 80% nei primi 4), Sigillo d'Ufficio −2 al costo del livello, Sovraccarico 2 oboli dopo una vittoria, Scatto +2/+2, Scarica 3 danni, Richiamo due rinnovi gratis, Fili 1 obolo.
+- Demoni ritoccati: Neon Succube e Regina Statica potenziano un solo Demone (con tutti i Demoni il tipo finiva primo nel 31% delle partite).
+- Posto medio dei dodici poteri: tra 3,9 e 5,0 (8 è l'ultimo).

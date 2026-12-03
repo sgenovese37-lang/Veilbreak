@@ -23,6 +23,7 @@ import { option, setOption, speed } from "./options.mjs";
 import { tribes, tribeOf } from "./tribes.mjs";
 import { bands } from "./fasce.mjs";
 import { artWindows } from "./finestre.mjs";
+import { fairBand } from "./fiera-dati.mjs";
 import { createBackup, readBackup, restoreBackup, saveBackupFile } from "./backup.mjs";
 import { sound, soundEnabled, setSound, buzz, cardSound, startAmbience, stopAmbience } from "./audio.mjs";
 import { environments, environmentFor } from "./environments.mjs";
@@ -36,6 +37,7 @@ import { weekKey } from "./missions.mjs";
 import { suggestDeck, analyzeDeck, curveLabels } from "./advisor.mjs";
 import { scenes, cast } from "./scene.mjs";
 import { startEmbers } from "./embers.mjs";
+import { setupFiera, renderFairLobby, fairRecord, savedFair } from "./fiera-ui.mjs";
 import { watchWebUpdates, offerApkUpdate, showNewsAfterUpdate, showChangelog, loadChangelog } from "./aggiornamenti.mjs";
 
 const get = id => document.getElementById(id);
@@ -1940,12 +1942,13 @@ function cardFace(c, art, values = {}, { thumb = false, className = "" } = {}) {
   // fascia del tipo (fase 5): copre quella stampata e mostra fazione e tipo, tradotti
   // Venezia Sommersa (id 91-123): il nastro vuoto è sempre nello stesso punto, anche per incantesimi e artefatti
   const venice = c.id >= 91 && c.id <= 123;
-  const band = bands[c.id] ?? (venice ? [63.5, 2.6] : null);
+  const fair = c.id >= 201 && c.id <= 230;   // La Fiera del Velo: fascia vuota sopra il testo
+  const band = bands[c.id] ?? (venice ? [63.5, 2.6] : fair ? fairBand : null);
   if (band && (c.type === "Creatura" || venice)) {
     const tag = element("span", undefined, `type-band${c.id <= 30 ? " wide" : ""}${venice ? " ven" : ""}`);   // la prima serie ha fasce più larghe
     tag.style.top = `${band[0]}%`;
     tag.style.height = `${Math.max(band[1] * 1.35, 3.2)}%`;
-    tag.append(element("b", c.type === "Creatura" ? `${t(c.faction)} • ${tribeLabel(c)}` : `${t(c.faction)} • ${t(c.type)}`));
+    tag.append(element("b", fair ? (c.tribe ? `${t(c.faction)} • ${t(c.tribe)}` : t(c.faction)) : c.type === "Creatura" ? `${t(c.faction)} • ${tribeLabel(c)}` : `${t(c.faction)} • ${t(c.type)}`));
     face.append(tag);
   }
   // Fase 7: gemma della rarità sul medaglione in basso al centro (bianca, verde, blu, viola, arancio con corona)
@@ -1956,7 +1959,7 @@ function cardFace(c, art, values = {}, { thumb = false, className = "" } = {}) {
     gem.title = t(rarity[c.rarity]);
     face.append(gem);
     // contorno dell'illustrazione del colore della rarità; stemma alato in cima alle Leggendarie (approvati il 3 dicembre)
-    const win = artWindows[c.id];
+    const win = artWindows[c.id] ?? art.window;
     const ring = element("i", undefined, "art-ring");
     if (win) Object.assign(ring.style, { left: `${win[0]}%`, top: `${win[1]}%`, right: `${100 - win[2]}%`, height: `${win[3] - win[1]}%` });
     // chiazze del colore della rarità sulla cornice (non sull'illustrazione né sul testo)
@@ -2611,7 +2614,10 @@ function renderExtraModes() {
     return b;
   };
   const run = descentState();
+  const fair = fairRecord(), fairSaved = savedFair();
   box.append(
+    tile("fiera", "candle", "La Fiera del Velo", "Otto campioni, un Banco di creature e combattimenti automatici. Resta l’ultimo in piedi.",
+      fairSaved ? t("In corso: turno {n}", { n: fairSaved.turn }) : fair.best ? t("Miglior piazzamento: {n}°", { n: fair.best }) : t("Novità")),
     tile("descent", "skull", "Discesa nel Velo", "Vittorie di fila contro avversari sempre più forti. Tre sconfitte e finisce.",
       run ? t("In corso: {w} vittorie", { w: run.wins }) : descentBest() ? t("Record: {n} vittorie", { n: descentBest() }) : ""),
     tile("brawl", "moon", "Rissa della settimana", t("Questa settimana: {name}", { name: t(weeklyBrawl().name) }),
@@ -2654,7 +2660,7 @@ function renderProfile() {
   };
   const factionRows = factions.map(f => ({ label: f, img: heroFor(f)?.portrait, ...(lt.byFaction[f] ?? { played: 0, won: 0 }) }));
   const heroRows = Object.entries(lt.byHero).map(([id, r]) => ({ label: heroWithId(id)?.name ?? id, img: heroWithId(id)?.portrait, ...r })).sort((a, b) => b.played - a.played);
-  const kindNames = { normal: "Partite normali", story: "Storia", descent: "Discesa nel Velo", brawl: "Rissa della settimana" };
+  const kindNames = { normal: "Partite normali", story: "Storia", descent: "Discesa nel Velo", brawl: "Rissa della settimana", fiera: "La Fiera del Velo" };
   const kindRows = Object.entries(kindNames).map(([k, label]) => ({ label, ...(lt.byKind[k] ?? { played: 0, won: 0 }) }));
   // carte più giocate
   const top = Object.entries(lt.cards).map(([id, n]) => [Number(id), n]).filter(([id]) => byId.has(id) && id !== essenceShardId).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -2690,12 +2696,19 @@ function renderProfile() {
 
 function openModes(kind) {
   showSection("modes-view");
-  if (kind === "descent") renderDescent(); else renderBrawl();
+  if (kind === "fiera") renderFairLobby(get("modes-view"), () => showSection("match"));
+  else if (kind === "descent") renderDescent(); else renderBrawl();
   firstVisit(kind);
 }
 
 // Presentazione che compare la prima volta che si apre una modalità.
 const introductions = {
+  fiera: { icon: "candle", title: "La Fiera del Velo", lines: [
+    "Otto campioni si sfidano: tu e sette avversari del computer.",
+    "A ogni turno compri creature al Banco con gli oboli e le sistemi nel tuo campo.",
+    "Poi le creature combattono da sole contro un altro campione: chi perde, perde punti vita.",
+    "Tre copie della stessa creatura diventano una versione Ascesa, più forte. Resta l’ultimo in piedi!",
+  ] },
   descent: { icon: "skull", title: "Discesa nel Velo", lines: [
     "Scegli una fazione e affronta una partita dopo l’altra con il suo mazzo.",
     "Dopo ogni vittoria aggiungi al mazzo 1 carta su 3: il mazzo cresce con te.",
@@ -3055,6 +3068,7 @@ if (navigator.webdriver) window.__vb = {
   shards: n => { addShards(n, "prova"); updateWallet(); },
 };
 renderExtraModes();
+setupFiera({ cardFace, sound, buzz, playMusic, updateWallet, speed, back: () => { renderExtraModes(); openModes("fiera"); } });
 showSection("match");
 // Fase 6: dopo un aggiornamento, «Novità di questa versione» (una volta sola, dopo l'introduzione)
 if (introEnabled() && !navigator.webdriver) playIntro({ onEnter: () => { playMusic(musicTheme()); setTimeout(showNewsAfterUpdate, 600); } });

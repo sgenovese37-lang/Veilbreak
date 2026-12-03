@@ -16,6 +16,8 @@ export const achievements = [
   { id: "a-discesa", text: "Arriva a 5 vittorie in una Discesa nel Velo", goal: 5, shards: 300, metric: "descentBest" },
   { id: "a-abisso", text: "Arriva a 10 vittorie in una Discesa nel Velo", goal: 10, shards: 500, packs: 2, metric: "descentBest" },
   { id: "a-rissa", text: "Vinci 5 Risse della settimana", goal: 5, shards: 200, packs: 1, metric: "brawlWins" },
+  { id: "a-fiera", text: "Vinci la Fiera del Velo", goal: 1, shards: 200, packs: 1, metric: "fieraWins" },
+  { id: "a-fiera-4", text: "Arriva tra i primi 4 alla Fiera del Velo 10 volte", goal: 10, shards: 300, metric: "fieraTop4" },
 ];
 
 function life(profile) {
@@ -53,6 +55,7 @@ export function recordAchievements(event, profile = loadProfile()) {
   lt.heroDamage += stats.heroDamage ?? 0;
   lt.spells += stats.spells ?? 0;
   if (event.chapterCleared) lt.chapters++;
+  if (event.kind === "fiera") { lt.fieraWins = (lt.fieraWins ?? 0) + (event.fieraPlace === 1 ? 1 : 0); lt.fieraTop4 = (lt.fieraTop4 ?? 0) + (event.fieraPlace <= 4 ? 1 : 0); }
   if (event.descentWins) lt.descentBest = Math.max(lt.descentBest, event.descentWins);
   saveProfile(profile);
 }

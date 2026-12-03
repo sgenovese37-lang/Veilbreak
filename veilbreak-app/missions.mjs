@@ -15,6 +15,7 @@ const dailyPool = [
   { id: "d-danni", text: "Infliggi 25 danni all’eroe avversario", goal: 25, shards: 50, count: e => e.stats.heroDamage },
   { id: "d-uccisioni", text: "Distruggi 6 creature nemiche", goal: 6, shards: 50, count: e => e.stats.kills },
   { id: "d-poteri", text: "Usa il potere dell’eroe 4 volte", goal: 4, shards: 40, count: e => e.stats.powers },
+  { id: "d-fiera", text: "Gioca una partita alla Fiera del Velo", goal: 1, shards: 50, count: e => e.kind === "fiera" ? 1 : 0 },
   ...factions.map((faction, i) => ({
     id: `d-fazione-${i}`, text: "Vinci una partita con {faction}", vars: { faction }, goal: 1, shards: 60,
     count: e => e.won && e.faction === faction ? 1 : 0,
@@ -29,6 +30,7 @@ const weeklyPool = [
   { id: "w-uccisioni", text: "Distruggi 30 creature nemiche", goal: 30, shards: 150, count: e => e.stats.kills },
   { id: "w-fazioni", text: "Vinci con 3 fazioni diverse", goal: 3, shards: 200, packs: 1, distinct: e => e.won ? e.faction : null },
   { id: "w-danni", text: "Infliggi 120 danni agli eroi avversari", goal: 120, shards: 150, count: e => e.stats.heroDamage },
+  { id: "w-fiera", text: "Arriva tra i primi 4 alla Fiera del Velo 3 volte", goal: 3, shards: 200, packs: 1, count: e => e.kind === "fiera" && e.fieraPlace <= 4 ? 1 : 0 },
 ];
 
 function hash(text) {

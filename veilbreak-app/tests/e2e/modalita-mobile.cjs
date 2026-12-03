@@ -15,7 +15,7 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   await page.click('.mode-faction[data-faction="Sottocittà"]');
   console.log('discesa:', (await page.locator('.descent-status').innerText()).replace(/\n/g, ' · '), '|', await page.locator('.descent-next p').innerText());
   await page.screenshot({ path: shots + 'discesa.png' });
-  await page.click('text=Combatti');
+  await page.click('#modes-view button:text-is("Combatti")');
   await page.click('text=Conferma mano');
   console.log('partita della discesa avviata:', await page.locator('.arena').count() > 0, '| vita avversaria:', await page.locator('.hero-strip.enemy .hero-portrait').getAttribute('aria-label'));
   // abbandona dal menu: torna alla discesa
