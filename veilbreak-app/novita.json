@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-04-c",
+    "data": "4 dicembre 2026",
+    "titolo": "Controllo di tutte le carte: ogni effetto si vede",
+    "voci": [
+      "Ogni carta è stata provata una per una: tutti gli effetti scritti avvengono davvero.",
+      "Corretto: le creature prese al nemico con il Sindaco di Hollow Street, l'Ultima Legge e la Sposa del Canale ora possono attaccare subito, anche se avevano già attaccato nel turno avversario.",
+      "Corretto: l'Arlecchino Spezzato rivelato attaccando ha davvero il secondo attacco della Furia; la Gondola Funebre riporta anche le Leggendarie; la Marionetta di Bronzo conta anche la Marionetta Tarlata.",
+      "Quando un effetto si attiva da solo (Lascito, artefatti, inizio e fine turno, Rubavita, Acqua alta...) la carta che lo causa si illumina e compare un avviso con la sua miniatura e cosa succede.",
+      "I Segreti svelati e le carte rivelate (Telecamera di Sicurezza, Ladro di Volti, Ufficiale Giudiziario) compaiono in grande al centro.",
+      "Attacco e Difesa delle creature diventano verdi se aumentati e rossi se diminuiti; anche l'Attacco mostra +1/−1 quando cambia.",
+      "Mentre scegli il bersaglio, in alto c'è scritto cosa farà la carta o il potere; le creature bloccate o prese in prestito hanno il loro simbolo."
+    ]
+  },
+  {
     "id": "2026-12-04-b",
     "data": "4 dicembre 2026",
     "titolo": "Gli incantesimi della Fiera hanno le loro illustrazioni",

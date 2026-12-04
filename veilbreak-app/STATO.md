@@ -151,6 +151,18 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 - Negozio (`drawShop`): schede In evidenza / Buste / Fazioni / Dorsi, barra in alto con Schegge, scorta e «Apri una busta».
 - Soccorso del Velo: avviso piccolo (in orizzontale a sinistra), spiegato all'utente; si può togliere se lo chiede.
 
+## Quarto set: decisioni dell'utente (4 dicembre) — DA FARE nei prossimi giorni
+- **40 carte** (8 per fazione, comprese le 4 originali e il Carnevale; 3 comuni, 2 non comuni, 1 rara, 1 epica, 1 leggendaria per fazione).
+- **Tutte e 6 le parole chiave nuove**: Guscio, Ritorno, Veleno, Gelo, Scopri, Eco.
+- **Sì ai nuovi tipi di carta Rituale e Luogo.**
+- Carte richieste dall'utente: potenziamenti (+1/+1, +2/+2, +2/+1, +1/+2, +3/+3 a una o a tutte), «Uccidi una creatura», «Distruggi tutti gli artefatti nemici», rimozioni, anti-segreti.
+- Tipi di creatura con identità (Umani aure, Non Morti Ritorno/Lascito, Spettri Velato/pesca, Bestie branco, Costrutti Guscio/artefatti, Demoni potere a costo dell'eroe, Aberrazioni trasformazioni, Annegati Acqua alta), icona del tipo sul tavolo e filtri.
+- Ordine: elenco completo delle carte (nomi, costi, regole) da far approvare → PDF dei prompt delle illustrazioni (volti tutti diversi) → realizzazione (carte, parole chiave, IA, bilanciamento, icone e filtri dei tipi, tutorial, traduzioni, APK, nota del sito).
+
+## Controllo delle carte (4 dicembre, 0.1.60)
+- `tests/effetti.test.mjs`: una prova per ogni carta con un testo (un test fallisce se una carta nuova non ha la sua prova: aggiungerla per il quarto set).
+- Effetti automatici annotati con `fx(g, side, card, text, extra)` in `game.mjs` (lista `g.fx`); in `app.mjs` `showEffects()` li mostra (avviso con miniatura, carta che si illumina, Segreti e carte rivelate in grande).
+
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
 2. ~~Fase 6 · gioco in orizzontale e Venezia Sommersa~~ (fatte il 2 dicembre, vedi sopra). Testo originale: **gioco in orizzontale**: il gioco deve seguire la rotazione automatica del telefono, come i grandi giochi di carte; tutto (partita e menu) impaginato anche in orizzontale. In partita: eroi al centro in alto e in basso, i due campi al centro, mano in basso a ventaglio, Essenza e mazzo ai lati, pulsante «Fine turno» a destra. Togliere il blocco verticale (`android:screenOrientation="portrait"` in `AndroidManifest.xml`) e usare l'orientamento del sensore. Anteprima mostrata all'utente il 26 novembre (prova con un foglio di stile aggiunto, non nel gioco).

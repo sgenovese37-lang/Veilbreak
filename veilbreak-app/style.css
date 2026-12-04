@@ -3103,3 +3103,47 @@ body.in-fair > :not(.fair-screen):not(dialog):not(.update-pop):not(.mode-intro) 
 .fs-orb, .fsc-orb { overflow: hidden; }
 .fs-orb img, .fsc-orb img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .fair-spell-card .fsc-orb { width: 68%; }
+
+/* ---------- 4 dicembre: effetti che si attivano da soli ---------- */
+/* Valori delle creature: verde se migliorati, rosso se peggiorati; l'Attacco che cambia mostra +n/−n */
+.token .att.up, .token .dif.up { color: #fff; background: radial-gradient(circle at 35% 30%, #8df5a0, #17803a); text-shadow: 0 1px 0 #000; }
+.token .att.down { color: #fff; background: radial-gradient(circle at 35% 30%, #ff9b9b, #8a1010); text-shadow: 0 1px 0 #000; }
+.token .att .float { top: -60%; font-size: 1.1rem; }
+.token .att.hit, .token .att.healed { animation: stat-pop .5s ease-out; }
+@keyframes stat-pop { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
+/* creatura presa in prestito: bordo tratteggiato */
+.token.borrowed { outline: 2px dashed rgba(255, 214, 120, .85); outline-offset: 2px; }
+/* la carta che causa l'effetto si illumina */
+.fx-glow { animation: fx-glow 1.5s ease-out; z-index: 15; }
+@keyframes fx-glow {
+  0% { filter: brightness(1); box-shadow: 0 0 0 0 rgba(255, 220, 130, 0); }
+  25% { filter: brightness(1.6); box-shadow: 0 0 1.2rem .5rem rgba(255, 220, 130, .9); }
+  100% { filter: brightness(1); box-shadow: 0 0 0 0 rgba(255, 220, 130, 0); }
+}
+/* avvisi degli effetti: in alto al centro, uno sotto l'altro */
+.fx-stack {
+  /* nella fascia centrale fra i due campi, a sinistra di «Fine turno»: non copre eroi né mano */
+  position: fixed; left: .5rem; top: 50%; transform: translateY(-50%);
+  z-index: 60; display: flex; flex-direction: column; align-items: stretch; gap: .3rem; pointer-events: none;
+  width: min(calc(100vw - 8.5rem), 24rem);
+}
+.fx-note {
+  display: flex; align-items: center; gap: .55rem; width: 100%; padding: .35rem .7rem .35rem .35rem;
+  border-radius: .7rem; background: linear-gradient(90deg, rgba(20, 14, 24, .96), rgba(36, 26, 40, .92));
+  border: 1px solid rgba(214, 170, 92, .75); box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .6);
+  color: #f3e6cc; animation: fx-in .3s ease-out; transition: opacity .35s, transform .35s;
+}
+.fx-note.enemy { border-color: rgba(230, 90, 90, .8); }
+.fx-note.mine { border-color: rgba(120, 220, 150, .8); }
+.fx-note.secret { background: linear-gradient(90deg, rgba(50, 16, 60, .97), rgba(30, 14, 40, .95)); }
+.fx-note img { width: 2.4rem; height: 3.3rem; object-fit: cover; object-position: 50% 25%; border-radius: .35rem; flex: none; }
+.fx-note span { display: flex; flex-direction: column; min-width: 0; }
+.fx-note b { font-size: .82rem; color: #ffd98a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-note small { font-size: .8rem; line-height: 1.2; }
+.fx-note.leaving { opacity: 0; transform: translateY(-.4rem); }
+@keyframes fx-in { from { opacity: 0; transform: translateY(-.6rem) scale(.95); } to { opacity: 1; transform: none; } }
+@media (orientation: landscape) and (max-height: 600px) {
+  .fx-stack { left: calc(env(safe-area-inset-left, 0px) + 1rem); width: min(36vw, 20rem); }
+  .fx-note img { width: 2rem; height: 2.7rem; }
+}
+.energy-save .fx-glow, .energy-save .fx-note { animation: none; }

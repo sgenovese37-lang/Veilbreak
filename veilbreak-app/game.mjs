@@ -30,6 +30,8 @@ const optionalTarget = new Set([1, 110, 116, 118]);
 export const masked = new Set([93, 100, 105]);   // Maschera: entrano travestite da Maschera 1/1
 export const puppetId = 122, maskId = 123, dogaressaId = 121, questId = 114;
 export const questGoal = 6;
+// Marionette: la pedina 1/1 e la Marionetta Tarlata (per la Marionetta di Bronzo)
+const puppets = new Set([122, 96]);
 export const maxTide = 10;
 // Acqua alta: sale di 1 per ogni creatura morta (di chiunque), alcune carte la consumano
 export function addTide(p, n) { p.tide = Math.max(0, Math.min(maxTide, (p.tide ?? 0) + n)); }
@@ -154,6 +156,14 @@ export function note(g, text) {
   g.log.push(text);
 }
 
+// 4 dicembre: effetti che si attivano da soli (Lascito, Segreti, artefatti, inizio e fine turno...).
+// L'interfaccia li mostra sul tavolo: la carta che li causa si illumina e compare un avviso con cosa succede.
+// kind: "secret" (Segreto svelato, carta in grande), "reveal" (carta mostrata: show = id della carta).
+export function fx(g, side, card, text, extra = {}) {
+  (g.fx ??= []).push({ side, card, text, ...extra });
+  note(g, `${byId.get(card)?.name ?? ""}: ${text}`);
+}
+
 export function mulligan(g, indexes) {
   if (g.phase !== "mulligan") return false;
   const p = g.players[g.active];
@@ -204,10 +214,14 @@ function summon(g, side, card) {
 function reveal(g, side, unit) {
   if (!unit.masked) return;
   unit.masked = false;
-  note(g, t("La Maschera cade: è {card}!", { card: cardOf(unit).name }));
+  fx(g, side, unit.card, t("La Maschera cade: è {card}!", { card: cardOf(unit).name }), { uid: unit.uid });
   if (unit.card === 100 && !unit.silenced) {
     const foes = g.players[rival(side)].board;
-    if (foes.length) foes[Math.floor(g.random() * foes.length)].damage += 2;
+    if (foes.length) {
+      const hit = foes[Math.floor(g.random() * foes.length)];
+      hit.damage += 2;
+      fx(g, side, 100, t("2 danni a {card}.", { card: cardOf(hit).name }), { uid: unit.uid });
+    }
   }
 }
 
@@ -227,10 +241,10 @@ function damageHero(g, side, value, credited = true) {
   if (value <= 0) return;
   if (credited) g.stats[rival(side)].heroDamage += Math.min(value, p.life);
   p.life = Math.max(0, p.life - value);
-  for (const unit of p.board) if (unit.card === 76 && !unit.silenced) unit.atkBonus = (unit.atkBonus ?? 0) + 1;
+  for (const unit of p.board) if (unit.card === 76 && !unit.silenced) { unit.atkBonus = (unit.atkBonus ?? 0) + 1; fx(g, side, 76, t("+1 Attacco."), { uid: unit.uid }); }
   if (takeSecret(p, 39)) {
     draw(p, 2, g);
-    note(g, t("Testimone Finale si attiva."));
+    fx(g, side, 39, t("Segreto svelato: pesca 2 carte."), { kind: "secret" });
   }
 }
 
@@ -241,7 +255,7 @@ function settle(g) {
     // Martire della Cattedrale: ogni volta che subisce danni cura 1 punto vita al suo eroe
     for (const [side, p] of g.players.entries()) for (const unit of p.board) {
       if (unit.card !== 80) continue;
-      if (!unit.silenced && unit.damage > (unit.seenDamage ?? 0)) heal(p, 1);
+      if (!unit.silenced && unit.damage > (unit.seenDamage ?? 0)) { heal(p, 1); fx(g, side, 80, t("Cura 1 punto vita al suo eroe."), { uid: unit.uid }); }
       unit.seenDamage = unit.damage;
     }
     // una Maschera ferita si rivela: da lì valgono Attacco e Difesa veri
@@ -253,22 +267,24 @@ function settle(g) {
       p.board = p.board.filter(other => other.uid !== unit.uid);
       deadIds.add(unit.uid);
       if (unit.card) g.stats[rival(side)].kills++;
-      if (!unit.silenced && unit.card === 31) draw(p, 3, g);
-      if (!unit.silenced && unit.card === 45) p.life = Math.max(p.life, p.maxLife);
+      if (!unit.silenced && unit.card === 31) { draw(p, 3, g); fx(g, side, 31, t("Muore: pesca 3 carte.")); }
+      if (!unit.silenced && unit.card === 45) { p.life = Math.max(p.life, p.maxLife); fx(g, side, 45, t("Muore: il suo eroe è curato completamente.")); }
       // cimitero: le creature morte tornano al loro proprietario (anche se erano prese in controllo)
       const owner = unit.borrowed ?? side;
       if (unit.card) (g.players[owner].graveyard ??= []).push(unit.card);
-      for (const id of g.players[rival(side)].artifacts) if (id === 65) heal(g.players[rival(side)], 2);
+      for (const id of g.players[rival(side)].artifacts) if (id === 65) { heal(g.players[rival(side)], 2); fx(g, rival(side), 65, t("Una creatura nemica è morta: cura 2 punti vita.")); }
       if (!unit.silenced) lascito(g, side, unit.card);
       // Carnevale: Acqua alta per tutti, conta delle morti, Marionette, Campanile, Maschere cadute
       g.deaths = (g.deaths ?? 0) + 1;
       for (const player of g.players) addTide(player, 1);
       if (masked.has(unit.card)) (g.players[owner].deadMasked ??= []).push(unit.card);
-      if (unit.card === puppetId) for (const bronze of p.board) if (bronze.card === 112 && !bronze.silenced && !bronze.masked) bronze.bonus = (bronze.bonus ?? 0) + 1;
-      for (const id of g.players[rival(side)].artifacts) if (id === 117) damageHero(g, side, 1);
+      if (puppets.has(unit.card)) for (const bronze of p.board) if (bronze.card === 112 && !bronze.silenced && !bronze.masked) { bronze.bonus = (bronze.bonus ?? 0) + 1; fx(g, side, 112, t("Una Marionetta è morta: +1/+1."), { uid: bronze.uid }); }
+      for (const id of g.players[rival(side)].artifacts) if (id === 117) { damageHero(g, side, 1); fx(g, rival(side), 117, t("Una creatura nemica è morta: 1 danno all’eroe nemico.")); }
       // Burattinaio di Rialto: morto lui, le sue Marionette passano all'avversario
-      if (unit.card === 107 && !unit.silenced) for (const puppet of [...p.board]) {
-        if (puppet.master === unit.uid && transfer(g, side, rival(side), puppet, false)) puppet.borrowed = null;
+      if (unit.card === 107 && !unit.silenced) {
+        let moved = 0;
+        for (const puppet of [...p.board]) if (puppet.master === unit.uid && transfer(g, side, rival(side), puppet, false)) { puppet.borrowed = null; moved++; }
+        if (moved) fx(g, side, 107, t("È morto: le sue Marionette passano all’avversario."));
       }
     }
   } while (dead.length);
@@ -283,6 +299,8 @@ function settle(g) {
 // Lascito: effetto quando la creatura muore
 function lascito(g, side, id) {
   const p = g.players[side];
+  const said = { 61: "Lascito: pesca 1 carta.", 62: "Lascito: evoca un Passerotto.", 77: "Lascito: cura 3 punti vita al suo eroe.", 82: "Lascito: evoca un’Infermiera Stanca.", 96: "Lascito: evoca una Marionetta.", 104: "Lascito: +2 Acqua alta." }[id];
+  if (said) fx(g, side, id, t(said));
   if (id === 61) draw(p, 1, g);
   if (id === 62) summon(g, side, 8);
   if (id === 77) heal(p, 3);
@@ -386,7 +404,7 @@ export function useHeroPower(g, target) {
   if (power.selfDamage) damageHero(g, side, power.selfDamage, false);
   if (power.draw) draw(p, power.draw, g);
   if (power.transform && unit) {   // trasforma la creatura in una pedina (es. Marionetta 1/1)
-    Object.assign(unit, { card: power.transform, damage: 0, bonus: 0, atkBonus: 0, healthBonus: 0, powerAttack: 0, weakened: 0, silenced: false, veiled: false });
+    Object.assign(unit, { card: power.transform, damage: 0, bonus: 0, atkBonus: 0, healthBonus: 0, powerAttack: 0, weakened: 0, silenced: false, veiled: false, masked: false, taunt: false, fury: false, size: undefined });
   }
   note(g, t("{hero} usa {power}.", { hero: hero.name, power: t(power.name) }));
   if (hero.power.evolve && !power.evolved && p.powerUses >= hero.power.evolve.after) note(g, t("Il potere di {hero} si evolve!", { hero: hero.name }));
@@ -422,6 +440,9 @@ function transfer(g, from, to, unit, haste) {
   p.board = p.board.filter(other => other.uid !== unit.uid);
   unit.borrowed ??= from;
   unit.haste = haste;
+  // 4 dicembre: chi la prende può usarla subito (prima restava «stanca» se aveva già attaccato nel turno del proprietario)
+  unit.attacked = false;
+  unit.attacks = 0;
   g.players[to].board.push(unit);
   return true;
 }
@@ -439,7 +460,7 @@ function resolve(g, side, id, target) {
     case 1: if (unit && !transfer(g, opponent, side, unit, true)) note(g, t("Campo pieno: la creatura resta all’avversario.")); break;
     case 3: heal(p, 4); break;
     case 5: draw(p, 1, g); break;
-    case 7: note(g, enemy.deck.length ? t("Carta rivelata: {card}.", { card: byId.get(enemy.deck[0]).name }) : t("Il mazzo avversario è vuoto.")); break;
+    case 7: if (enemy.deck.length) fx(g, side, 7, t("Carta rivelata: {card}.", { card: byId.get(enemy.deck[0]).name }), { kind: "reveal", show: enemy.deck[0] }); else fx(g, side, 7, t("Il mazzo avversario è vuoto.")); break;
     case 9:
     case 55: unit.damage += 2; break;
     case 12: unit.silenced = true; unit.damage += 2; break;
@@ -451,7 +472,7 @@ function resolve(g, side, id, target) {
       break;
     case 17:
       unit.damage += 4;
-      if (settle(g).has(unit.uid)) p.essence += 2;
+      if (settle(g).has(unit.uid)) { p.essence += 2; fx(g, side, 17, t("La creatura è morta: +2 Essenza in questo turno.")); }
       break;
     case 19: for (const other of enemy.board) other.weakened += 3; break;
     case 21: summon(g, side, 0); summon(g, side, 0); break;
@@ -473,8 +494,8 @@ function resolve(g, side, id, target) {
     case 63: unit.stunned = true; break;
     case 64: {
       const relics = enemy.artifacts.map(a => byId.get(a)).sort((x, y) => y.cost - x.cost);
-      if (relics.length) { enemy.artifacts.splice(enemy.artifacts.indexOf(relics[0].id), 1); note(g, t("Artefatto distrutto: {card}.", { card: relics[0].name })); }
-      else { const self = p.board.at(-1); if (self?.card === 64) self.bonus = (self.bonus ?? 0) + 1; }
+      if (relics.length) { enemy.artifacts.splice(enemy.artifacts.indexOf(relics[0].id), 1); fx(g, side, 64, t("Artefatto distrutto: {card}.", { card: relics[0].name }), { kind: "reveal", show: relics[0].id }); }
+      else { const self = p.board.at(-1); if (self?.card === 64) { self.bonus = (self.bonus ?? 0) + 1; fx(g, side, 64, t("Nessun artefatto nemico: ottiene +1/+1."), { uid: self.uid }); } }
       break;
     }
     case 66: bounce(g, target.side, unit); break;
@@ -483,7 +504,7 @@ function resolve(g, side, id, target) {
     case 70: unit.damage += 2; damageHero(g, opponent, 1); break;
     case 71: p.discount += 2; break;
     case 74: summon(g, side, unit.card); break;
-    case 75: damageHero(g, opponent, Math.min(5, g.stats[side].spells)); break;
+    case 75: { const n = Math.min(5, g.stats[side].spells); damageHero(g, opponent, n); fx(g, side, 75, n ? t("{damage} all’eroe nemico (un danno per incantesimo lanciato).", { damage: damageText(n) }) : t("Nessun incantesimo lanciato finora: nessun danno.")); break; }
     case 78: draw(p, 2, g); break;
     case 81: { const last = deadCommon(p).at(-1); if (last) summon(g, side, last); break; }
     case 83: {
@@ -496,9 +517,15 @@ function resolve(g, side, id, target) {
     case 91: addTide(p, 1); break;
     case 95: unit.damage += 2; break;
     case 97: p.maskDiscount = (p.maskDiscount ?? 0) + 1; break;
-    case 101: { const self = p.board.at(-1); if (self?.card === 101 && spendTide(p, 2)) { self.bonus = (self.bonus ?? 0) + 1; self.taunt = true; } break; }
+    case 101: { const self = p.board.at(-1); if (self?.card !== 101) break;
+      if (spendTide(p, 2)) { self.bonus = (self.bonus ?? 0) + 1; self.taunt = true; fx(g, side, 101, t("Consuma 2 Acqua alta: +1/+1 e Provocazione."), { uid: self.uid }); }
+      else fx(g, side, 101, t("Acqua alta insufficiente: nessun effetto in più."), { uid: self.uid });
+      break; }
     case 102: {
+      // una Maschera scambia i suoi valori veri (si vedranno quando si rivela)
+      const hidden = unit.masked; unit.masked = false;
       const s = stats(g, target.side, unit);
+      unit.masked = hidden;
       Object.assign(unit, { size: [Math.max(0, s.health), Math.max(1, s.attack)], damage: 0, bonus: 0, atkBonus: 0, healthBonus: 0, weakened: 0, powerAttack: 0 });
       unit.guard = [0, 0];
       draw(p, 1, g);
@@ -507,15 +534,17 @@ function resolve(g, side, id, target) {
     case 103: unit.stunned = true; break;
     case 106: addTide(p, 3); draw(p, 1, g); break;
     case 107: { const master = p.board.at(-1); for (let i = 0; i < 2; i++) { const puppet = summon(g, side, puppetId); if (puppet && master?.card === 107) puppet.master = master.uid; } break; }
-    case 108: { const last = g.lastPlayed?.[opponent]; if (last && byId.get(last)) { if (p.hand.length < rules.handLimit) p.hand.push(last); note(g, t("{name} ruba il volto di {card}.", { name: p.name, card: byId.get(last).name })); } break; }
+    case 108: { const last = g.lastPlayed?.[opponent]; if (last && byId.get(last)) { if (p.hand.length < rules.handLimit) p.hand.push(last); fx(g, side, 108, t("{name} ruba il volto di {card}.", { name: p.name, card: byId.get(last).name }), { kind: "reveal", show: last }); } else fx(g, side, 108, t("L’avversario non ha ancora giocato carte: nessun effetto.")); break; }
     case 109: {
-      const last = deadCommon(p).at(-1);
-      if (last && spendTide(p, 3)) { const copy = summon(g, side, last); if (copy) { copy.size = [2, 2]; copy.masked = false; } }
+      const last = (p.graveyard ?? []).at(-1);   // anche una Leggendaria: torna come copia 2/2
+      if (!last) { fx(g, side, 109, t("Nessuna creatura alleata è morta: nessun effetto.")); break; }
+      if (spendTide(p, 3)) { const copy = summon(g, side, last); if (copy) { copy.size = [2, 2]; copy.masked = false; fx(g, side, 109, t("Consuma 3 Acqua alta: torna {card} come 2/2.", { card: byId.get(last).name }), { uid: copy.uid }); } }
+      else fx(g, side, 109, t("Acqua alta insufficiente: nessun effetto in più."));
       break;
     }
     case 110: if (unit) { unit.silenced = true; unit.veiled = false; unit.masked = false; } break;
     case 114: (p.quests ??= []).push({ id: questId, progress: 0, goal: questGoal }); break;
-    case 115: hitAll(enemy, 3); if (spendTide(p, 6)) damageHero(g, opponent, 3); break;
+    case 115: hitAll(enemy, 3); if (spendTide(p, 6)) { damageHero(g, opponent, 3); fx(g, side, 115, t("Consuma 6 Acqua alta: 3 danni anche all’eroe nemico.")); } break;
     case 116: if (unit && transfer(g, opponent, side, unit, false)) { unit.borrowed = null; unit.entered = g.round; } break;
     case 118: if (unit && transfer(g, opponent, side, unit, true)) unit.bride = g.round + 2; break;
     case 119: {
@@ -531,6 +560,7 @@ function resolve(g, side, id, target) {
       if (lost.has(105)) self.fury = true;
       if (lost.has(93)) self.bonus = (self.bonus ?? 0) + 1;
       if (lost.has(100) && enemy.board.length) enemy.board[Math.floor(g.random() * enemy.board.length)].damage += 2;
+      if (lost.size) fx(g, side, dogaressaId, t("Ottiene le abilità delle Maschere cadute."), { uid: self.uid });
       break;
     }
   }
@@ -593,13 +623,14 @@ export function play(g, index, target) {
     tally.played[c.id] = (tally.played[c.id] ?? 0) + 1;
     if (c.type === "Incantesimo" && !isPact(c)) p.discount = 0;
     // Spirito nel Cavo: +1 Attacco a ogni incantesimo
-    if (c.type === "Incantesimo") for (const u of p.board) if (u.card === 72 && !u.silenced) u.atkBonus = (u.atkBonus ?? 0) + 1;
+    if (c.type === "Incantesimo") for (const u of p.board) if (u.card === 72 && !u.silenced) { u.atkBonus = (u.atkBonus ?? 0) + 1; fx(g, side, 72, t("+1 Attacco."), { uid: u.uid }); }
   } else tally.cards--;
   if (c.id !== essenceShardId) (g.lastPlayed ??= [null, null])[side] = c.id;
   if (c.type === "Creatura" && masked.has(c.id)) {
     p.maskDiscount = 0;
-    for (const quest of p.quests ?? []) if (quest.progress < quest.goal && ++quest.progress >= quest.goal) {
-      note(g, t("Missione compiuta: {name} riceve {card}!", { name: p.name, card: byId.get(dogaressaId).name }));
+    for (const quest of p.quests ?? []) if (quest.progress < quest.goal && ++quest.progress < quest.goal) fx(g, side, questId, t("Missione {n}/{max}", { n: quest.progress, max: quest.goal }));
+    else if (quest.progress >= quest.goal && !quest.done) {
+      fx(g, side, questId, t("Missione compiuta: {name} riceve {card}!", { name: p.name, card: byId.get(dogaressaId).name }), { kind: "reveal", show: dogaressaId });
       if (p.hand.length < rules.handLimit) p.hand.push(dogaressaId); else p.discard.push(dogaressaId);
       quest.done = true;
     }
@@ -614,12 +645,12 @@ export function play(g, index, target) {
     takeSecret(enemy, 113);
     const copy = summon(g, rival(side), c.id);
     if (copy) { copy.size = [1, 1]; copy.masked = false; }
-    note(g, t("Specchio di Murano si attiva."));
+    fx(g, rival(side), 113, t("Segreto svelato: copia 1/1 di {card}.", { card: c.name }), { kind: "secret" });
   }
   if (unit && enemy.secrets.includes(50)) {
     takeSecret(enemy, 50);
     unit.damage += 3;
-    note(g, t("Imboscata si attiva."));
+    fx(g, rival(side), 50, t("Segreto svelato: 3 danni a {card}.", { card: c.name }), { kind: "secret" });
   }
   settle(g);
   return true;
@@ -650,22 +681,22 @@ export function attack(g, uid, target) {
   const side = g.active;
   const p = g.players[side];
   const unit = p.board.find(other => other.uid === uid);
+  unit.veiled = false;   // attaccando, una creatura Velata si rivela
+  reveal(g, side, unit);   // e una Maschera cade (prima di contare gli attacchi: l'Arlecchino rivelato ha Furia)
   unit.attacks = (unit.attacks ?? 0) + 1;
   unit.attacked = unit.attacks >= maxAttacks(unit);
-  unit.veiled = false;   // attaccando, una creatura Velata si rivela
-  reveal(g, side, unit);   // e una Maschera cade
-  if (unit.card === 111 && !unit.silenced) addTide(p, 1);   // Murena del Rio
+  if (unit.card === 111 && !unit.silenced) { addTide(p, 1); fx(g, side, 111, t("+1 Acqua alta."), { uid: unit.uid }); }   // Murena del Rio
   const foe = g.players[target.side];
   // Trappola a Ganascia: 2 danni all'attaccante prima del combattimento
   if (takeSecret(foe, 87)) {
     unit.damage += 2;
-    note(g, t("Trappola a Ganascia si attiva."));
+    fx(g, target.side, 87, t("Segreto svelato: 2 danni a {card}.", { card: cardOf(unit).name }), { kind: "secret" });
     if (settle(g).has(unit.uid)) return true;
   }
   // Firewall Infernale: distrugge chi attacca l'eroe
   if (target.uid === null && takeSecret(foe, 73)) {
     unit.damage = Infinity;
-    note(g, t("Firewall Infernale si attiva."));
+    fx(g, target.side, 73, t("Segreto svelato: {card} è distrutta.", { card: cardOf(unit).name }), { kind: "secret" });
     settle(g);
     return true;
   }
@@ -675,16 +706,16 @@ export function attack(g, uid, target) {
     const retaliation = stats(g, target.side, defender).attack;
     defender.damage += power;
     unit.damage += retaliation;
-    if (hasLifesteal(unit)) lifesteal(g, side, power);
-    if (hasLifesteal(defender)) lifesteal(g, target.side, retaliation);
+    if (hasLifesteal(unit) && power > 0) { lifesteal(g, side, power); fx(g, side, unit.card, t("Rubavita: cura {n} punti vita.", { n: power }), { uid: unit.uid }); }
+    if (hasLifesteal(defender) && retaliation > 0) { lifesteal(g, target.side, retaliation); fx(g, target.side, defender.card, t("Rubavita: cura {n} punti vita.", { n: retaliation }), { uid: defender.uid }); }
     note(g, t("{card} attacca {target}.", { card: cardOf(unit).name, target: cardOf(defender).name }));
     const died = settle(g);
-    if (died.has(defender.uid) && unit.card === 56 && !unit.silenced) draw(p, 1, g);
-    if (died.has(defender.uid) && unit.card === 86 && !unit.silenced && !died.has(unit.uid)) unit.bonus = (unit.bonus ?? 0) + 1;
+    if (died.has(defender.uid) && unit.card === 56 && !unit.silenced) { draw(p, 1, g); fx(g, side, 56, t("Ha ucciso una creatura: pesca 1 carta.")); }
+    if (died.has(defender.uid) && unit.card === 86 && !unit.silenced && !died.has(unit.uid)) { unit.bonus = (unit.bonus ?? 0) + 1; fx(g, side, 86, t("Ha ucciso una creatura: +1/+1."), { uid: unit.uid }); }
   } else {
     damageHero(g, target.side, power);
-    if (hasLifesteal(unit)) lifesteal(g, side, power);
-    if (!unit.silenced && unit.card === 18) discard(g.players[target.side], g);
+    if (hasLifesteal(unit) && power > 0) { lifesteal(g, side, power); fx(g, side, unit.card, t("Rubavita: cura {n} punti vita.", { n: power }), { uid: unit.uid }); }
+    if (!unit.silenced && unit.card === 18 && g.players[target.side].hand.length) { discard(g.players[target.side], g); fx(g, side, 18, t("L’avversario scarta 1 carta a caso."), { uid: unit.uid }); }
     note(g, t("{card} infligge {damage} all’eroe.", { card: cardOf(unit).name, damage: damageText(power) }));
     settle(g);
   }
@@ -728,7 +759,8 @@ function startTurn(g, side) {
   for (const unit of p.board) {
     unit.attacked = false;
     unit.attacks = 0;
-    if (unit.stunned) { unit.attacked = true; unit.stunned = false; }   // Timbro del Vincolo
+    if (unit.stunned) { unit.attacked = true; unit.stunned = false; unit.held = true; }   // Timbro del Vincolo: bloccata per questo turno
+    else unit.held = false;
   }
   (g.turnStarts ??= []).push(g.log.length);
   note(g, t("Turno di {name}.", { name: p.name }));
@@ -742,9 +774,9 @@ function startTurn(g, side) {
   if (p.life === 0) { settle(g); return; }
   rescue(g, side);
   for (const id of p.artifacts) {
-    if (id === 14) draw(p, 1, g);
-    if (id === 36) heal(p, 2);
-    if (id === 98) addTide(p, 1);   // Lumini sull'Acqua
+    if (id === 14) { draw(p, 1, g); fx(g, side, 14, t("Inizio del turno: pesca 1 carta.")); }
+    if (id === 36) { heal(p, 2); fx(g, side, 36, t("Inizio del turno: cura 2 punti vita.")); }
+    if (id === 98) { addTide(p, 1); fx(g, side, 98, t("Inizio del turno: +1 Acqua alta.")); }   // Lumini sull'Acqua
   }
   settle(g);
 }
@@ -754,31 +786,32 @@ export function endTurn(g) {
   const side = g.active;
   const opponent = rival(side);
   const p = g.players[side];
-  for (const id of p.artifacts) if (id === 6) hitAll(g.players[opponent], 1);
+  for (const id of p.artifacts) if (id === 6 && g.players[opponent].board.length) { hitAll(g.players[opponent], 1); fx(g, side, 6, t("Fine del turno: 1 danno a tutte le creature nemiche.")); }
   for (const unit of [...p.board]) {
     if (unit.silenced) continue;
-    if (unit.card === 28) damageHero(g, opponent, 1);
-    if (unit.card === 32) heal(p, 2);
-    if (unit.card === 88) summon(g, side, 60);   // Madre della Muffa
+    if (unit.card === 28) { damageHero(g, opponent, 1); fx(g, side, 28, t("Fine del turno: 1 danno all’eroe nemico."), { uid: unit.uid }); }
+    if (unit.card === 32) { heal(p, 2); fx(g, side, 32, t("Fine del turno: cura 2 punti vita al suo eroe."), { uid: unit.uid }); }
+    if (unit.card === 88 && summon(g, side, 60)) fx(g, side, 88, t("Fine del turno: evoca un Frammento di Veil."), { uid: unit.uid });   // Madre della Muffa
   }
   // Confessionale Infestato: cura 3 punti vita alla creatura alleata più ferita
   for (const id of p.artifacts) if (id === 79) {
     const hurt = p.board.filter(u => u.damage > 0).sort((x, y) => y.damage - x.damage)[0];
-    if (hurt) hurt.damage = Math.max(0, hurt.damage - 3);
+    if (hurt) { hurt.damage = Math.max(0, hurt.damage - 3); fx(g, side, 79, t("Fine del turno: cura 3 punti vita a {card}.", { card: cardOf(hurt).name }), { uid: hurt.uid }); }
   }
   for (const [owner, player] of g.players.entries()) {
-    for (const id of player.artifacts) if (id === 25) damageHero(g, rival(owner), 1);
+    for (const id of player.artifacts) if (id === 25) { damageHero(g, rival(owner), 1); fx(g, owner, 25, t("Fine del turno: 1 danno all’eroe nemico.")); }
   }
   settle(g);
   for (const [owner, player] of g.players.entries()) {
     for (const unit of [...player.board]) {
       unit.weakened = 0;
       unit.powerAttack = 0;
+      if (owner === side) unit.held = false;
       if (unit.borrowed === null) continue;
       // La Sposa del Canale: la creatura resta fino alla fine del prossimo turno di chi l'ha presa, poi per sempre
       if (unit.bride !== undefined) {
         unit.haste = false;
-        if (g.round >= unit.bride) { unit.borrowed = null; unit.bride = undefined; note(g, t("{card} resta per sempre con {name}.", { card: cardOf(unit).name, name: player.name })); }
+        if (g.round >= unit.bride) { unit.borrowed = null; unit.bride = undefined; fx(g, owner, 118, t("{card} resta per sempre con {name}.", { card: cardOf(unit).name, name: player.name }), { uid: unit.uid }); }
         continue;
       }
       const original = unit.borrowed;
@@ -786,7 +819,7 @@ export function endTurn(g) {
       unit.haste = false;
       if (owner !== original) {
         player.board = player.board.filter(other => other.uid !== unit.uid);
-        if (!boardFull(g.players[original])) g.players[original].board.push(unit);
+        if (!boardFull(g.players[original])) { g.players[original].board.push(unit); fx(g, original, unit.card, t("Torna dal suo proprietario."), { uid: unit.uid }); }
       }
     }
   }

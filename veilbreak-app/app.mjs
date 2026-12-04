@@ -1203,6 +1203,19 @@ document.addEventListener("pointermove", e => {
 }, { passive: true });
 window.addEventListener("resize", () => { if (aim.from) syncAim(); });
 
+// Mentre si sceglie il bersaglio: cosa farà la carta o il potere (prima diceva solo «Scegli un bersaglio»)
+function targetHint() {
+  if (selected?.kind === "play") {
+    const c = byId.get(game.players[game.active].hand[selected.index]);
+    if (c) return `${c.name}: ${t(c.text)} · ${t("scegli il bersaglio")}`;
+  }
+  if (selected?.kind === "power") {
+    const power = currentPower(game.players[game.active]);
+    if (power) return `${t(power.name)}: ${t(power.evolved ? power.evolvedText ?? power.text : power.text)} · ${t("scegli il bersaglio")}`;
+  }
+  return t("Scegli un bersaglio");
+}
+
 function selectedTargets() {
   if (selected?.kind === "play") return playTargets(game, game.players[game.active].hand[selected.index]);
   if (selected?.kind === "attack") {
@@ -1537,7 +1550,8 @@ const mechanicSymbols = {
   legacy: ["skull", "Lascito"], battlecry: ["horn", "Urlo di battaglia"], pact: ["drop", "Patto"],
   lifesteal: ["heart", "Rubavita"], trade: ["cards", "Scambio"],
   masked: ["mask", "Maschera"], tide: ["wave", "Acqua alta"], quest: ["scroll", "Missione"],
-  stunned: ["chain", "Bloccata"], silenced: ["mute", "Silenziata"],
+  stunned: ["chain", "Bloccata: non può attaccare in questo turno"], silenced: ["mute", "Silenziata"],
+  borrowed: ["roll", "Presa in prestito: torna dal suo proprietario"],
 };
 function symbolBadge(kind, extra) {
   const [name, label] = mechanicSymbols[kind];
@@ -1741,6 +1755,7 @@ function permanents(p, own) {
   for (const id of p.artifacts) {
     const c = byId.get(id);
     const card = button(undefined, () => showCard(c), "perm relic");
+    card.dataset.card = id;
     attachPeek(card, c);
     card.setAttribute("aria-label", t("Artefatto: {card}", { card: c.name }));
     const art = illustrationFor(id);
@@ -1752,6 +1767,7 @@ function permanents(p, own) {
   p.secrets.forEach(id => {
     const c = byId.get(id);
     const card = own ? button(undefined, () => showCard(c), "perm secret mine") : element("span", undefined, "perm secret");
+    card.dataset.card = id;
     if (own) attachPeek(card, c);
     card.setAttribute("aria-label", own ? t("Segreto: {card}", { card: c.name }) : t("Segreto nascosto"));
     const img = element("img"); img.alt = "";
@@ -1856,10 +1872,17 @@ function token(side, unit, own, allow) {
   if (kw.fury) badges.append(symbolBadge("fury", Math.max(0, maxAttacks(unit) - (unit.attacks ?? 0))));
   if (kw.legacy) badges.append(symbolBadge("legacy"));
   if (kw.lifesteal && !unit.silenced) badges.append(symbolBadge("lifesteal"));
-  if (unit.stunned) badges.append(symbolBadge("stunned"));
+  if (unit.stunned || unit.held) badges.append(symbolBadge("stunned"));
+  // presa in prestito: torna al proprietario alla fine del turno (la Sposa del Canale alla fine del prossimo)
+  if (unit.borrowed !== null && unit.borrowed !== undefined) { badges.append(symbolBadge("borrowed")); tok.classList.add("borrowed"); }
   if (unit.silenced && unit.card) badges.append(symbolBadge("silenced"));
   if (badges.childElementCount) tok.append(badges);
-  tok.append(element("span", current.attack, "att"), element("span", current.health, `dif${current.health < current.maxHealth ? " wounded" : ""}`));
+  // 4 dicembre: valori verdi se migliorati, rossi se peggiorati rispetto alla carta; anche l'Attacco mostra +n/−n quando cambia
+  const base = hidden ? [1, 1] : unit.masked ? [1, 1] : unit.size ?? [c.attack, c.health];
+  const attEl = element("span", current.attack, `att${current.attack > base[0] ? " up" : current.attack < base[0] ? " down" : ""}`);
+  const difEl = element("span", current.health, `dif${current.health < current.maxHealth ? " wounded" : current.maxHealth > base[1] ? " up" : ""}`);
+  tok.append(attEl, difEl);
+  track(`${unit.uid}-att`, current.attack, attEl);
   tok.dataset.card = unit.card;
   if (track(unit.uid, current.health, tok, unit.card ? c : null)) {
     tok.classList.add("summoned");
@@ -2067,6 +2090,49 @@ function fadeDestroyed(before) {
   if (died && !voiced) sound("death");
 }
 
+// ---------- 4 dicembre: effetti che si attivano da soli ----------
+// Il motore annota in game.fx ogni effetto automatico (Lascito, Segreti, artefatti, inizio e fine turno...).
+// Qui ognuno diventa un avviso con la miniatura della carta che lo causa, che intanto si illumina sul tavolo;
+// i Segreti svelati e le carte rivelate compaiono in grande al centro.
+let fxSeen = 0;
+let fxChain = Promise.resolve();
+function showEffects() {
+  const list = game?.fx ?? [];
+  if (list.length < fxSeen) fxSeen = 0;   // nuova partita
+  const fresh = list.slice(fxSeen);
+  fxSeen = list.length;
+  fresh.forEach((e, i) => setTimeout(() => effectNote(e), i * 420 * speed()));
+}
+function effectNote(e) {
+  const c = byId.get(e.card);
+  const mine = mode !== "cpu" ? e.side === game.active : e.side === 0;
+  // la sorgente si illumina: creatura (uid), artefatto o segreto accanto all'eroe, altrimenti il ritratto dell'eroe
+  const source = (e.uid !== undefined && document.querySelector(`.token[data-uid="${e.uid}"]`))
+    || document.querySelector(`.hero-strip .perm[data-card="${e.card}"]`)
+    || document.querySelector(`.hero-portrait[data-side="${e.side}"]`);
+  source?.classList.remove("fx-glow"); void source?.offsetWidth; source?.classList.add("fx-glow");
+  setTimeout(() => source?.classList.remove("fx-glow"), 1600 * speed());
+  if (e.kind === "secret" || e.kind === "reveal") {
+    const shown = byId.get(e.kind === "secret" ? e.card : e.show);
+    if (shown) {
+      sound(e.kind === "secret" ? "reward" : "cast");
+      fxChain = fxChain.then(() => castPreview(shown, e.kind === "secret" ? (mine ? "Il tuo Segreto si attiva" : "Segreto dell’avversario svelato") : e.text, document.body.classList.contains("energy-save") ? 900 : 1500));
+    }
+  }
+  let stack = document.querySelector(".fx-stack");
+  if (!stack) { stack = element("div", undefined, "fx-stack"); stack.setAttribute("aria-live", "polite"); document.body.append(stack); }
+  const box = element("div", undefined, `fx-note ${mine ? "mine" : "enemy"}${e.kind ? ` ${e.kind}` : ""}`);
+  const art = c && illustrationFor(c.id);
+  if (art) { const img = element("img"); img.src = art.thumb; img.alt = ""; box.append(img); }
+  const words = element("span");
+  words.append(element("b", c?.name ?? ""), element("small", e.text));
+  box.append(words);
+  stack.append(box);
+  while (stack.children.length > 3) stack.firstChild.remove();
+  setTimeout(() => box.classList.add("leaving"), 3000 * speed());
+  setTimeout(() => box.remove(), 3400 * speed());
+}
+
 // Annuncio grande al cambio di turno.
 function announceTurn(text, mine) {
   const splash = element("div", undefined, `turn-splash ${mine ? "mine" : "enemy"}`);
@@ -2082,6 +2148,7 @@ function render() {
   const before = captureTokens();
   renderTable();
   fadeDestroyed(before);
+  showEffects();
   if (!selected) aim.moved = false;
   syncAim();
   if (game.phase === "play") {
@@ -2172,7 +2239,7 @@ function renderTable() {
     ? (game.players[1 - game.active].board.some(u => !u.silenced && keywordOf(cardOf(u)).taunt && !isVeiled(u))
       ? t("Provocazione: scegli come bersaglio una creatura con lo scudo")
       : t(selected.uids.length === 1 ? "{n} creatura pronta: scegli il bersaglio" : "{n} creature pronte: scegli il bersaglio", { n: selected.uids.length }))
-    : "Scegli un bersaglio";
+    : targetHint();
   if (finished) {
     settleOutcome();
     message = game.winner === "draw" ? "Pareggio" : mode === "cpu" ? (game.winner === 0 ? "Vittoria!" : "Sconfitta") : t("Vince {name}!", { name: game.players[game.winner].name });
@@ -3066,6 +3133,7 @@ if (navigator.webdriver) window.__vb = {
   face: id => { const c = byId.get(id); return cardFace(c, illustrationFor(id), {}, { className: "viewer-art" }); },
   packFx: ids => openPackFx(ids.map(id => ({ id, newCopy: true, shards: 0 }))),
   shards: n => { addShards(n, "prova"); updateWallet(); },
+  game: () => game, render: () => render(),
 };
 renderExtraModes();
 setupFiera({ cardFace, sound, buzz, playMusic, updateWallet, speed, back: () => { renderExtraModes(); openModes("fiera"); } });
