@@ -182,6 +182,15 @@ Proposta (da mostrare all'utente con un'anteprima prima di farla):
 - **Missioni** e **Negozio** restano.
 - Risultato: 5 tasti (Gioca, Modalità, Collezione, Missioni, Negozio), più grandi e facili da toccare anche in orizzontale. Pallino rosso sul tasto Modalità quando c'è qualcosa di nuovo (Rissa nuova, Fiera in corso).
 - Da fare insieme al passaggio al solo orizzontale; aggiornare le prove e2e che cliccano i tasti della barra.
+- **In orizzontale la barra va in basso** (richiesta dell'utente del 4 dicembre, con screenshot): oggi in orizzontale è una colonna a sinistra; va spostata in una striscia orizzontale sul fondo dello schermo, bassa (icona + nome, circa 3–3,5rem), così il contenuto usa tutta la larghezza. Tenere conto della barra dei gesti di Android (safe-area in basso).
+
+## Schermo intero come il Samsung S25 Ultra — PROSSIMO AGGIORNAMENTO (richiesta dell'utente del 4 dicembre)
+Nello screenshot dell'utente restano bande nere (in basso e ai lati): l'app deve occupare tutto lo schermo.
+- App Android: modalità immersiva (nascondere barra di stato e barra di navigazione, che ricompaiono con uno scorrimento dal bordo), disegno «edge-to-edge» e uso dell'area della fotocamera (`layoutInDisplayCutoutMode` = shortEdges / always).
+- CSS: `viewport-fit=cover`, `100dvh`/`100dvw` al posto di misure fisse, margini con `env(safe-area-inset-*)` solo dove serve (fotocamera e angoli arrotondati) e nessuna banda nera.
+- Formato di riferimento: S25 Ultra, 3120×1440 (circa 19,5:9; in CSS circa 915×412 in orizzontale). Controllare con screenshot a quelle misure anche tavolo di gioco, Fiera, Collezione e buste, e che nulla resti tagliato sotto la fotocamera.
+- Nel browser: tasto «Schermo intero» (Fullscreen API) nelle impostazioni o al primo tocco.
+- Da fare insieme al solo orizzontale e alla barra in basso.
 
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
