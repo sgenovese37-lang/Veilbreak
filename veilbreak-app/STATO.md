@@ -173,6 +173,16 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 - Giro di controllo di tutte le schermate in orizzontale (menu, Storia, Collezione, Mazzi, Negozio, Missioni, Fiera, tutorial, buste) e sistemazione dei punti meno curati; aggiornare le prove e2e che usano il verticale.
 - Facoltativo: togliere poco alla volta il CSS solo verticale.
 
+## Barra in basso: tasto «Modalità» e accorpamenti — PROSSIMO AGGIORNAMENTO (richiesta dell'utente del 4 dicembre)
+Oggi la barra ha 7 tasti (Partita, Storia, Missioni, Mazzi, Collezione, Negozio, Tutorial) e Fiera, Discesa e Rissa sono nascoste in «Altre modalità» dentro Partita.
+Proposta (da mostrare all'utente con un'anteprima prima di farla):
+- **Gioca**: la partita classica contro il computer o con un amico (l'attuale Partita).
+- **Modalità** (tasto nuovo): schermata a riquadri grandi con Storia, La Fiera del Velo (con il rango), Discesa nel Velo, Rissa della settimana e Tutorial, ognuno con il suo stato (capitolo raggiunto, partita in corso, record, regola della settimana, lezioni fatte). Storia e Tutorial escono dalla barra.
+- **Collezione** con dentro i Mazzi (due schede: Carte e Mazzi, come nella collezione a libro con i mazzi a destra): un tasto in meno.
+- **Missioni** e **Negozio** restano.
+- Risultato: 5 tasti (Gioca, Modalità, Collezione, Missioni, Negozio), più grandi e facili da toccare anche in orizzontale. Pallino rosso sul tasto Modalità quando c'è qualcosa di nuovo (Rissa nuova, Fiera in corso).
+- Da fare insieme al passaggio al solo orizzontale; aggiornare le prove e2e che cliccano i tasti della barra.
+
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
 2. ~~Fase 6 · gioco in orizzontale e Venezia Sommersa~~ (fatte il 2 dicembre, vedi sopra). Testo originale: **gioco in orizzontale**: il gioco deve seguire la rotazione automatica del telefono, come i grandi giochi di carte; tutto (partita e menu) impaginato anche in orizzontale. In partita: eroi al centro in alto e in basso, i due campi al centro, mano in basso a ventaglio, Essenza e mazzo ai lati, pulsante «Fine turno» a destra. Togliere il blocco verticale (`android:screenOrientation="portrait"` in `AndroidManifest.xml`) e usare l'orientamento del sensore. Anteprima mostrata all'utente il 26 novembre (prova con un foglio di stile aggiunto, non nel gioco).
