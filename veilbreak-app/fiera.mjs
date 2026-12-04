@@ -38,18 +38,18 @@ export const fairHeroIds = Object.keys(fairPowers);
 // Uno per volta nello spazio a destra del Banco. Si comprano con gli oboli, vanno in mano e si usano quando vuoi.
 // target: serve una tua creatura come bersaglio; uses: resta in mano e si usa una volta per turno.
 export const fairSpells = {
-  301: { name: "Moneta del Traghettatore", cost: 1, tier: 1, icon: "coin", text: "Ottieni 2 oboli." },
-  302: { name: "Lucido da Ottoni", cost: 1, tier: 1, icon: "gem", target: true, text: "Una tua creatura ottiene +2/+1." },
-  303: { name: "Giro di Banco", cost: 1, tier: 1, icon: "roll", text: "I prossimi 2 rinnovi del Banco in questo turno sono gratuiti." },
-  304: { name: "Biglietto Omaggio", cost: 3, tier: 2, icon: "pack", text: "Scopri una creatura del tuo Livello di Fiera." },
-  305: { name: "Calice della Fiera", cost: 2, tier: 2, icon: "cup", text: "Una tua creatura a caso ottiene +{n}/+{n}. Ogni Calice che usi rende i prossimi più forti di +1/+1." },
-  306: { name: "Sguardo oltre il Velo", cost: 4, tier: 3, icon: "eye", uses: 3, text: "Scopri una creatura di livello 2 o 3. Resta in mano: si usa una volta per turno ({n} utilizzi rimasti)." },
-  307: { name: "Applauso del Pubblico", cost: 3, tier: 3, icon: "users", text: "Le tue creature ottengono +1/+1." },
-  308: { name: "Ceralacca", cost: 2, tier: 3, icon: "shield", target: true, text: "Una tua creatura ottiene Guscio." },
-  309: { name: "Lume dei Morti", cost: 2, tier: 4, icon: "candle", target: true, text: "Una tua creatura ottiene Ritorno." },
-  310: { name: "Patto col Banditore", cost: 2, tier: 4, icon: "chain", target: true, text: "Una tua creatura ottiene +4/+4. Il tuo eroe subisce 3 danni." },
-  311: { name: "Gran Finale", cost: 4, tier: 5, icon: "crown", text: "Le creature del tipo più numeroso nel tuo campo ottengono +3/+3." },
-  312: { name: "Specchio della Fiera", cost: 5, tier: 6, icon: "mirror", target: true, text: "Aggiungi alla tua mano una copia di una tua creatura." },
+  301: { name: "Moneta del Traghettatore", img: "assets/fiera/incantesimi/301-moneta-del-traghettatore.webp", cost: 1, tier: 1, icon: "coin", text: "Ottieni 2 oboli." },
+  302: { name: "Lucido da Ottoni", img: "assets/fiera/incantesimi/302-lucido-da-ottoni.webp", cost: 1, tier: 1, icon: "gem", target: true, text: "Una tua creatura ottiene +2/+1." },
+  303: { name: "Giro di Banco", img: "assets/fiera/incantesimi/303-giro-di-banco.webp", cost: 1, tier: 1, icon: "roll", text: "I prossimi 2 rinnovi del Banco in questo turno sono gratuiti." },
+  304: { name: "Biglietto Omaggio", img: "assets/fiera/incantesimi/304-biglietto-omaggio.webp", cost: 3, tier: 2, icon: "pack", text: "Scopri una creatura del tuo Livello di Fiera." },
+  305: { name: "Calice della Fiera", img: "assets/fiera/incantesimi/305-calice-della-fiera.webp", cost: 2, tier: 2, icon: "cup", text: "Una tua creatura a caso ottiene +{n}/+{n}. Ogni Calice che usi rende i prossimi più forti di +1/+1." },
+  306: { name: "Sguardo oltre il Velo", img: "assets/fiera/incantesimi/306-sguardo-oltre-il-velo.webp", cost: 4, tier: 3, icon: "eye", uses: 3, text: "Scopri una creatura di livello 2 o 3. Resta in mano: si usa una volta per turno ({n} utilizzi rimasti)." },
+  307: { name: "Applauso del Pubblico", img: "assets/fiera/incantesimi/307-applauso-del-pubblico.webp", cost: 3, tier: 3, icon: "users", text: "Le tue creature ottengono +1/+1." },
+  308: { name: "Ceralacca", img: "assets/fiera/incantesimi/308-ceralacca.webp", cost: 2, tier: 3, icon: "shield", target: true, text: "Una tua creatura ottiene Guscio." },
+  309: { name: "Lume dei Morti", img: "assets/fiera/incantesimi/309-lume-dei-morti.webp", cost: 2, tier: 4, icon: "candle", target: true, text: "Una tua creatura ottiene Ritorno." },
+  310: { name: "Patto col Banditore", img: "assets/fiera/incantesimi/310-patto-col-banditore.webp", cost: 2, tier: 4, icon: "chain", target: true, text: "Una tua creatura ottiene +4/+4. Il tuo eroe subisce 3 danni." },
+  311: { name: "Gran Finale", img: "assets/fiera/incantesimi/311-gran-finale.webp", cost: 4, tier: 5, icon: "crown", text: "Le creature del tipo più numeroso nel tuo campo ottengono +3/+3." },
+  312: { name: "Specchio della Fiera", img: "assets/fiera/incantesimi/312-specchio-della-fiera.webp", cost: 5, tier: 6, icon: "mirror", target: true, text: "Aggiungi alla tua mano una copia di una tua creatura." },
 };
 export const spellIds = Object.keys(fairSpells).map(Number);
 // testo con i numeri del momento (Calice che cresce, utilizzi rimasti)

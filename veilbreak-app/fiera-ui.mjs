@@ -173,13 +173,19 @@ function spellToken(p, s, { zone, index, onTap, can = false } = {}) {
   if (index !== undefined) b.dataset.index = index;
   if (sel && sel.zone === zone && (sel.index ?? null) === (index ?? null)) b.classList.add("selected");
   const orb = el("span", undefined, "fs-orb");
-  orb.append(icon(sp.icon));
+  orb.append(spellArt(sp));
   b.append(orb);
   if (zone === "spellshop") b.append(el("span", sp.cost, "fs-cost"));
   else if ((s.uses ?? 1) > 1) b.append(el("span", s.uses, "fs-uses"));
   if (zone === "spell" && s.usedTurn === g.turn) b.classList.add("spent");
   b.setAttribute("aria-label", `${t(sp.name)}: ${spellLine(p, s)}`);
   return b;
+}
+// illustrazione dell'incantesimo (l'icona resta solo se manca l'immagine)
+function spellArt(sp) {
+  if (!sp.img) return icon(sp.icon);
+  const img = el("img"); img.src = sp.img; img.alt = ""; img.decoding = "async"; img.draggable = false;
+  return img;
 }
 function spellLine(p, s) {
   const { text, n } = spellText(p, s);
@@ -396,7 +402,7 @@ function spellCard(p, s) {
   const sp = fairSpells[s.id];
   const card = el("div", undefined, "fair-spell-card");
   const orb = el("span", undefined, "fsc-orb");
-  orb.append(icon(sp.icon));
+  orb.append(spellArt(sp));
   card.append(el("span", sp.cost, "fsc-cost"), orb, el("strong", t(sp.name), "fsc-name"), el("p", spellLine(p, s), "fsc-text"));
   return card;
 }

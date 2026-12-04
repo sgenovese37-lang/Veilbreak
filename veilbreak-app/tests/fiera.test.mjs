@@ -170,6 +170,7 @@ test("una partita salvata si riprende identica (anche la casualità)", async () 
 test("incantesimi del Banco: uno nello spazio a destra, si comprano, vanno in mano e si usano", async () => {
   const { fairSpells, buySpell, castSpell, canCast, handRoom } = await import("../fiera.mjs");
   assert.equal(Object.keys(fairSpells).length, 12);
+  for (const sp of Object.values(fairSpells)) assert.ok(sp.img && existsSync(new URL(sp.img, root)), `illustrazione di ${sp.name}`);
   const g = createGame({ seed: 31, human: { name: "Io", hero: "ottavia" } });
   startTurn(g);
   const me = g.players[0];

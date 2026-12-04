@@ -3099,3 +3099,7 @@ body.in-fair > :not(.fair-screen):not(dialog):not(.update-pop):not(.mode-intro) 
 .fair-screen .fk svg { width: 70%; height: 70%; }
 .fair-screen .fs-cost { width: max(1.4rem, calc(var(--fu) * .28)); height: max(1.4rem, calc(var(--fu) * .28)); font-size: max(.8rem, calc(var(--fu) * .16)); }
 @media (orientation: landscape) and (min-width: 700px) and (min-height: 501px) { .fair-row { --fu-max: 12.5vh; } }
+/* incantesimi con l'illustrazione: riempie il medaglione */
+.fs-orb, .fsc-orb { overflow: hidden; }
+.fs-orb img, .fsc-orb img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.fair-spell-card .fsc-orb { width: 68%; }
