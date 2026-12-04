@@ -25,6 +25,14 @@ const paths = {
   heart: '<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="currentColor" fill-opacity=".25"/>',
   crown: '<path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z" fill="currentColor" fill-opacity=".2"/><path d="M4 21h16"/>',
   play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" fill-opacity=".2"/>',
+  // Fiera del Velo: plance del Banco e incantesimi
+  star: '<path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor" fill-opacity=".3"/>',
+  roll: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>',
+  snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9.5 3.5 2.5 2 2.5-2M9.5 20.5l2.5-2 2.5 2M3.6 10.5l3-.8-.9-3M20.4 13.5l-3 .8.9 3M3.6 13.5l3 .8-.9 3M20.4 10.5l-3-.8.9-3"/>',
+  coin: '<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".22"/><circle cx="12" cy="12" r="5.5"/><path d="M12 9v6M10 10.5h3a1.2 1.2 0 0 1 0 2.4h-2a1.2 1.2 0 0 0 0 2.4h3"/>',
+  cup: '<path d="M6 3h12v4a6 6 0 0 1-12 0z" fill="currentColor" fill-opacity=".22"/><path d="M12 13v5M8 21h8M9 18h6"/>',
+  eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".35"/>',
+  mirror: '<ellipse cx="12" cy="9" rx="6" ry="7" fill="currentColor" fill-opacity=".18"/><path d="M12 16v5M9 21h6M9.5 6.5l3-2"/>',
   // Fase 6 · Carnevale: maschera veneziana e onde dell'Acqua alta
   mask: '<path d="M3 8c3-1.5 6-1.8 9-.6 3-1.2 6-.9 9 .6-.3 5-3.2 8.6-6.4 8.6-1.2 0-1.9-.9-2.6-2.1-.7 1.2-1.4 2.1-2.6 2.1C6.2 16.6 3.3 13 3 8z" fill="currentColor" fill-opacity=".2"/><path d="M6.5 10.5c.8-.7 2-.8 3 0M14.5 10.5c1-.8 2.2-.7 3 0"/>',
   wave: '<path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/><path d="M2 14c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/><path d="M2 19c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/>',

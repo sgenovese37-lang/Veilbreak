@@ -34,6 +34,31 @@ export const fairPowers = {
 };
 export const fairHeroIds = Object.keys(fairPowers);
 
+// ---------- Incantesimi del Banco ----------
+// Uno per volta nello spazio a destra del Banco. Si comprano con gli oboli, vanno in mano e si usano quando vuoi.
+// target: serve una tua creatura come bersaglio; uses: resta in mano e si usa una volta per turno.
+export const fairSpells = {
+  301: { name: "Moneta del Traghettatore", cost: 1, tier: 1, icon: "coin", text: "Ottieni 2 oboli." },
+  302: { name: "Lucido da Ottoni", cost: 1, tier: 1, icon: "gem", target: true, text: "Una tua creatura ottiene +2/+1." },
+  303: { name: "Giro di Banco", cost: 1, tier: 1, icon: "roll", text: "I prossimi 2 rinnovi del Banco in questo turno sono gratuiti." },
+  304: { name: "Biglietto Omaggio", cost: 3, tier: 2, icon: "pack", text: "Scopri una creatura del tuo Livello di Fiera." },
+  305: { name: "Calice della Fiera", cost: 2, tier: 2, icon: "cup", text: "Una tua creatura a caso ottiene +{n}/+{n}. Ogni Calice che usi rende i prossimi più forti di +1/+1." },
+  306: { name: "Sguardo oltre il Velo", cost: 4, tier: 3, icon: "eye", uses: 3, text: "Scopri una creatura di livello 2 o 3. Resta in mano: si usa una volta per turno ({n} utilizzi rimasti)." },
+  307: { name: "Applauso del Pubblico", cost: 3, tier: 3, icon: "users", text: "Le tue creature ottengono +1/+1." },
+  308: { name: "Ceralacca", cost: 2, tier: 3, icon: "shield", target: true, text: "Una tua creatura ottiene Guscio." },
+  309: { name: "Lume dei Morti", cost: 2, tier: 4, icon: "candle", target: true, text: "Una tua creatura ottiene Ritorno." },
+  310: { name: "Patto col Banditore", cost: 2, tier: 4, icon: "chain", target: true, text: "Una tua creatura ottiene +4/+4. Il tuo eroe subisce 3 danni." },
+  311: { name: "Gran Finale", cost: 4, tier: 5, icon: "crown", text: "Le creature del tipo più numeroso nel tuo campo ottengono +3/+3." },
+  312: { name: "Specchio della Fiera", cost: 5, tier: 6, icon: "mirror", target: true, text: "Aggiungi alla tua mano una copia di una tua creatura." },
+};
+export const spellIds = Object.keys(fairSpells).map(Number);
+// testo con i numeri del momento (Calice che cresce, utilizzi rimasti)
+export function spellText(p, s) {
+  const sp = fairSpells[s.id];
+  const n = s.id === 305 ? 2 + (p?.chalices ?? 0) : s.uses ?? sp.uses;
+  return { text: sp.text, n };
+}
+
 // ---------- Casualità ripetibile ----------
 export function makeRandom(seed = Date.now()) {
   let a = seed >>> 0;
@@ -57,7 +82,12 @@ function attachRandom(g) {
 }
 export const saveGame = g => JSON.stringify(g);
 export function loadGame(text) {
-  try { const g = JSON.parse(text); if (!g || !Array.isArray(g.players) || g.over) return null; return attachRandom(g); } catch { return null; }
+  try {
+    const g = JSON.parse(text);
+    if (!g || !Array.isArray(g.players) || g.over) return null;
+    for (const p of g.players) { p.spells ??= []; p.spellShop ??= null; p.chalices ??= 0; }   // partite salvate prima degli incantesimi
+    return attachRandom(g);
+  } catch { return null; }
 }
 const pickOne = (r, list) => list[Math.floor(r() * list.length)];
 function shuffle(r, list) {
@@ -101,7 +131,7 @@ export function createGame({ seed = Date.now(), human = null, difficulty = "Norm
       idx: i, name: isHuman ? human.name : names[i] ?? `Campione ${i}`, hero: isHuman ? human.hero : heroes.pop(),
       human: Boolean(isHuman), persona: personas[i % personas.length], favor: null,
       life: rules.life, level: 1, upCost: rules.upCost[1], gold: 0, maxGold: 0, bonusGold: 0,
-      shop: [], frozen: false, board: [], hand: [], tide: 0, discount: 0, freeRolls: 0, rolls: 0, powerUsed: false,
+      shop: [], spellShop: null, spells: [], chalices: 0, frozen: false, board: [], hand: [], tide: 0, discount: 0, freeRolls: 0, rolls: 0, powerUsed: false,
       discover: null, place: null, lastOpp: null, alive: true, wins: 0, losses: 0, lastResult: null, history: [],
     });
   }
@@ -133,8 +163,12 @@ function returnToPool(g, unit) {
 function refreshShop(g, p) {
   for (const u of p.shop) returnToPool(g, u);
   p.shop = drawFromPool(g, p.level, rules.shopSize[p.level]);
+  const ids = spellIds.filter(id => fairSpells[id].tier <= p.level);
+  p.spellShop = { uid: g.uid++, id: pickOne(g.r, ids) };
 }
 
+// mano: creature e incantesimi insieme, massimo 10
+export const handRoom = p => p.hand.length + (p.spells?.length ?? 0) < rules.handMax;
 const hasOnBoard = (p, id) => p.board.some(u => u.id === id && !u.silenced);
 const countOnBoard = (p, id) => p.board.filter(u => u.id === id).reduce((s, u) => s + mult(u), 0);
 const healHero = (p, n) => { p.life = Math.min(rules.life, p.life + n); };
@@ -160,6 +194,7 @@ export function startTurn(g) {
     if (p.tide >= 5 && p.board.some(u => u.id === 222)) extra += 1;  // Pescatore di Oboli
     p.gold = p.maxGold + extra;
     p.powerUsed = false; p.discount = 0; p.freeRolls = 0; p.rolls = 0;
+    p.spells ??= []; p.chalices ??= 0;
     if (!p.frozen) refreshShop(g, p);
     p.frozen = false;
   }
@@ -169,7 +204,7 @@ export function startTurn(g) {
 export function buy(g, p, index) {
   const u = p.shop[index];
   const cost = buyCost(p);
-  if (!u || p.gold < cost || p.hand.length >= rules.handMax || p.discover) return false;
+  if (!u || p.gold < cost || !handRoom(p) || p.discover) return false;
   p.gold -= cost;
   p.discount = 0;
   p.shop.splice(index, 1);
@@ -252,6 +287,60 @@ export function usePower(g, p) {
   return true;
 }
 
+// ---------- Incantesimi: comprare e usare ----------
+export function buySpell(g, p) {
+  const s = p.spellShop;
+  if (!s || p.discover || !handRoom(p)) return false;
+  const sp = fairSpells[s.id];
+  if (p.gold < sp.cost) return false;
+  p.gold -= sp.cost;
+  p.spells.push({ uid: s.uid, id: s.id, uses: sp.uses ?? 1, usedTurn: 0 });
+  p.spellShop = null;
+  return true;
+}
+export const spellNeedsTarget = s => Boolean(fairSpells[s.id]?.target);
+export function canCast(g, p, i) {
+  const s = p.spells[i];
+  if (!s || p.discover) return false;
+  if (s.usedTurn === g.turn) return false;   // gli incantesimi con più utilizzi: una volta per turno
+  if (spellNeedsTarget(s) && !p.board.length) return false;
+  if (s.id === 312 && !handRoom(p)) return false;
+  if (s.id === 305 && !p.board.length) return false;
+  if ([307, 311].includes(s.id) && !p.board.length) return false;
+  return true;
+}
+export function castSpell(g, p, i, target = null) {
+  if (!canCast(g, p, i)) return false;
+  const s = p.spells[i];
+  const u = target === null ? null : p.board[target];
+  if (spellNeedsTarget(s) && !u) return false;
+  switch (s.id) {
+    case 301: p.gold += 2; break;
+    case 302: buff(u, 2, 1); break;
+    case 303: p.freeRolls += 2; break;
+    case 304: offerDiscover(g, p, p.level, true); break;
+    case 305: { const n = 2 + p.chalices; buff(pickOne(g.r, p.board), n, n); p.chalices++; break; }
+    case 306: offerDiscover(g, p, 3, true, 2); break;
+    case 307: for (const x of p.board) buff(x, 1, 1); break;
+    case 308: u.kw.shield = true; break;
+    case 309: u.kw.reborn = true; break;
+    case 310: buff(u, 4, 4); hurtHero(p, 3); break;
+    case 311: {
+      const counts = {};
+      for (const x of p.board) if (x.tribe) counts[x.tribe] = (counts[x.tribe] ?? 0) + 1;
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+      for (const x of p.board) if (top ? x.tribe === top : true) buff(x, 3, 3);
+      break;
+    }
+    case 312: { const c = makeUnit(g, u.id); c.atk = u.golden ? u.atk / 2 : u.atk; c.hp = u.golden ? u.hp / 2 : u.hp; c.kw = { ...u.kw }; p.hand.push(c); break; }
+  }
+  s.uses--;
+  s.usedTurn = g.turn;
+  if (s.uses <= 0) p.spells.splice(i, 1);
+  checkTriple(g, p);
+  return true;
+}
+
 // Giocare una creatura dalla mano: va nel campo (in fondo o nella posizione scelta) e attiva l'Urlo di battaglia.
 export function play(g, p, index, pos = p.board.length) {
   const u = p.hand[index];
@@ -267,8 +356,8 @@ export function play(g, p, index, pos = p.board.length) {
   return true;
 }
 
-function offerDiscover(g, p, tier, exact) {
-  const ids = Object.keys(g.pool).map(Number).filter(id => g.pool[id] > 0 && (exact ? fairCard(id).tier === tier : fairCard(id).tier <= tier));
+function offerDiscover(g, p, tier, exact, min = exact ? tier : 1) {
+  const ids = Object.keys(g.pool).map(Number).filter(id => g.pool[id] > 0 && fairCard(id).tier >= min && fairCard(id).tier <= tier);
   const choice = shuffle(g.r, ids).slice(0, 3);
   if (choice.length) p.discover = choice;
 }
@@ -278,7 +367,7 @@ export function pickDiscover(g, p, i) {
   if (id === undefined) return false;
   p.discover = null;
   if (g.pool[id] > 0) g.pool[id]--;
-  if (p.hand.length < rules.handMax) p.hand.push(makeUnit(g, id));
+  if (handRoom(p)) p.hand.push(makeUnit(g, id));
   checkTriple(g, p);
   return true;
 }
@@ -289,7 +378,7 @@ function battlecry(g, p, u) {
   switch (u.id) {
     case 3: healHero(p, 3 * m); break;
     case 41: healHero(p, 2 * m); break;
-    case 5: for (let i = 0; i < m && p.hand.length < rules.handMax; i++) { const ids = Object.keys(g.pool).map(Number).filter(id => fairCard(id).tier === 1); if (ids.length) p.hand.push(makeUnit(g, pickOne(g.r, ids))); } break;
+    case 5: for (let i = 0; i < m && handRoom(p); i++) { const ids = Object.keys(g.pool).map(Number).filter(id => fairCard(id).tier === 1); if (ids.length) p.hand.push(makeUnit(g, pickOne(g.r, ids))); } break;
     case 52: p.gold += m; break;
     case 58: { hurtHero(p, 2); const d = rest.filter(x => isTribe(x, "Demone")); if (d.length) buff(pickOne(g.r, d), 2 * m, 2 * m); break; }
     case 64: { const n = rest.filter(x => isTribe(x, "Umano")).length; buff(u, n * m, n * m); break; }
@@ -298,7 +387,7 @@ function battlecry(g, p, u) {
     case 97: for (const x of rest) if (isTribe(x, "Umano")) x.atk += m; break;
     case 101: if (p.tide >= 2) { p.tide -= 2; buff(u, 2 * m, 2 * m); u.kw.taunt = true; } break;
     case 107: for (let i = 0; i < 2 && p.board.length < rules.boardMax; i++) { const s = makeUnit(g, 122, u.golden); p.board.splice(p.board.indexOf(u) + 1, 0, s); } break;
-    case 108: for (let i = 0; i < m && p.shop.length && p.hand.length < rules.handMax; i++) p.hand.push(makeUnit(g, pickOne(g.r, p.shop).id)); break;
+    case 108: for (let i = 0; i < m && p.shop.length && handRoom(p); i++) p.hand.push(makeUnit(g, pickOne(g.r, p.shop).id)); break;
     case 211: { const c = rest.filter(x => isTribe(x, "Costrutto") && !x.kw.shield); for (const x of shuffle(g.r, c).slice(0, m)) x.kw.shield = true; break; }
     case 217: {
       if (!rest.length) break;

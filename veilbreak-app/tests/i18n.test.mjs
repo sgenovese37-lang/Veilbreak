@@ -50,10 +50,11 @@ test("senza una scelta nelle impostazioni il gioco è in italiano", async () => 
   assert.equal(currentLang(), "it");
 });
 
-test("La Fiera del Velo: regole delle creature, poteri e parole chiave sono tradotti", async () => {
+test("La Fiera del Velo: regole delle creature, poteri, incantesimi e parole chiave sono tradotti", async () => {
   const { fairCards, fairKeywords } = await import("../fiera-dati.mjs");
-  const { fairPowers } = await import("../fiera.mjs");
+  const { fairPowers, fairSpells } = await import("../fiera.mjs");
   const texts = [
+    ...Object.values(fairSpells).flatMap(s => [s.name, s.text]),
     ...fairCards().map(c => c.text).filter(Boolean), ...new Set(fairCards().map(c => c.tribe).filter(Boolean)),
     ...Object.values(fairPowers).flatMap(p => [p.name, p.text]), ...fairKeywords.flat(),
   ];

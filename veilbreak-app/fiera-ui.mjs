@@ -9,8 +9,8 @@ import { recordEvent } from "./missions.mjs";
 import { recordAchievements } from "./achievements.mjs";
 import { fairCard, fairKeywords, fairName } from "./fiera-dati.mjs";
 import {
-  rules, fairPowers, createGame, startTurn, buy, sell, roll, toggleFreeze, levelUp, levelCost, rollCost, buyCost, play, move,
-  pickDiscover, usePower, canUsePower, playRound, alive, standings, heroOffer, saveGame, loadGame,
+  rules, fairPowers, fairSpells, spellText, handRoom, buySpell, canCast, castSpell, spellNeedsTarget, createGame, startTurn, buy, sell, roll,
+  toggleFreeze, levelUp, levelCost, rollCost, buyCost, play, move, pickDiscover, usePower, canUsePower, playRound, alive, standings, heroOffer, saveGame, loadGame,
 } from "./fiera.mjs";
 import { aiTurn } from "./fiera-ia.mjs";
 
@@ -82,7 +82,9 @@ export function renderFairLobby(panel, onBack) {
     t("Ogni turno ricevi oboli: 3 al primo, uno in più a ogni turno, fino a 10."),
     t("Al Banco compri creature (3 oboli), rinnovi le offerte (1 obolo) o le congeli per il turno dopo."),
     t("Sali di Livello di Fiera per trovare creature più forti: il costo scende di 1 a ogni turno."),
-    t("Tocca una creatura per sceglierla, poi usa i pulsanti in basso: compra, gioca, vendi o spostala."),
+    t("Tocca una creatura per vederla in grande e usare i pulsanti: compra, gioca, vendi o spostala. Oppure trascinala: dal Banco al campo, dalla mano al campo, dal campo al Banco per venderla."),
+    t("A destra del Banco c'è un incantesimo: compralo, finisce in mano e lo usi quando vuoi."),
+    t("L'alone verde indica cosa puoi fare adesso con i tuoi oboli."),
     t("Il combattimento è automatico: attaccano a turno da sinistra a destra, contro bersagli a caso."),
     t("Chi vince toglie al rivale il proprio Livello di Fiera più i livelli delle creature rimaste."),
   ]) ul.append(el("li", line));
@@ -136,30 +138,53 @@ function chooseHero(level) {
 }
 
 // ---------- Creature ----------
-function cardOf(u) {
-  const c = fairCard(u.id);
-  return c;
-}
-function unitEl(u, { zone, index, onTap, small = false } = {}) {
+// Ogni creatura è un medaglione ovale: stelle del Livello di Fiera in alto, Attacco e Difesa in basso,
+// parole chiave sotto. Un alone verde dice cosa puoi fare adesso (comprare, giocare).
+function cardOf(u) { return fairCard(u.id); }
+const keywordName = { taunt: "Provocazione", shield: "Guscio", reborn: "Ritorno", fury: "Furia", rapid: "Rapidità", veiled: "Velato", lifesteal: "Rubavita", sniper: "Cecchino" };
+const keywordMarks = { taunt: "shield", shield: "gem", reborn: "candle", fury: "fury", rapid: "bolt", veiled: "veil", lifesteal: "heart" };
+const stars = n => "★".repeat(Math.max(1, n));
+
+function unitEl(u, { zone, index, onTap, small = false, can = false } = {}) {
   const c = cardOf(u);
-  const b = btn(undefined, onTap, `fair-unit${u.golden ? " golden" : ""}${u.kw.taunt ? " taunt" : ""}${u.kw.shield ? " shielded" : ""}${u.kw.veiled ? " veiled" : ""}${small ? " small" : ""}`);
+  const b = btn(undefined, onTap, `fair-unit${u.golden ? " golden" : ""}${u.kw.taunt ? " taunt" : ""}${u.kw.shield ? " shielded" : ""}${u.kw.veiled ? " veiled" : ""}${small ? " small" : ""}${can ? " can" : ""}`);
   b.dataset.uid = u.uid;
-  if (zone) b.dataset.zone = zone;
+  if (zone) { b.dataset.zone = zone; b.dataset.index = index; }
   if (sel && sel.zone === zone && sel.index === index) b.classList.add("selected");
   const face = el("span", undefined, "fu-face");
-  if (c.art) { const img = el("img"); img.src = c.art.thumb; img.alt = ""; img.decoding = "async"; img.loading = "lazy"; face.append(img); }
+  if (c.art) { const img = el("img"); img.src = c.art.thumb; img.alt = ""; img.decoding = "async"; img.draggable = false; face.append(img); }
   const body = el("span", undefined, "fu-body");
-  body.append(face, el("span", c.tier, "fu-tier"), el("span", u.atk, "fu-att"), el("span", u.hp, "fu-dif"));
+  const tier = el("span", stars(c.tier), `fu-tier t${c.tier}`);
+  tier.setAttribute("aria-hidden", "true");
+  body.append(face, tier, el("span", u.atk, "fu-att"), el("span", u.hp, "fu-dif"));
   b.append(body);
   const kws = el("span", undefined, "fu-kw");
-  const marks = { taunt: "shield", shield: "gem", reborn: "candle", fury: "fury", rapid: "bolt", veiled: "veil", lifesteal: "heart" };
-  for (const [k, name] of Object.entries(marks)) if (u.kw[k]) { const s = el("i", undefined, `fk fk-${k}`); s.append(icon(name)); s.title = t(keywordName[k]); kws.append(s); }
-  if (kws.childElementCount) body.append(kws);
-  if (!small) b.append(el("span", c.name, "fu-name"));
+  for (const [k, name] of Object.entries(keywordMarks)) if (u.kw[k]) { const s = el("i", undefined, `fk fk-${k}`); s.append(icon(name)); s.title = t(keywordName[k]); kws.append(s); }
+  if (kws.childElementCount) b.append(kws);
   b.setAttribute("aria-label", `${c.name}${u.golden ? ` (${t("Ascesa")})` : ""}, ${t("Livello {n}", { n: c.tier })}, ${t("Attacco {a} · Difesa {d}", { a: u.atk, d: u.hp })}`);
   return b;
 }
-const keywordName = { taunt: "Provocazione", shield: "Guscio", reborn: "Ritorno", fury: "Furia", rapid: "Rapidità", veiled: "Velato", lifesteal: "Rubavita", sniper: "Cecchino" };
+
+// incantesimo: un medaglione tondo con il costo in alto (nel Banco) o gli utilizzi rimasti (in mano)
+function spellToken(p, s, { zone, index, onTap, can = false } = {}) {
+  const sp = fairSpells[s.id];
+  const b = btn(undefined, onTap, `fair-spell${can ? " can" : ""}`);
+  b.dataset.zone = zone;
+  if (index !== undefined) b.dataset.index = index;
+  if (sel && sel.zone === zone && (sel.index ?? null) === (index ?? null)) b.classList.add("selected");
+  const orb = el("span", undefined, "fs-orb");
+  orb.append(icon(sp.icon));
+  b.append(orb);
+  if (zone === "spellshop") b.append(el("span", sp.cost, "fs-cost"));
+  else if ((s.uses ?? 1) > 1) b.append(el("span", s.uses, "fs-uses"));
+  if (zone === "spell" && s.usedTurn === g.turn) b.classList.add("spent");
+  b.setAttribute("aria-label", `${t(sp.name)}: ${spellLine(p, s)}`);
+  return b;
+}
+function spellLine(p, s) {
+  const { text, n } = spellText(p, s);
+  return t(text).replaceAll("{n}", n);
+}
 
 function showDetails(u) {
   const c = cardOf(u);
@@ -184,79 +209,140 @@ function showDetails(u) {
 }
 
 // ---------- Banco ----------
+let aim = null;   // incantesimo in attesa del bersaglio: indice in p.spells
+
 function showShop(message = "") {
   if (!screen) openScreen();
   const p = me();
   if (!p) return;
   store();
-  const wrap = el("div", undefined, "fair-shop-view");
+  const wrap = el("div", undefined, `fair-shop-view${aim !== null ? " aiming" : ""}`);
   wrap.append(topBar(p), leaderboard());
-  // Banco
-  const shopZone = el("section", undefined, "fair-zone fair-bank");
+  const canBuy = p.gold >= buyCost(p) && handRoom(p) && !p.discover;
+  // Banco: creature in vendita e, a destra, l'incantesimo
+  const shopZone = el("section", undefined, `fair-zone fair-bank${p.frozen ? " frozen" : ""}`);
+  shopZone.dataset.drop = "shop";
   shopZone.setAttribute("aria-label", t("Banco"));
   const bankHead = el("div", undefined, "fair-zone-head");
   bankHead.append(el("strong", t("Banco · Livello {n}", { n: p.level })));
   if (p.frozen) bankHead.append(el("span", t("Congelato"), "fair-frozen-tag"));
   shopZone.append(bankHead);
-  const shopRow = el("div", undefined, `fair-row${p.frozen ? " frozen" : ""}`);
-  shopRow.style.setProperty("--n", Math.max(4, p.shop.length));
-  p.shop.forEach((u, i) => shopRow.append(unitEl(u, { zone: "shop", index: i, onTap: () => select("shop", i) })));
+  const shopRow = el("div", undefined, "fair-row");
+  shopRow.style.setProperty("--n", Math.max(5, p.shop.length + (p.spellShop ? 1 : 0)));
+  p.shop.forEach((u, i) => shopRow.append(unitEl(u, { zone: "shop", index: i, onTap: () => select("shop", i), can: canBuy })));
   if (!p.shop.length) shopRow.append(el("p", t("Il Banco è vuoto: rinnovalo."), "muted"));
+  if (p.spellShop) {
+    const cost = fairSpells[p.spellShop.id].cost;
+    const slot = el("div", undefined, "fair-spell-slot");
+    slot.append(spellToken(p, p.spellShop, { zone: "spellshop", onTap: () => select("spellshop", null), can: p.gold >= cost && handRoom(p) && !p.discover }));
+    shopRow.append(slot);
+  }
   shopZone.append(shopRow);
   // Campo
   const boardZone = el("section", undefined, "fair-zone fair-board");
+  boardZone.dataset.drop = "board";
   boardZone.setAttribute("aria-label", t("Il tuo campo"));
   boardZone.append(el("div", t("Il tuo campo · {n}/{max}", { n: p.board.length, max: rules.boardMax }), "fair-zone-head"));
   const boardRow = el("div", undefined, "fair-row");
-  p.board.forEach((u, i) => boardRow.append(unitEl(u, { zone: "board", index: i, onTap: () => select("board", i) })));
+  p.board.forEach((u, i) => {
+    const n = unitEl(u, { zone: "board", index: i, onTap: () => (aim !== null ? castOn(i) : select("board", i)) });
+    if (aim !== null) n.classList.add("target");
+    boardRow.append(n);
+  });
   for (let i = p.board.length; i < rules.boardMax; i++) boardRow.append(el("span", undefined, "fair-slot"));
   boardZone.append(boardRow);
-  // Mano
+  // Mano: creature comprate e incantesimi
   const handZone = el("section", undefined, "fair-zone fair-hand");
+  handZone.dataset.drop = "hand";
   handZone.setAttribute("aria-label", t("Mano"));
-  handZone.append(el("div", t("Mano · {n}/{max}", { n: p.hand.length, max: rules.handMax }), "fair-zone-head"));
+  handZone.append(el("div", t("Mano · {n}/{max}", { n: p.hand.length + p.spells.length, max: rules.handMax }), "fair-zone-head"));
   const handRow = el("div", undefined, "fair-row fair-hand-row");
-  handRow.style.setProperty("--n", Math.max(5, Math.min(7, p.hand.length)));
-  p.hand.forEach((u, i) => handRow.append(unitEl(u, { zone: "hand", index: i, onTap: () => select("hand", i), })));
-  if (!p.hand.length) handRow.append(el("p", t("Le creature comprate arrivano qui: toccale per giocarle nel campo."), "muted fair-hint"));
+  handRow.style.setProperty("--n", Math.max(5, Math.min(7, p.hand.length + p.spells.length)));
+  const canPlay = p.board.length < rules.boardMax && !p.discover;
+  p.hand.forEach((u, i) => handRow.append(unitEl(u, { zone: "hand", index: i, onTap: () => select("hand", i), can: canPlay })));
+  p.spells.forEach((s, i) => handRow.append(spellToken(p, s, { zone: "spell", index: i, onTap: () => select("spell", i), can: canCast(g, p, i) })));
+  if (!p.hand.length && !p.spells.length) handRow.append(el("p", t("Le creature comprate arrivano qui: toccale per giocarle nel campo."), "muted fair-hint"));
   handZone.append(handRow);
-  const status = el("p", message, "fair-status");
+  const status = el("p", aim !== null ? t("Scegli una tua creatura come bersaglio.") : message, "fair-status");
   status.setAttribute("role", "status");
-  wrap.append(shopZone, boardZone, handZone, status, actionBar(p));
+  wrap.append(shopZone, boardZone, handZone, status, bottomBar(p));
+  const preview = previewPanel(p);
+  if (preview) wrap.append(preview);
+  // toccare un punto vuoto chiude l'anteprima
+  wrap.addEventListener("click", e => {
+    if (!sel || e.target.closest("button, .fair-preview")) return;
+    sel = null; showShop();
+  });
   screen.replaceChildren(wrap);
+  enableDrag(wrap, p);
   if (p.discover) showDiscover(p);
   mountIcons(screen);
 }
 
+// barra in alto: Sali di livello · eroe · Rinnova · Congela, come plance appese con la gemma del costo
+function plaque(name, label, cost, action, { can = false, on = false, aria } = {}) {
+  const b = btn(undefined, action, `fair-plaque${can ? " can" : ""}${on ? " on" : ""}`);
+  const shape = el("span", undefined, "fp-shape");
+  shape.append(icon(name), el("small", label));
+  b.append(shape);
+  if (cost !== null) b.append(el("span", cost, "fp-gem"));
+  b.disabled = !can && !on;
+  if (aria) b.setAttribute("aria-label", aria);
+  return b;
+}
+
 function topBar(p) {
   const bar = el("div", undefined, "fair-top");
+  const menu = btn(undefined, () => { if (confirm(t("Uscire dalla Fiera? La partita resta salvata e potrai riprenderla."))) closeScreen(); }, "fair-exit");
+  menu.append(icon("lock"));
+  menu.setAttribute("aria-label", t("Esci (la partita resta salvata)"));
+  const free = !p.discover && aim === null;
+  const lc = levelCost(p);
+  const up = p.level < 6
+    ? plaque("star", t("Sali"), lc, () => act(() => levelUp(g, p), "level"), { can: free && p.gold >= lc, aria: t("Sali al Livello di Fiera {n} per {c} oboli", { n: p.level + 1, c: lc }) })
+    : plaque("star", t("Massimo"), null, () => {}, { aria: t("Livello di Fiera massimo") });
   const hero = el("div", undefined, "fair-me");
+  const frame = el("span", undefined, "fm-frame");
   const img = el("img"); img.src = portraitOf(p); img.alt = "";
-  hero.append(img, el("b", p.life, "fair-life"));
+  frame.append(img);
+  const lvl = el("span", stars(p.level), "fm-stars");
+  lvl.setAttribute("aria-label", t("Livello di Fiera {n}", { n: p.level }));
+  hero.append(frame, lvl, el("b", p.life, "fair-life"));
   hero.title = t("Punti vita");
+  const rc = rollCost(p);
+  const roll1 = plaque("roll", t("Rinnova"), rc, () => act(() => roll(g, p), "roll"), { can: free && p.gold >= rc, aria: rc ? t("Rinnova il Banco per {n} oboli", { n: rc }) : t("Rinnova il Banco gratis") });
+  const freeze = plaque("snow", p.frozen ? t("Scongela") : t("Congela"), 0, () => act(() => toggleFreeze(g, p), "freeze"), { can: free, on: p.frozen, aria: p.frozen ? t("Scongela il Banco") : t("Congela il Banco per il prossimo turno") });
+  freeze.setAttribute("aria-pressed", p.frozen);
+  const info = el("div", undefined, "fair-turn");
+  info.append(el("b", t("Turno {n}", { n: g.turn })));
+  if (p.tide) { const tide = el("span", undefined, "fair-tide"); tide.append(icon("wave"), el("b", p.tide)); tide.title = t("Acqua alta"); info.append(tide); }
+  bar.append(menu, up, hero, roll1, freeze, info);
+  return bar;
+}
+
+// barra in basso: potere dell'eroe (medaglione), oboli e Combatti
+function bottomBar(p) {
+  const bar = el("div", undefined, "fair-actions");
+  if (aim !== null) {
+    bar.append(btn(t("Annulla"), () => { aim = null; showShop(); }));
+    return bar;
+  }
+  const pw = fairPowers[p.hero];
+  const power = btn(undefined, () => select("power", null), `fair-power${pw.passive ? " passive" : ""}${p.powerUsed ? " used" : ""}${!pw.passive && canUsePower(p) ? " can" : ""}`);
+  if (sel?.zone === "power") power.classList.add("selected");
+  const orb = el("span", undefined, "fpw-orb");
+  const pimg = el("img"); pimg.src = portraitOf(p); pimg.alt = "";
+  orb.append(pimg, icon(pw.passive ? "moon" : "bolt"));
+  power.append(orb);
+  if (!pw.passive) power.append(el("span", String(pw.cost), "fp-gem"));
+  power.setAttribute("aria-label", `${t(pw.name)}: ${t(pw.text)}`);
   const coins = el("div", undefined, "fair-coins");
   const coin = el("img"); coin.src = "assets/fiera/simbolo-fiera.webp"; coin.alt = "";
   coins.append(coin, el("b", `${p.gold}/${p.maxGold}`));
   coins.setAttribute("aria-label", t("{n} oboli", { n: p.gold }));
-  const turn = el("div", t("Turno {n}", { n: g.turn }), "fair-turn");
-  const lvl = btn(undefined, () => act(() => levelUp(g, p), "level"), "fair-level");
-  lvl.append(el("small", t("Livello")), el("b", p.level));
-  if (p.level < 6) lvl.append(el("span", t("Sali · {n}", { n: levelCost(p) }), "fair-cost"));
-  lvl.disabled = p.level >= 6 || p.gold < levelCost(p) || Boolean(p.discover);
-  lvl.setAttribute("aria-label", p.level < 6 ? t("Sali al Livello di Fiera {n} per {c} oboli", { n: p.level + 1, c: levelCost(p) }) : t("Livello di Fiera massimo"));
-  const pw = fairPowers[p.hero];
-  const power = btn(undefined, () => act(() => usePower(g, p), "power"), `fair-power${pw.passive ? " passive" : ""}${p.powerUsed ? " used" : ""}`);
-  power.append(icon(pw.passive ? "moon" : "bolt"), el("small", t(pw.name)));
-  if (!pw.passive) power.append(el("span", String(pw.cost), "fair-cost"));
-  power.disabled = !pw.passive && !canUsePower(p);
-  power.title = t(pw.text);
-  power.setAttribute("aria-label", `${t(pw.name)}: ${t(pw.text)}`);
-  if (pw.passive) power.onclick = () => showToast(`${t(pw.name)}: ${t(pw.text)}`);
-  const menu = btn(undefined, () => { if (confirm(t("Uscire dalla Fiera? La partita resta salvata e potrai riprenderla."))) closeScreen(); }, "fair-exit");
-  menu.append(icon("lock"));
-  menu.setAttribute("aria-label", t("Esci (la partita resta salvata)"));
-  bar.append(menu, hero, turn, coins, lvl, power);
-  if (p.tide) { const tide = el("div", undefined, "fair-tide"); tide.append(icon("wave"), el("b", p.tide)); tide.title = t("Acqua alta"); bar.append(tide); }
+  const go = btn(t("Combatti!"), () => endTurn(), "primary fair-go");
+  go.disabled = busy;
+  bar.append(power, coins, go);
   return bar;
 }
 
@@ -268,7 +354,7 @@ function leaderboard() {
     const li = el("li", undefined, `${p.human ? "mine" : ""}${p.alive ? "" : " out"}${p.lastResult ? ` r-${p.lastResult}` : ""}`);
     const b = btn(undefined, () => showRival(p));
     const img = el("img"); img.src = portraitOf(p); img.alt = "";
-    b.append(img, el("b", p.alive ? p.life : `${p.place}°`, "lb-life"), el("small", t("L{n}", { n: p.level }), "lb-level"));
+    b.append(img, el("b", p.alive ? p.life : `${p.place}°`, "lb-life"), el("small", stars(p.level), "lb-level"));
     b.setAttribute("aria-label", `${p.name}: ${p.alive ? t("{n} punti vita", { n: p.life }) : t("eliminato, {n}° posto", { n: p.place })}`);
     li.append(b);
     list.append(li);
@@ -294,63 +380,209 @@ function showRival(p) {
   layer.append(box);
   layer.addEventListener("click", e => { if (e.target === layer) layer.remove(); });
   screen.append(layer);
+  mountIcons(layer);
 }
 
 function select(zone, index) {
+  if (dragged) return;
+  aim = null;
   sel = sel && sel.zone === zone && sel.index === index ? null : { zone, index };
   D.sound("select");
   showShop();
 }
 
-function actionBar(p) {
-  const bar = el("div", undefined, "fair-actions");
-  if (sel) {
-    const list = sel.zone === "shop" ? p.shop : sel.zone === "board" ? p.board : p.hand;
-    const u = list[sel.index];
-    if (!u) { sel = null; return actionBar(p); }
-    const c = cardOf(u);
-    bar.append(el("strong", c.name, "fair-sel-name"));
-    if (sel.zone === "shop") {
-      const b = btn(t("Compra · {n}", { n: buyCost(p) }), () => { const i = sel.index; sel = null; act(() => buy(g, p, i), "buy"); }, "primary");
-      b.disabled = p.gold < buyCost(p) || p.hand.length >= rules.handMax;
-      bar.append(b);
-    }
-    if (sel.zone === "hand") {
-      const b = btn(t("Gioca"), () => { const i = sel.index; sel = null; act(() => play(g, p, i), "play"); }, "primary");
-      b.disabled = p.board.length >= rules.boardMax;
-      bar.append(b);
-    }
-    if (sel.zone === "board") {
-      const i = sel.index;
-      const left = btn("◀", () => { if (move(g, p, i, i - 1)) sel.index = i - 1; showShop(); }); left.disabled = i === 0; left.setAttribute("aria-label", t("Sposta a sinistra"));
-      const right = btn("▶", () => { if (move(g, p, i, i + 1)) sel.index = i + 1; showShop(); }); right.disabled = i >= p.board.length - 1; right.setAttribute("aria-label", t("Sposta a destra"));
-      bar.append(left, right, btn(t("Vendi · +{n}", { n: u.id === 225 ? (u.golden ? 3 : 2) : rules.sell }), () => { sel = null; act(() => sell(g, p, i), "sell"); }, "danger"));
-    }
-    bar.append(btn(t("Dettagli"), () => showDetails(u)));
-    return bar;
-  }
-  const rc = rollCost(p);
-  const r = btn(rc ? t("Rinnova · {n}", { n: rc }) : t("Rinnova · gratis"), () => act(() => roll(g, p), "roll"));
-  r.disabled = p.gold < rc || Boolean(p.discover);
-  const f = btn(p.frozen ? t("Scongela") : t("Congela"), () => act(() => toggleFreeze(g, p), "freeze"), p.frozen ? "on" : "");
-  f.setAttribute("aria-pressed", p.frozen);
-  const go = btn(t("Combatti!"), () => endTurn(), "primary fair-go");
-  go.disabled = busy;
-  bar.append(r, f, go);
-  return bar;
+// ---------- Anteprima grande della carta scelta, con i pulsanti ----------
+function spellCard(p, s) {
+  const sp = fairSpells[s.id];
+  const card = el("div", undefined, "fair-spell-card");
+  const orb = el("span", undefined, "fsc-orb");
+  orb.append(icon(sp.icon));
+  card.append(el("span", sp.cost, "fsc-cost"), orb, el("strong", t(sp.name), "fsc-name"), el("p", spellLine(p, s), "fsc-text"));
+  return card;
+}
+function powerCard(p) {
+  const pw = fairPowers[p.hero];
+  const card = el("div", undefined, "fair-spell-card power");
+  const orb = el("span", undefined, "fsc-orb");
+  const img = el("img"); img.src = portraitOf(p); img.alt = "";
+  orb.append(img);
+  if (!pw.passive) card.append(el("span", pw.cost, "fsc-cost"));
+  card.append(orb, el("strong", t(pw.name), "fsc-name"), el("p", t(pw.text), "fsc-text"));
+  return card;
 }
 
-const actionSounds = { buy: "summon", play: "play", sell: "mana", roll: "cast", level: "reward", power: "power", freeze: "select" };
+function previewPanel(p) {
+  if (!sel || aim !== null) return null;
+  const panel = el("div", undefined, "fair-preview");
+  panel.setAttribute("role", "dialog");
+  const side = el("div", undefined, "fpv-side");
+  const buttons = el("div", undefined, "fpv-buttons");
+  const close = () => { sel = null; showShop(); };
+  if (sel.zone === "power") {
+    const pw = fairPowers[p.hero];
+    panel.setAttribute("aria-label", t(pw.name));
+    panel.append(powerCard(p));
+    side.append(el("h3", t(pw.name)), el("p", pw.passive ? t("Potere passivo: funziona da solo.") : p.powerUsed ? t("Già usato in questo turno.") : t("Una volta per turno."), "muted"));
+    if (!pw.passive) { const b = btn(t("Usa · {n}", { n: pw.cost }), () => { sel = null; act(() => usePower(g, p), "power"); }, "primary"); b.disabled = !canUsePower(p); buttons.append(b); }
+  } else if (sel.zone === "spellshop" || sel.zone === "spell") {
+    const s = sel.zone === "spellshop" ? p.spellShop : p.spells[sel.index];
+    if (!s) { sel = null; return null; }
+    const sp = fairSpells[s.id];
+    panel.setAttribute("aria-label", t(sp.name));
+    panel.append(spellCard(p, s));
+    side.append(el("h3", t(sp.name)), el("p", t("Incantesimo · Livello {n}", { n: sp.tier }), "muted"));
+    if (sel.zone === "spellshop") {
+      const b = btn(t("Compra · {n}", { n: sp.cost }), () => { sel = null; act(() => buySpell(g, p), "buy"); }, "primary");
+      b.disabled = p.gold < sp.cost || !handRoom(p) || Boolean(p.discover);
+      buttons.append(b);
+    } else {
+      const i = sel.index;
+      const b = btn(t("Usa"), () => useSpell(i), "primary");
+      b.disabled = !canCast(g, p, i);
+      buttons.append(b);
+      if (s.usedTurn === g.turn) side.append(el("p", t("Già usato in questo turno: torna utilizzabile al prossimo."), "muted"));
+    }
+  } else {
+    const list = sel.zone === "shop" ? p.shop : sel.zone === "board" ? p.board : p.hand;
+    const u = list[sel.index];
+    if (!u) { sel = null; return null; }
+    const c = cardOf(u);
+    panel.setAttribute("aria-label", c.name);
+    if (c.art && D.cardFace) panel.append(D.cardFace({ ...c, cost: c.tier, rarity: c.rarity }, c.art, { cost: c.tier, attack: u.atk, health: u.hp }, { className: "fair-face" }));
+    side.append(el("h3", `${c.name}${u.golden ? ` · ${t("Ascesa")}` : ""}`),
+      el("p", [t("Livello {n}", { n: c.tier }), c.tribe ? t(c.tribe) : t("Senza tipo")].join(" · "), "muted"),
+      el("p", c.text ? t(c.text) : t("Nessun effetto."), "fpv-text"));
+    const kwText = Object.keys(keywordMarks).filter(k => u.kw[k]).map(k => fairKeywords.find(([n]) => n === keywordName[k])).filter(Boolean);
+    for (const [n, text] of kwText) { const d = el("p", undefined, "fpv-kw"); d.append(el("b", `${t(n)}: `), t(text)); side.append(d); }
+    if (u.golden) side.append(el("p", t("Ascesa: statistiche doppie ed effetto doppio."), "fair-gold-note"));
+    const i = sel.index;
+    if (sel.zone === "shop") {
+      const b = btn(t("Compra · {n}", { n: buyCost(p) }), () => { sel = null; act(() => buy(g, p, i), "buy"); }, "primary");
+      b.disabled = p.gold < buyCost(p) || !handRoom(p) || Boolean(p.discover);
+      buttons.append(b);
+    }
+    if (sel.zone === "hand") {
+      const b = btn(t("Gioca"), () => { sel = null; act(() => play(g, p, i), "play"); }, "primary");
+      b.disabled = p.board.length >= rules.boardMax || Boolean(p.discover);
+      buttons.append(b);
+    }
+    if (sel.zone === "board") {
+      const left = btn("◀", () => { if (move(g, p, i, i - 1)) sel.index = i - 1; showShop(); }); left.disabled = i === 0; left.setAttribute("aria-label", t("Sposta a sinistra"));
+      const right = btn("▶", () => { if (move(g, p, i, i + 1)) sel.index = i + 1; showShop(); }); right.disabled = i >= p.board.length - 1; right.setAttribute("aria-label", t("Sposta a destra"));
+      buttons.append(left, right, btn(t("Vendi · +{n}", { n: u.id === 225 ? (u.golden ? 3 : 2) : rules.sell }), () => { sel = null; act(() => sell(g, p, i), "sell"); }, "danger"));
+    }
+    buttons.append(btn(t("Dettagli"), () => showDetails(u)));
+  }
+  const x = btn("✕", close, "fpv-close");
+  x.setAttribute("aria-label", t("Chiudi"));
+  side.append(buttons);
+  panel.append(side, x);
+  return panel;
+}
+
+function useSpell(i) {
+  const p = me();
+  const s = p.spells[i];
+  if (!s || !canCast(g, p, i)) return;
+  sel = null;
+  if (spellNeedsTarget(s)) { aim = i; D.sound("select"); showShop(); return; }
+  act(() => castSpell(g, p, i), "spell");
+}
+function castOn(target) {
+  const p = me();
+  const i = aim;
+  aim = null;
+  act(() => castSpell(g, p, i, target), "spell");
+}
+
+const actionSounds = { buy: "summon", play: "play", sell: "mana", roll: "cast", level: "reward", power: "power", freeze: "select", spell: "cast", move: "select" };
 function act(fn, kind) {
   if (busy) return;
   const p = me();
   const before = p.hand.filter(u => u.golden).length;
-  if (!fn()) { D.sound("select"); D.buzz(20); return; }
+  if (!fn()) { D.sound("select"); D.buzz(20); showShop(); return; }
   D.sound(actionSounds[kind] ?? "select");
   let msg = "";
   if (p.hand.filter(u => u.golden).length > before) { msg = t("Ascesa! Tre copie si sono fuse: giocala per scegliere una creatura del livello superiore."); D.sound("reward"); }
   if (kind === "level") msg = t("Livello di Fiera {n}: il Banco offre creature più forti.", { n: p.level });
   showShop(msg);
+}
+
+// ---------- Trascinamento ----------
+// Dal Banco alla mano o al campo: compra (e gioca). Dalla mano al campo: gioca nel punto scelto.
+// Dal campo al Banco: vendi. Nel campo: cambia posto. Un incantesimo sul campo: si usa (sulla creatura sotto il dito).
+let dragged = false;
+function enableDrag(wrap, p) {
+  wrap.querySelectorAll(".fair-unit[data-zone], .fair-spell[data-zone]").forEach(node => {
+    node.addEventListener("pointerdown", e => {
+      if (busy || p.discover || aim !== null || (e.pointerType === "mouse" && e.button !== 0)) return;
+      const start = { x: e.clientX, y: e.clientY };
+      let ghost = null;
+      const moveHandler = ev => {
+        if (!ghost && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 10) return;
+        if (!ghost) {
+          const r = node.getBoundingClientRect();
+          ghost = node.cloneNode(true);
+          ghost.classList.add("fair-ghost");
+          ghost.style.width = `${r.width}px`;
+          document.body.append(ghost);
+          node.classList.add("dragging");
+          dragged = true;
+        }
+        ghost.style.left = `${ev.clientX}px`;
+        ghost.style.top = `${ev.clientY}px`;
+        const over = dropZoneAt(ev.clientX, ev.clientY);
+        wrap.querySelectorAll("[data-drop]").forEach(z => z.classList.toggle("drop-on", z === over));
+      };
+      const up = ev => {
+        window.removeEventListener("pointermove", moveHandler);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        if (!ghost) return;
+        ghost.remove();
+        node.classList.remove("dragging");
+        setTimeout(() => { dragged = false; }, 0);
+        if (ev.type === "pointercancel") return showShop();
+        drop(p, node.dataset.zone, node.dataset.index === undefined ? null : Number(node.dataset.index), ev.clientX, ev.clientY);
+      };
+      window.addEventListener("pointermove", moveHandler);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+    });
+  });
+}
+function dropZoneAt(x, y) {
+  const hit = document.elementsFromPoint(x, y).find(n => n.closest?.("[data-drop]") && !n.closest(".fair-ghost"));
+  return hit?.closest("[data-drop]") ?? null;
+}
+// posto nel campo sotto il dito
+function boardSlotAt(x) {
+  const units = [...screen.querySelectorAll('.fair-board .fair-unit[data-zone="board"]')];
+  const i = units.findIndex(n => { const r = n.getBoundingClientRect(); return x < r.left + r.width / 2; });
+  return i < 0 ? units.length : i;
+}
+function drop(p, zone, index, x, y) {
+  const target = dropZoneAt(x, y)?.dataset.drop;
+  sel = null;
+  if (zone === "shop" && (target === "hand" || target === "board")) {
+    const pos = boardSlotAt(x);
+    return act(() => {
+      if (!buy(g, p, index)) return false;
+      if (target === "board" && p.board.length < rules.boardMax && !p.discover) { const u = p.hand.at(-1); if (u && !u.golden) play(g, p, p.hand.length - 1, pos); }
+      return true;
+    }, target === "board" ? "play" : "buy");
+  }
+  if (zone === "spellshop" && (target === "hand" || target === "board")) return act(() => buySpell(g, p), "buy");
+  if (zone === "hand" && target === "board") return act(() => play(g, p, index, boardSlotAt(x)), "play");
+  if (zone === "board" && target === "shop") return act(() => sell(g, p, index), "sell");
+  if (zone === "board" && target === "board") { const to = Math.min(p.board.length - 1, boardSlotAt(x) - (boardSlotAt(x) > index ? 1 : 0)); return act(() => to === index || move(g, p, index, to), "move"); }
+  if (zone === "spell" && target === "board") {
+    const s = p.spells[index];
+    if (!spellNeedsTarget(s)) return act(() => castSpell(g, p, index), "spell");
+    const under = document.elementsFromPoint(x, y).find(n => n.closest?.('.fair-unit[data-zone="board"]'))?.closest(".fair-unit");
+    if (under) return act(() => castSpell(g, p, index, Number(under.dataset.index)), "spell");
+  }
+  showShop();
 }
 
 function showDiscover(p) {
@@ -387,6 +619,7 @@ async function endTurn() {
   if (p.discover) return showDiscover(p);
   busy = true;
   sel = null;
+  aim = null;
   for (const x of alive(g)) if (!x.human) aiTurn(g, x);
   const results = playRound(g, { record: p.idx });
   lastResult = results.find(r => r.a === p.idx || r.b === p.idx);

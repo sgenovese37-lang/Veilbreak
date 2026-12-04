@@ -1,4 +1,4 @@
-// La Fiera del Velo su telefono: ingresso, scelta del campione, Banco (compra, gioca, vendi, rinnova),
+// La Fiera del Velo su telefono: ingresso, scelta del campione, Banco (compra, gioca, vendi, rinnova, trascina, incantesimi),
 // combattimento animato, partita salvata e ripresa, classifica finale con le Schegge.
 const { chromium, devices } = require('playwright');
 const assert = require('assert');
@@ -22,18 +22,19 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   assert.match(await page.locator('.fair-coins').innerText(), /3\/3/);
   // compra e gioca
   await page.click('.fair-bank .fair-unit >> nth=0');
-  await page.click('.fair-actions >> text=Compra');
+  await page.click('.fair-preview >> text=Compra');
   assert.equal(await page.locator('.fair-hand .fair-unit').count(), 1, 'la creatura comprata è in mano');
   await page.click('.fair-hand .fair-unit >> nth=0');
-  await page.click('.fair-actions >> text=Gioca');
+  await page.click('.fair-preview >> text=Gioca');
   assert.equal(await page.locator('.fair-board .fair-unit').count(), 1, 'la creatura è nel campo');
   await page.screenshot({ path: shots + 'fiera-banco.png' });
   // dettagli della creatura
   await page.click('.fair-board .fair-unit >> nth=0');
-  await page.click('.fair-actions >> text=Dettagli');
+  await page.click('.fair-preview >> text=Dettagli');
   await page.locator('.fair-details .card-face img').waitFor({ state: 'visible', timeout: 5000 });
   await page.click('.fair-modal >> text=Chiudi');
-  await page.click('.fair-board .fair-unit >> nth=0');
+  await page.click('.fpv-close');
+  assert.equal(await page.locator('.fair-preview').count(), 0, 'anteprima chiusa');
   // combattimento
   await page.click('.fair-go');
   await page.waitForSelector('.fair-fight');
@@ -48,12 +49,40 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   assert.match(await page.locator('.fair-coins').innerText(), /\/4$/, 'quattro oboli al secondo turno');
   // vendi e rinnova
   await page.click('.fair-board .fair-unit >> nth=0');
-  const gain = Number((await page.locator('.fair-actions >> text=Vendi').innerText()).match(/\+(\d)/)[1]);   // 1 (2 per il Ladruncolo)
-  await page.click('.fair-actions >> text=Vendi');
+  const gain = Number((await page.locator('.fair-preview >> text=Vendi').innerText()).match(/\+(\d)/)[1]);   // 1 (2 per il Ladruncolo)
+  await page.click('.fair-preview >> text=Vendi');
   assert.match(await page.locator('.fair-coins').innerText(), new RegExp(`${coins2 + gain}/4`), 'vendere rende oboli');
-  const refresh = await page.locator('.fair-actions >> text=Rinnova').innerText();
-  await page.click('.fair-actions >> text=Rinnova');
-  assert.match(await page.locator('.fair-coins').innerText(), new RegExp(`${coins2 + gain - (/gratis/i.test(refresh) ? 0 : 1)}/4`), 'rinnovare costa 1 obolo');
+  const refresh = Number(await page.locator('.fair-plaque:has-text("Rinnova") .fp-gem').innerText());
+  await page.click('.fair-plaque:has-text("Rinnova")');
+  const coins3 = coins2 + gain - refresh;
+  assert.match(await page.locator('.fair-coins').innerText(), new RegExp(`${coins3}/4`), 'rinnovare costa 1 obolo');
+  // trascinare: dal Banco al campo compra e gioca in un solo gesto
+  const drag = async (from, to) => {
+    const a = await page.locator(from).boundingBox(), b = await page.locator(to).boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 }); await page.mouse.up();
+  };
+  await drag('.fair-bank .fair-unit >> nth=0', '.fair-board .fair-row');
+  assert.equal(await page.locator('.fair-board .fair-unit').count(), 1, 'trascinata dal Banco al campo');
+  assert.match(await page.locator('.fair-coins').innerText(), new RegExp(`${coins3 - 3}/4`), 'comprata trascinando');
+  // incantesimo: Moneta del Traghettatore comprata e usata (+2 oboli)
+  await page.evaluate(async () => { const m = await import('./fiera-ui.mjs'); const g = m.fairDebug.game(); g.players[0].gold += 1; g.players[0].spellShop = { uid: 99999, id: 301 }; m.fairDebug.showShop(); });
+  await page.click('.fair-spell[data-zone="spellshop"]');
+  assert.match(await page.locator('.fair-preview').innerText(), /Moneta del Traghettatore/);
+  await page.click('.fair-preview >> text=Compra');
+  assert.equal(await page.locator('.fair-hand .fair-spell').count(), 1, 'incantesimo in mano');
+  const before = Number((await page.locator('.fair-coins').innerText()).split('/')[0]);
+  await page.click('.fair-hand .fair-spell');
+  await page.click('.fair-preview >> text=Usa');
+  assert.equal(Number((await page.locator('.fair-coins').innerText()).split('/')[0]), before + 2, 'la Moneta dà 2 oboli');
+  // incantesimo con bersaglio: Ceralacca dà Guscio alla creatura scelta
+  await page.evaluate(async () => { const m = await import('./fiera-ui.mjs'); const g = m.fairDebug.game(); g.players[0].spells.push({ uid: 99998, id: 308, uses: 1, usedTurn: 0 }); m.fairDebug.showShop(); });
+  await page.click('.fair-hand .fair-spell');
+  await page.click('.fair-preview >> text=Usa');
+  assert.equal(await page.locator('.fair-board .fair-unit.target').count(), 1, 'scegli il bersaglio');
+  await page.click('.fair-board .fair-unit >> nth=0');
+  assert.equal(await page.locator('.fair-board .fair-unit.shielded').count(), 1, 'Guscio dato');
+  await page.screenshot({ path: shots + 'fiera-incantesimi.png' });
   // esci e riprendi
   page.once('dialog', d => d.accept());
   await page.click('.fair-exit');

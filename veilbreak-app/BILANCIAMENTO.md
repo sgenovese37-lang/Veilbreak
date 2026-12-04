@@ -147,3 +147,9 @@ Simulazione: `node tools/simula_fiera.mjs 400 Normale` (otto computer, ~4 s). Pa
 - Poteri ritoccati: Decreto +1/+1 (era +1/+2, 80% nei primi 4), Sigillo d'Ufficio −2 al costo del livello, Sovraccarico 2 oboli dopo una vittoria, Scatto +2/+2, Scarica 3 danni, Richiamo due rinnovi gratis, Fili 1 obolo.
 - Demoni ritoccati: Neon Succube e Regina Statica potenziano un solo Demone (con tutti i Demoni il tipo finiva primo nel 31% delle partite).
 - Posto medio dei dodici poteri: tra 3,9 e 5,0 (8 è l'ultimo).
+
+## Fiera del Velo: incantesimi del Banco (0.1.58, 4 dicembre 2026)
+- Uno spazio incantesimo a destra del Banco, rifornito a ogni rinnovo (si congela con il Banco); 12 incantesimi dal livello 1 al 6, scorta illimitata.
+- Costi: Moneta 1 (+2 oboli), Lucido 1 (+2/+1), Giro di Banco 1 (2 rinnovi gratis), Biglietto 3 (scopri del tuo livello), Calice 2 (+2/+2 a caso, +1/+1 a ogni Calice usato), Sguardo 4 (scopri livello 2-3, 3 utilizzi, uno per turno), Applauso 3 (+1/+1 a tutti), Ceralacca 2 (Guscio), Lume 2 (Ritorno), Patto 2 (+4/+4 e 3 danni all'eroe), Gran Finale 4 (+3/+3 al tipo più numeroso), Specchio 5 (copia in mano).
+- Gli incantesimi occupano posto in mano (massimo 10 tra creature e incantesimi).
+- Simulazione 200 partite (Normale) dopo l'aggiunta: turni medi 13,4; poteri tra 6% e 16% di vittorie, posto medio tra 4,0 e 5,3.

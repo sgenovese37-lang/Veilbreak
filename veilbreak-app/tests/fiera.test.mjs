@@ -166,3 +166,63 @@ test("una partita salvata si riprende identica (anche la casualità)", async () 
   for (const x of [g, copy]) { for (const p of alive(x)) if (!p.human) aiTurn(x, p); playRound(x); startTurn(x); }
   assert.deepEqual(copy.players.map(p => [p.life, p.shop.map(u => u.id)]), g.players.map(p => [p.life, p.shop.map(u => u.id)]));
 });
+
+test("incantesimi del Banco: uno nello spazio a destra, si comprano, vanno in mano e si usano", async () => {
+  const { fairSpells, buySpell, castSpell, canCast, handRoom } = await import("../fiera.mjs");
+  assert.equal(Object.keys(fairSpells).length, 12);
+  const g = createGame({ seed: 31, human: { name: "Io", hero: "ottavia" } });
+  startTurn(g);
+  const me = g.players[0];
+  assert.ok(me.spellShop && fairSpells[me.spellShop.id].tier === 1, "un incantesimo del livello 1");
+  // Moneta del Traghettatore: costa 1, dà 2 oboli
+  me.spellShop = { uid: 900, id: 301 };
+  me.gold = 1;
+  assert.ok(buySpell(g, me));
+  assert.equal(me.gold, 0);
+  assert.equal(me.spellShop, null);
+  assert.equal(me.spells.length, 1);
+  assert.ok(castSpell(g, me, 0));
+  assert.equal(me.gold, 2);
+  assert.equal(me.spells.length, 0);
+  // con bersaglio: Lucido da Ottoni +2/+1; senza creature non si può usare
+  me.spells.push({ uid: 901, id: 302, uses: 1, usedTurn: 0 });
+  assert.ok(!canCast(g, me, 0), "serve una creatura");
+  me.board = [makeUnit(g, 213)];
+  const { atk, hp } = me.board[0];
+  assert.ok(!castSpell(g, me, 0), "senza bersaglio non parte");
+  assert.ok(castSpell(g, me, 0, 0));
+  assert.deepEqual([me.board[0].atk, me.board[0].hp], [atk + 2, hp + 1]);
+  // Sguardo oltre il Velo: tre utilizzi, uno per turno, scopre creature di livello 2 o 3
+  me.spells.push({ uid: 902, id: 306, uses: 3, usedTurn: 0 });
+  assert.ok(castSpell(g, me, 0));
+  assert.ok(me.discover.every(id => [2, 3].includes(fairCard(id).tier)));
+  pickDiscover(g, me, 0);
+  assert.equal(me.spells[0].uses, 2);
+  assert.ok(!canCast(g, me, 0), "una volta per turno");
+  startTurn(g);
+  assert.ok(canCast(g, me, 0));
+  // Calice della Fiera: cresce a ogni uso
+  me.board = [makeUnit(g, 213)];
+  const base = me.board[0].atk;
+  me.spells = [{ uid: 903, id: 305, uses: 1, usedTurn: 0 }, { uid: 904, id: 305, uses: 1, usedTurn: 0 }];
+  castSpell(g, me, 0); castSpell(g, me, 0);
+  assert.equal(me.board[0].atk, base + 2 + 3);
+  // gli incantesimi occupano posto in mano
+  me.hand = []; me.spells = Array.from({ length: 10 }, (_, i) => ({ uid: 1000 + i, id: 301, uses: 1, usedTurn: 0 }));
+  assert.ok(!handRoom(me));
+  me.gold = 10;
+  assert.ok(!buy(g, me, 0), "mano piena");
+});
+
+test("una partita salvata prima degli incantesimi si riprende", async () => {
+  const { saveGame, loadGame } = await import("../fiera.mjs");
+  const g = createGame({ seed: 41, human: { name: "Io", hero: "ottavia" } });
+  startTurn(g);
+  const old = JSON.parse(saveGame(g));
+  for (const p of old.players) { delete p.spells; delete p.spellShop; delete p.chalices; }
+  const copy = loadGame(JSON.stringify(old));
+  assert.deepEqual(copy.players[0].spells, []);
+  for (const p of alive(copy)) if (!p.human) aiTurn(copy, p);
+  playRound(copy); startTurn(copy);
+  assert.ok(copy.players[0].spellShop);
+});

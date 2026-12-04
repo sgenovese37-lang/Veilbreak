@@ -1,7 +1,7 @@
 // La Fiera del Velo: i sette avversari del computer. Ognuno ha un carattere (persona) che decide
 // quando salire di livello e cosa comprare; la difficoltà cambia quanto bene sceglie.
 import { fairCard } from "./fiera-dati.mjs";
-import { rules, buy, sell, roll, play, levelUp, levelCost, buyCost, rollCost, usePower, canUsePower, pickDiscover, toggleFreeze, fairPowers } from "./fiera.mjs";
+import { rules, handRoom, fairSpells, buySpell, castSpell, canCast, spellNeedsTarget, buy, sell, roll, play, levelUp, levelCost, buyCost, rollCost, usePower, canUsePower, pickDiscover, toggleFreeze, fairPowers } from "./fiera.mjs";
 
 // valore aggiunto degli effetti (oltre alle statistiche)
 const effectValue = {
@@ -64,6 +64,26 @@ function chooseDiscover(g, p) {
   pickDiscover(g, p, best[0][1]);
 }
 
+function wantSpell(g, p, id) {
+  if (id === 310) return p.life > 12 && p.board.length > 0;
+  if ([302, 305, 307, 308, 309, 311, 312].includes(id)) return p.board.length > 0;
+  return true;
+}
+function bestTarget(g, p, id) {
+  const value = u => unitValue(g, p, u) + (id === 308 && u.kw.shield ? -50 : 0) + (id === 309 && u.kw.reborn ? -50 : 0);
+  return p.board.map((u, i) => [value(u), i]).sort((a, b) => b[0] - a[0])[0]?.[1] ?? null;
+}
+function castAll(g, p) {
+  for (let guard = 0; guard < 12; guard++) {
+    const i = p.spells.findIndex((s, k) => canCast(g, p, k) && wantSpell(g, p, s.id));
+    if (i < 0) break;
+    const s = p.spells[i];
+    if (!castSpell(g, p, i, spellNeedsTarget(s) ? bestTarget(g, p, s.id) : null)) break;
+    if (p.discover) chooseDiscover(g, p);
+    playHand(g, p);
+  }
+}
+
 export function aiTurn(g, p) {
   const r = g.r;
   const easy = g.difficulty === "Facile", hard = g.difficulty === "Difficile";
@@ -73,6 +93,7 @@ export function aiTurn(g, p) {
     if (counts.length) p.favor = counts[0][0];
   }
   if (p.hero === "vittoria-sale" && p.life > 15 && g.turn >= 2) usePower(g, p);
+  castAll(g, p);   // incantesimi con più utilizzi rimasti in mano
   if (wantLevel(g, p)) levelUp(g, p);
   let rolls = 0;
   const maxRolls = easy ? 1 : hard ? 6 : 3;
@@ -82,7 +103,7 @@ export function aiTurn(g, p) {
     const cost = buyCost(p);
     const offers = p.shop.map((u, i) => [unitValue(g, p, u, { buying: true }) + noise(), i]).sort((a, b) => b[0] - a[0]);
     const room = p.board.length + p.hand.length < rules.boardMax;
-    if (offers.length && p.gold >= cost && p.hand.length < rules.handMax) {
+    if (offers.length && p.gold >= cost && handRoom(p)) {
       if (room) { buy(g, p, offers[0][1]); continue; }
       if (!easy && p.board.length) {
         const weakest = p.board.map((u, i) => [unitValue(g, p, u), i]).sort((a, b) => a[0] - b[0])[0];
@@ -95,7 +116,10 @@ export function aiTurn(g, p) {
     if (p.level < 6 && p.gold >= levelCost(p) && wantLevel(g, p)) { levelUp(g, p); continue; }
     break;
   }
-  // con gli oboli avanzati: potere dell'eroe, poi congela il Banco se c'è una terza copia
+  // con gli oboli avanzati: incantesimo del Banco (usato subito), poi potere dell'eroe
+  if (p.spellShop && wantSpell(g, p, p.spellShop.id) && p.gold >= fairSpells[p.spellShop.id].cost && !(easy && r() < 0.5)) buySpell(g, p);
+  castAll(g, p);
+  // poi il potere dell'eroe e il Banco congelato se c'è una terza copia
   if (canUsePower(p) && fairPowers[p.hero].cost > 0) usePower(g, p);
   playHand(g, p);
   if (!easy && p.shop.some(u => [...p.board, ...p.hand].filter(x => x.id === u.id && !x.golden).length >= 2) && !p.frozen) toggleFreeze(g, p);
