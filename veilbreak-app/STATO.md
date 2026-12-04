@@ -192,6 +192,16 @@ Nello screenshot dell'utente restano bande nere (in basso e ai lati): l'app deve
 - Nel browser: tasto «Schermo intero» (Fullscreen API) nelle impostazioni o al primo tocco.
 - Da fare insieme al solo orizzontale e alla barra in basso.
 
+## Ottimizzazione RAM e batteria — PROSSIMO AGGIORNAMENTO (richiesta dell'utente del 4 dicembre)
+Già fatto: immagini in webp (507 file, ~73 MB in `assets`), modalità «Risparmio energetico», audio e braci che si fermano quando l'app va in secondo piano.
+Da fare:
+- Misurare prima e dopo (memoria JS e immagini decodificate, fps, CPU) con Chromium su tavolo, Collezione, Fiera e buste, per avere numeri veri.
+- Immagini: versioni ridotte per miniature e carte in mano (oggi molte usano l'immagine grande), caricamento solo quando servono (`loading="lazy"`, `decoding="async"`) e liberare quelle delle pagine della Collezione non visibili.
+- Animazioni: fermare tutto ciò che è fuori schermo o nascosto, limitare a 30 fps gli effetti di sfondo (braci, nebbia) e usare solo `transform`/`opacity`; meno ombre e sfocature pesanti (`backdrop-filter`, `box-shadow` grandi) sul tavolo.
+- Risparmio energetico automatico quando la batteria è sotto il 20% (dove il sistema lo dice) o quando il telefono è in modalità risparmio.
+- Pulizia della memoria: svuotare elenchi che crescono (registro della partita, `g.fx`, istantanee del computer) a fine partita e tra le partite; controllare che i listener vengano tolti quando si cambia schermata.
+- Android: niente lavoro in sottofondo, schermo che si spegne normalmente fuori dalla partita.
+
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
 2. ~~Fase 6 · gioco in orizzontale e Venezia Sommersa~~ (fatte il 2 dicembre, vedi sopra). Testo originale: **gioco in orizzontale**: il gioco deve seguire la rotazione automatica del telefono, come i grandi giochi di carte; tutto (partita e menu) impaginato anche in orizzontale. In partita: eroi al centro in alto e in basso, i due campi al centro, mano in basso a ventaglio, Essenza e mazzo ai lati, pulsante «Fine turno» a destra. Togliere il blocco verticale (`android:screenOrientation="portrait"` in `AndroidManifest.xml`) e usare l'orientamento del sensore. Anteprima mostrata all'utente il 26 novembre (prova con un foglio di stile aggiunto, non nel gioco).
