@@ -167,6 +167,12 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 - `fiera-rango.mjs`: 8 ranghi (Vagabondo 0 → Signore del Velo 3600 Fama), Fama per posto [+80,+55,+35,+15,-5,-10,-20,-25], vittorie ×0.5 Facile / ×1.5 Difficile, pavimento del rango raggiunto, premio in Schegge una volta per rango. Salvato in `profile.fiera.fame` e `topRank`. Test: `tests/fiera-rango.test.mjs`.
 - Cartellini con moneta sotto le creature (Banco: costo; campo: vendita, `sellValue` in fiera.mjs), tabella dei premi all'ingresso e premi accanto a ogni posto a fine partita, anteprima con testi più grandi.
 
+## Solo orizzontale: DA FARE nei prossimi giorni (proposta accettata dall'utente il 4 dicembre)
+- Bloccare la rotazione in orizzontale nell'app Android (`sensorLandscape` in AndroidManifest, così si gira di 180°) e `"orientation": "landscape"` nel manifest web.
+- Nel browser (iPhone/Safari non si blocca): schermata «Gira il telefono» quando è in verticale.
+- Giro di controllo di tutte le schermate in orizzontale (menu, Storia, Collezione, Mazzi, Negozio, Missioni, Fiera, tutorial, buste) e sistemazione dei punti meno curati; aggiornare le prove e2e che usano il verticale.
+- Facoltativo: togliere poco alla volta il CSS solo verticale.
+
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
 2. ~~Fase 6 · gioco in orizzontale e Venezia Sommersa~~ (fatte il 2 dicembre, vedi sopra). Testo originale: **gioco in orizzontale**: il gioco deve seguire la rotazione automatica del telefono, come i grandi giochi di carte; tutto (partita e menu) impaginato anche in orizzontale. In partita: eroi al centro in alto e in basso, i due campi al centro, mano in basso a ventaglio, Essenza e mazzo ai lati, pulsante «Fine turno» a destra. Togliere il blocco verticale (`android:screenOrientation="portrait"` in `AndroidManifest.xml`) e usare l'orientamento del sensore. Anteprima mostrata all'utente il 26 novembre (prova con un foglio di stile aggiunto, non nel gioco).
