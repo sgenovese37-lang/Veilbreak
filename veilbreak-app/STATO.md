@@ -163,6 +163,10 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 - `tests/effetti.test.mjs`: una prova per ogni carta con un testo (un test fallisce se una carta nuova non ha la sua prova: aggiungerla per il quarto set).
 - Effetti automatici annotati con `fx(g, side, card, text, extra)` in `game.mjs` (lista `g.fx`); in `app.mjs` `showEffects()` li mostra (avviso con miniatura, carta che si illumina, Segreti e carte rivelate in grande).
 
+## Fiera: rango, prezzi e testi (4 dicembre, 0.1.61)
+- `fiera-rango.mjs`: 8 ranghi (Vagabondo 0 → Signore del Velo 3600 Fama), Fama per posto [+80,+55,+35,+15,-5,-10,-20,-25], vittorie ×0.5 Facile / ×1.5 Difficile, pavimento del rango raggiunto, premio in Schegge una volta per rango. Salvato in `profile.fiera.fame` e `topRank`. Test: `tests/fiera-rango.test.mjs`.
+- Cartellini con moneta sotto le creature (Banco: costo; campo: vendita, `sellValue` in fiera.mjs), tabella dei premi all'ingresso e premi accanto a ogni posto a fine partita, anteprima con testi più grandi.
+
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
 2. ~~Fase 6 · gioco in orizzontale e Venezia Sommersa~~ (fatte il 2 dicembre, vedi sopra). Testo originale: **gioco in orizzontale**: il gioco deve seguire la rotazione automatica del telefono, come i grandi giochi di carte; tutto (partita e menu) impaginato anche in orizzontale. In partita: eroi al centro in alto e in basso, i due campi al centro, mano in basso a ventaglio, Essenza e mazzo ai lati, pulsante «Fine turno» a destra. Togliere il blocco verticale (`android:screenOrientation="portrait"` in `AndroidManifest.xml`) e usare l'orientamento del sensore. Anteprima mostrata all'utente il 26 novembre (prova con un foglio di stile aggiunto, non nel gioco).

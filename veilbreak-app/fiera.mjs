@@ -214,11 +214,14 @@ export function buy(g, p, index) {
   return true;
 }
 
+// oboli che si ricevono vendendo la creatura (il Ladruncolo del Velo rende di più)
+export const sellValue = u => (u.id === 225 ? 1 + mult(u) : rules.sell);
+
 export function sell(g, p, index) {
   const u = p.board[index];
   if (!u || p.discover) return false;
   p.board.splice(index, 1);
-  p.gold += u.id === 225 ? 1 + mult(u) : rules.sell;   // Ladruncolo del Velo
+  p.gold += sellValue(u);   // Ladruncolo del Velo: 2 (3 in Ascesa)
   if (u.id === 10) { const d = p.board.filter(x => isTribe(x, "Demone")); if (d.length) buff(pickOne(g.r, d), mult(u), mult(u)); }
   for (const b of p.board) if (b.id === 218) for (const d of p.board) if (isTribe(d, "Demone")) buff(d, 2 * mult(b), mult(b));
   returnToPool(g, u);

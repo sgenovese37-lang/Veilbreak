@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-04-d",
+    "data": "4 dicembre 2026",
+    "titolo": "La Fiera del Velo: ranghi, prezzi chiari e testi più grandi",
+    "voci": [
+      "Nuovo Rango della Fiera: 8 ranghi, da Vagabondo a Signore del Velo. Ogni partita dà o toglie Fama secondo il piazzamento, e non scendi mai sotto un rango già raggiunto.",
+      "Ogni nuovo rango raggiunto regala Schegge (da 50 a 500), una volta sola.",
+      "In Difficile le vittorie danno più Fama (Facile la metà); le sconfitte tolgono la stessa Fama a ogni difficoltà.",
+      "All'ingresso della Fiera: il tuo rango con la barra verso il prossimo, l'elenco di tutti i ranghi e la tabella dei premi per ogni posto (Schegge e Fama).",
+      "A fine partita: la Fama guadagnata o persa, la barra del rango e il premio di ogni posto accanto a ogni campione.",
+      "Sotto ogni creatura del Banco c'è il cartellino con il costo; sotto quelle del tuo campo quanto ricevi vendendola.",
+      "Nell'anteprima della creatura testi più grandi e pulsanti chiari: «Compra · 3 oboli», «Vendi · ricevi 1 obolo»."
+    ]
+  },
+  {
     "id": "2026-12-04-c",
     "data": "4 dicembre 2026",
     "titolo": "Controllo di tutte le carte: ogni effetto si vede",

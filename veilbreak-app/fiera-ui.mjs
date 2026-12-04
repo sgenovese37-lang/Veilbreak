@@ -10,9 +10,10 @@ import { recordAchievements } from "./achievements.mjs";
 import { fairCard, fairKeywords, fairName } from "./fiera-dati.mjs";
 import {
   rules, fairPowers, fairSpells, spellText, handRoom, buySpell, canCast, castSpell, spellNeedsTarget, createGame, startTurn, buy, sell, roll,
-  toggleFreeze, levelUp, levelCost, rollCost, buyCost, play, move, pickDiscover, usePower, canUsePower, playRound, alive, standings, heroOffer, saveGame, loadGame,
+  toggleFreeze, levelUp, levelCost, rollCost, buyCost, sellValue, play, move, pickDiscover, usePower, canUsePower, playRound, alive, standings, heroOffer, saveGame, loadGame,
 } from "./fiera.mjs";
 import { aiTurn } from "./fiera-ia.mjs";
+import { ranks, rankIndex, rankProgress, applyFame, fameFor } from "./fiera-rango.mjs";
 
 const D = { cardFace: null, sound: () => {}, buzz: () => {}, playMusic: () => {}, updateWallet: () => {}, back: () => {}, speed: () => 1 };
 export function setupFiera(deps) { Object.assign(D, deps); }
@@ -65,7 +66,7 @@ export function renderFairLobby(panel, onBack) {
   levels.setAttribute("role", "radiogroup");
   levels.setAttribute("aria-label", t("Difficoltà"));
   const drawLevels = () => levels.replaceChildren(...difficulties.map(d => {
-    const b = btn(t(d), () => { level = d; try { localStorage.setItem("veilbreak-fiera-livello", d); } catch { /* ok */ } drawLevels(); }, d === level ? "on" : "");
+    const b = btn(t(d), () => { level = d; try { localStorage.setItem("veilbreak-fiera-livello", d); } catch { /* ok */ } drawLevels(); prizes.replaceWith(prizes = prizeTable(level)); }, d === level ? "on" : "");
     b.setAttribute("aria-pressed", d === level);
     return b;
   }));
@@ -74,7 +75,7 @@ export function renderFairLobby(panel, onBack) {
   const saved = savedFair();
   if (saved) actions.append(btn(t("Riprendi la partita (turno {n})", { n: saved.turn }), () => { g = saved; openScreen(); showShop(); }, "primary"));
   actions.append(btn(t("Entra nella Fiera"), () => { if (saved && !confirm(t("Iniziare una nuova partita? Quella in corso andrà persa."))) return; chooseHero(level); }, saved ? "" : "primary"));
-  const prizes = el("p", t("Premi: 1° 120 Schegge · 2° 90 · 3° 70 · 4° 50 · dal 5° in giù 15. Ogni partita fa avanzare il Percorso ricompense."), "muted");
+  let prizes = prizeTable(level);
   const guide = el("details", undefined, "fair-guide");
   guide.append(el("summary", t("Come si gioca")));
   const ul = el("ul");
@@ -91,7 +92,51 @@ export function renderFairLobby(panel, onBack) {
   const kw = el("dl", undefined, "fair-keywords");
   for (const [name, text] of fairKeywords) kw.append(el("dt", t(name)), el("dd", t(text)));
   guide.append(ul, kw);
-  panel.replaceChildren(head, cover, info, stats, el("h3", t("Difficoltà")), levels, actions, prizes, guide);
+  panel.replaceChildren(head, cover, rankCard(rec), info, stats, el("h3", t("Difficoltà")), levels, actions, el("h3", t("Premi per piazzamento")), prizes, guide);
+}
+
+// ---------- Rango e premi ----------
+// stemma del rango: una pergamena con le stelle (una per rango raggiunto)
+function rankBadge(i, cls = "") {
+  const b = el("span", undefined, `fair-rank-badge r${i} ${cls}`.trim());
+  b.append(icon(i >= ranks.length - 1 ? "crown" : "star"), el("b", String(i + 1)));
+  return b;
+}
+function rankCard(rec) {
+  const fame = rec.fame ?? 0;
+  const pr = rankProgress(fame);
+  const box = el("div", undefined, "fair-rank");
+  const i = rankIndex(fame);
+  const words = el("div", undefined, "fr-words");
+  words.append(el("small", t("Il tuo rango nella Fiera")), el("strong", t(pr.now.name)));
+  const bar = el("span", undefined, "fr-bar");
+  const fill = el("i"); fill.style.width = `${Math.round(pr.share * 100)}%`; bar.append(fill);
+  words.append(bar, el("small", pr.next
+    ? t("{fame} Fama · mancano {n} per {rank} (+{s} Schegge)", { fame, n: pr.need, rank: t(pr.next.name), s: pr.next.reward })
+    : t("{fame} Fama · rango massimo raggiunto", { fame }), "fr-next"));
+  box.append(rankBadge(i), words);
+  const all = el("details", undefined, "fair-ranks");
+  all.append(el("summary", t("Tutti i ranghi")));
+  const ol = el("ol");
+  ranks.forEach((r, k) => {
+    const li = el("li", undefined, k <= i ? "got" : "");
+    li.append(rankBadge(k, "small"), el("span", t(r.name)), el("small", k ? t("da {n} Fama · premio {s} Schegge", { n: r.from, s: r.reward }) : t("rango di partenza")));
+    ol.append(li);
+  });
+  all.append(ol, el("p", t("Ogni partita dà o toglie Fama secondo il piazzamento. Non scendi mai sotto un rango già raggiunto."), "muted"));
+  box.append(all);
+  return box;
+}
+// tabella dei premi: posto, Schegge, Fama (secondo la difficoltà scelta)
+function prizeTable(level) {
+  const table = el("div", undefined, "fair-prizes");
+  table.append(el("b", t("Posto")), el("b", t("Schegge")), el("b", t("Fama ({level})", { level: t(level) })));
+  for (let place = 1; place <= 8; place++) {
+    const f = fameFor(place, level);
+    table.append(el("span", `${place}°`, place <= 4 ? "top" : ""), el("span", `+${rules.places[place]}`), el("span", f > 0 ? `+${f}` : String(f), f > 0 ? "up" : "down"));
+  }
+  table.append(el("small", t("Dal 1° al 4° posto la Fama sale, dal 5° scende. Ogni partita fa avanzare anche il Percorso ricompense.")));
+  return table;
 }
 
 // ---------- Schermo intero ----------
@@ -145,7 +190,14 @@ const keywordName = { taunt: "Provocazione", shield: "Guscio", reborn: "Ritorno"
 const keywordMarks = { taunt: "shield", shield: "gem", reborn: "candle", fury: "fury", rapid: "bolt", veiled: "veil", lifesteal: "heart" };
 const stars = n => "★".repeat(Math.max(1, n));
 
-function unitEl(u, { zone, index, onTap, small = false, can = false } = {}) {
+// price: cartellino con la moneta sotto il medaglione (al Banco quanto costa, nel campo quanto rende venderla)
+function priceTag(n, kind) {
+  const tag = el("span", undefined, `fu-price ${kind}`);
+  const coin = el("img"); coin.src = "assets/fiera/simbolo-fiera.webp"; coin.alt = ""; coin.draggable = false;
+  tag.append(coin, el("b", kind === "sell" ? `+${n}` : String(n)));
+  return tag;
+}
+function unitEl(u, { zone, index, onTap, small = false, can = false, price = null } = {}) {
   const c = cardOf(u);
   const b = btn(undefined, onTap, `fair-unit${u.golden ? " golden" : ""}${u.kw.taunt ? " taunt" : ""}${u.kw.shield ? " shielded" : ""}${u.kw.veiled ? " veiled" : ""}${small ? " small" : ""}${can ? " can" : ""}`);
   b.dataset.uid = u.uid;
@@ -161,7 +213,8 @@ function unitEl(u, { zone, index, onTap, small = false, can = false } = {}) {
   const kws = el("span", undefined, "fu-kw");
   for (const [k, name] of Object.entries(keywordMarks)) if (u.kw[k]) { const s = el("i", undefined, `fk fk-${k}`); s.append(icon(name)); s.title = t(keywordName[k]); kws.append(s); }
   if (kws.childElementCount) b.append(kws);
-  b.setAttribute("aria-label", `${c.name}${u.golden ? ` (${t("Ascesa")})` : ""}, ${t("Livello {n}", { n: c.tier })}, ${t("Attacco {a} · Difesa {d}", { a: u.atk, d: u.hp })}`);
+  if (price) b.append(priceTag(price.n, price.kind));
+  b.setAttribute("aria-label", `${price ? `${price.kind === "sell" ? t("vendita: +{n} oboli", { n: price.n }) : t("costo: {n} oboli", { n: price.n })}, ` : ""}${c.name}${u.golden ? ` (${t("Ascesa")})` : ""}, ${t("Livello {n}", { n: c.tier })}, ${t("Attacco {a} · Difesa {d}", { a: u.atk, d: u.hp })}`);
   return b;
 }
 
@@ -230,12 +283,12 @@ function showShop(message = "") {
   shopZone.dataset.drop = "shop";
   shopZone.setAttribute("aria-label", t("Banco"));
   const bankHead = el("div", undefined, "fair-zone-head");
-  bankHead.append(el("strong", t("Banco · Livello {n}", { n: p.level })));
+  bankHead.append(el("strong", t("Banco · Livello {n}", { n: p.level })), el("span", t("Compra: {n} oboli", { n: buyCost(p) }), "fair-head-price"));
   if (p.frozen) bankHead.append(el("span", t("Congelato"), "fair-frozen-tag"));
   shopZone.append(bankHead);
   const shopRow = el("div", undefined, "fair-row");
   shopRow.style.setProperty("--n", Math.max(5, p.shop.length + (p.spellShop ? 1 : 0)));
-  p.shop.forEach((u, i) => shopRow.append(unitEl(u, { zone: "shop", index: i, onTap: () => select("shop", i), can: canBuy })));
+  p.shop.forEach((u, i) => shopRow.append(unitEl(u, { zone: "shop", index: i, onTap: () => select("shop", i), can: canBuy, price: { n: buyCost(p), kind: "buy" } })));
   if (!p.shop.length) shopRow.append(el("p", t("Il Banco è vuoto: rinnovalo."), "muted"));
   if (p.spellShop) {
     const cost = fairSpells[p.spellShop.id].cost;
@@ -248,10 +301,12 @@ function showShop(message = "") {
   const boardZone = el("section", undefined, "fair-zone fair-board");
   boardZone.dataset.drop = "board";
   boardZone.setAttribute("aria-label", t("Il tuo campo"));
-  boardZone.append(el("div", t("Il tuo campo · {n}/{max}", { n: p.board.length, max: rules.boardMax }), "fair-zone-head"));
+  const boardHead = el("div", undefined, "fair-zone-head");
+  boardHead.append(el("span", t("Il tuo campo · {n}/{max}", { n: p.board.length, max: rules.boardMax })), el("span", t("Vendi: +{n} obolo", { n: rules.sell }), "fair-head-price sell"));
+  boardZone.append(boardHead);
   const boardRow = el("div", undefined, "fair-row");
   p.board.forEach((u, i) => {
-    const n = unitEl(u, { zone: "board", index: i, onTap: () => (aim !== null ? castOn(i) : select("board", i)) });
+    const n = unitEl(u, { zone: "board", index: i, onTap: () => (aim !== null ? castOn(i) : select("board", i)), price: { n: sellValue(u), kind: "sell" } });
     if (aim !== null) n.classList.add("target");
     boardRow.append(n);
   });
@@ -438,7 +493,7 @@ function previewPanel(p) {
     panel.append(spellCard(p, s));
     side.append(el("h3", t(sp.name)), el("p", t("Incantesimo · Livello {n}", { n: sp.tier }), "muted"));
     if (sel.zone === "spellshop") {
-      const b = btn(t("Compra · {n}", { n: sp.cost }), () => { sel = null; act(() => buySpell(g, p), "buy"); }, "primary");
+      const b = btn(t("Compra · {n} oboli", { n: sp.cost }), () => { sel = null; act(() => buySpell(g, p), "buy"); }, "primary");
       b.disabled = p.gold < sp.cost || !handRoom(p) || Boolean(p.discover);
       buttons.append(b);
     } else {
@@ -463,7 +518,7 @@ function previewPanel(p) {
     if (u.golden) side.append(el("p", t("Ascesa: statistiche doppie ed effetto doppio."), "fair-gold-note"));
     const i = sel.index;
     if (sel.zone === "shop") {
-      const b = btn(t("Compra · {n}", { n: buyCost(p) }), () => { sel = null; act(() => buy(g, p, i), "buy"); }, "primary");
+      const b = btn(t("Compra · {n} oboli", { n: buyCost(p) }), () => { sel = null; act(() => buy(g, p, i), "buy"); }, "primary");
       b.disabled = p.gold < buyCost(p) || !handRoom(p) || Boolean(p.discover);
       buttons.append(b);
     }
@@ -475,7 +530,7 @@ function previewPanel(p) {
     if (sel.zone === "board") {
       const left = btn("◀", () => { if (move(g, p, i, i - 1)) sel.index = i - 1; showShop(); }); left.disabled = i === 0; left.setAttribute("aria-label", t("Sposta a sinistra"));
       const right = btn("▶", () => { if (move(g, p, i, i + 1)) sel.index = i + 1; showShop(); }); right.disabled = i >= p.board.length - 1; right.setAttribute("aria-label", t("Sposta a destra"));
-      buttons.append(left, right, btn(t("Vendi · +{n}", { n: u.id === 225 ? (u.golden ? 3 : 2) : rules.sell }), () => { sel = null; act(() => sell(g, p, i), "sell"); }, "danger"));
+      buttons.append(left, right, btn(sellValue(u) === 1 ? t("Vendi · ricevi 1 obolo") : t("Vendi · ricevi {n} oboli", { n: sellValue(u) }), () => { sel = null; act(() => sell(g, p, i), "sell"); }, "danger"));
     }
     buttons.append(btn(t("Dettagli"), () => showDetails(u)));
   }
@@ -715,8 +770,10 @@ function finish() {
   rec.best = rec.best ? Math.min(rec.best, place) : place;
   if (place === 1) rec.wins++;
   if (place <= 4) rec.top4++;
-  profile.fiera = rec;
+  const fame = applyFame(rec, place, g.difficulty);
+  profile.fiera = fame.record;
   saveProfile(profile);
+  if (fame.reward) addShards(fame.reward, t("La Fiera del Velo: nuovo rango"));
   const event = { won: place <= 4, level: g.difficulty, kind: "fiera", hero: null, faction: null, fieraPlace: place, turns: g.turn, stats: { cards: 0, creatures: 0, spells: 0, heroDamage: 0, kills: 0, powers: 0 } };
   recordEvent(event);
   recordAchievements(event);
@@ -728,11 +785,24 @@ function finish() {
   view.append(crest, el("h2", place === 1 ? t("Hai vinto la Fiera del Velo!") : t("{n}° posto", { n: place })),
     el("p", place <= 4 ? t("Sei tra i primi quattro: la Fiera ti ricorderà.") : t("La Fiera si è presa la tua anima. Per stanotte."), "muted"),
     el("p", t("+{n} Schegge", { n: shards }), "reward-line"));
+  // rango: Fama guadagnata o persa, barra verso il prossimo rango, promozione
+  const rank = el("div", undefined, `fair-rank end${fame.promoted ? " promoted" : ""}`);
+  const pr = rankProgress(fame.after);
+  const words = el("div", undefined, "fr-words");
+  words.append(el("small", fame.promoted ? t("Nuovo rango!") : t("Il tuo rango nella Fiera")), el("strong", t(pr.now.name)));
+  const bar = el("span", undefined, "fr-bar");
+  const fill = el("i"); fill.style.width = `${Math.round(pr.share * 100)}%`; bar.append(fill);
+  words.append(bar, el("small", `${fame.delta >= 0 ? "+" : ""}${fame.delta} ${t("Fama")} · ${pr.next ? t("mancano {n} per {rank}", { n: pr.need, rank: t(pr.next.name) }) : t("rango massimo raggiunto")}`, `fr-next ${fame.delta >= 0 ? "up" : "down"}`));
+  rank.append(rankBadge(rankIndex(fame.after)), words);
+  view.append(rank);
+  if (fame.reward) view.append(el("p", t("Premio del nuovo rango: +{n} Schegge", { n: fame.reward }), "reward-line"));
   const list = el("ol", undefined, "fair-final");
   for (const x of standings(g)) {
     const li = el("li", undefined, x.human ? "mine" : "");
     const img = el("img"); img.src = portraitOf(x); img.alt = "";
-    li.append(el("b", `${x.place}°`), img, el("strong", x.name), el("small", t(fairPowers[x.hero].name)));
+    const f = fameFor(x.place, g.difficulty);
+    li.append(el("b", `${x.place}°`), img, el("strong", x.name), el("small", t(fairPowers[x.hero].name)),
+      el("span", `+${rules.places[x.place] ?? 15} ${t("Schegge")} · ${f > 0 ? "+" : ""}${f} ${t("Fama")}`, "ff-prize"));
     list.append(li);
   }
   const actions = el("div", undefined, "actions");

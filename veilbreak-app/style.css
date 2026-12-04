@@ -3147,3 +3147,62 @@ body.in-fair > :not(.fair-screen):not(dialog):not(.update-pop):not(.mode-intro) 
   .fx-note img { width: 2rem; height: 2.7rem; }
 }
 .energy-save .fx-glow, .energy-save .fx-note { animation: none; }
+
+/* ---------- Fiera, 4 dicembre: prezzi chiari, testi più grandi, rango ---------- */
+/* cartellino con la moneta sotto ogni medaglione: al Banco il costo, nel campo quanto rende venderla */
+.fu-price { display: inline-flex; align-items: center; gap: .15rem; margin: .45rem auto 0; padding: .05rem .4rem .05rem .1rem; border-radius: 1rem;
+  font: 800 .78rem/1 Georgia; color: #fff3c9; background: linear-gradient(#5b3a10, #2f1d07); border: 1px solid #e0b354; box-shadow: 0 1px 3px #000; }
+.fu-price img { width: 1.05rem; height: 1.05rem; border-radius: 50%; }
+.fu-price.sell { color: #c8ffd2; border-color: #6fc57f; background: linear-gradient(#1f4a2a, #10261a); }
+.fair-unit { display: flex; flex-direction: column; align-items: center; }
+.fair-unit .fu-kw + .fu-price { margin-top: .2rem; }
+.fair-head-price { margin-left: auto; padding: .1rem .5rem; border-radius: 1rem; font: 700 .74rem/1.2 Georgia; color: #ffe7a8; background: rgba(0,0,0,.35); border: 1px solid rgba(224,179,84,.6); }
+.fair-head-price.sell { color: #c8ffd2; border-color: rgba(111,197,127,.6); }
+.fair-zone-head { flex-wrap: wrap; }
+/* anteprima: testi più grandi e carta più ampia */
+.fair-preview { grid-template-columns: min(13rem, 44vw) 1fr; }
+.fpv-side h3 { font-size: 1.2rem; }
+.fpv-side p { font-size: 1rem; line-height: 1.35; }
+.fpv-text { font-size: 1.08rem !important; }
+.fpv-kw { font-size: .92rem !important; }
+.fpv-buttons button { font-size: .95rem; }
+.fair-spell-card .fsc-text { font-size: .95rem; }
+.fair-details-text p, .fair-details-text li { font-size: 1rem; line-height: 1.4; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .fair-preview { grid-template-columns: min(11rem, 26vw) 1fr; }
+  .fpv-side p { font-size: .95rem; }
+}
+/* rango */
+.fair-rank { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin: .8rem 0; padding: .6rem .7rem; border-radius: .8rem;
+  background: linear-gradient(135deg, rgba(60,36,20,.92), rgba(24,14,20,.95)); border: 1px solid #c9a050; }
+.fair-rank .fr-words { flex: 1; min-width: 12rem; display: grid; gap: .2rem; }
+.fair-rank .fr-words strong { font: 700 1.25rem/1.15 var(--display, Georgia); color: #ffd98a; }
+.fair-rank .fr-words small { color: #e6d6bb; font-size: .82rem; }
+.fair-rank .fr-next.up { color: #9dffb0; } .fair-rank .fr-next.down { color: #ffaaaa; }
+.fr-bar { display: block; height: .55rem; border-radius: 1rem; background: rgba(0,0,0,.5); border: 1px solid #6b5230; overflow: hidden; }
+.fr-bar i { display: block; height: 100%; background: linear-gradient(90deg, #b97a1a, #ffd36b); border-radius: 1rem; transition: width .8s ease-out; }
+.fair-rank-badge { position: relative; display: grid; place-items: center; width: 3.4rem; height: 3.8rem; flex: none;
+  clip-path: polygon(50% 0, 100% 18%, 100% 72%, 50% 100%, 0 72%, 0 18%); background: radial-gradient(circle at 50% 30%, #ffe9a8, #b8862a 55%, #5a3a0c); color: #3a2205; }
+.fair-rank-badge svg { width: 1.5rem; height: 1.5rem; }
+.fair-rank-badge b { position: absolute; bottom: .35rem; font: 900 .8rem/1 Georgia; }
+.fair-rank-badge.r0 { background: radial-gradient(circle at 50% 30%, #e9d9c4, #8d7a62 55%, #3f3426); }
+.fair-rank-badge.r1, .fair-rank-badge.r2 { background: radial-gradient(circle at 50% 30%, #ffd2a6, #b06a2c 55%, #4f2a0c); }
+.fair-rank-badge.r3, .fair-rank-badge.r4 { background: radial-gradient(circle at 50% 30%, #f1f4ff, #9aa3b8 55%, #3d4354); }
+.fair-rank-badge.r6, .fair-rank-badge.r7 { background: radial-gradient(circle at 50% 30%, #f3d9ff, #9b4fd1 55%, #3a1257); color: #fff2c7; }
+.fair-rank-badge.small { width: 2rem; height: 2.3rem; } .fair-rank-badge.small svg { width: .9rem; height: .9rem; } .fair-rank-badge.small b { font-size: .6rem; bottom: .2rem; }
+.fair-ranks { width: 100%; } .fair-ranks summary { cursor: pointer; color: #f0c27b; }
+.fair-ranks ol { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .3rem; }
+.fair-ranks li { display: grid; grid-template-columns: 2rem 1fr auto; gap: .5rem; align-items: center; opacity: .6; }
+.fair-ranks li.got { opacity: 1; } .fair-ranks li span { font-weight: 700; } .fair-ranks li small { color: #d8c6a8; text-align: right; }
+.fair-rank.end { width: 100%; max-width: 26rem; margin: .4rem auto; }
+.fair-rank.promoted { border-color: #ffd36b; box-shadow: 0 0 1.2rem rgba(255,211,107,.55); animation: fair-promo 1.2s ease-out; }
+@keyframes fair-promo { 0% { transform: scale(.9); } 40% { transform: scale(1.05); } 100% { transform: none; } }
+/* tabella dei premi */
+.fair-prizes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .15rem .5rem; padding: .5rem .7rem; border-radius: .7rem; background: rgba(13,11,16,.8); border: 1px solid var(--edge, #4b3a30); text-align: center; }
+.fair-prizes b { font-size: .8rem; color: #f0c27b; padding-bottom: .2rem; border-bottom: 1px solid #4b3a30; }
+.fair-prizes span { font-size: .95rem; padding: .1rem 0; }
+.fair-prizes span.top { color: #ffd36b; font-weight: 700; }
+.fair-prizes span.up { color: #9dffb0; } .fair-prizes span.down { color: #ffaaaa; }
+.fair-prizes small { grid-column: 1 / -1; color: var(--muted, #b9a88f); font-size: .78rem; margin-top: .3rem; }
+.fair-final li .ff-prize { grid-column: 3; font-size: .78rem; color: #e8d6b0; }
+.fpv-side h3 { padding-right: 1.7rem; overflow-wrap: anywhere; hyphens: auto; }
