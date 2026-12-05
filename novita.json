@@ -1,0 +1,236 @@
+[
+  {
+    "id": "2026-12-05-a",
+    "data": "5 dicembre 2026",
+    "titolo": "L'avversario ci pensa su e la scelta degli eroi è più pulita",
+    "voci": [
+      "Il computer ora si prende qualche istante per pensare prima di muovere: un fumetto con tre puntini accanto al suo ritratto mostra che sta riflettendo.",
+      "Più carte ha in mano e più mosse deve fare, più a lungo ci pensa; al livello Difficile ragiona un po' di più.",
+      "Tra una carta e l'altra fa anche brevi pause, così si capisce meglio cosa sta giocando.",
+      "Nella scelta dell'eroe in Partita compaiono solo gli eroi che possiedi: niente più ritratti in bianco e nero.",
+      "Gli eroi ancora da sbloccare si vedono solo nella Storia, con il capitolo che li sblocca."
+    ]
+  },
+  {
+    "id": "2026-12-04-d",
+    "data": "4 dicembre 2026",
+    "titolo": "La Fiera del Velo: ranghi, prezzi chiari e testi più grandi",
+    "voci": [
+      "Nuovo Rango della Fiera: 8 ranghi, da Vagabondo a Signore del Velo. Ogni partita dà o toglie Fama secondo il piazzamento, e non scendi mai sotto un rango già raggiunto.",
+      "Ogni nuovo rango raggiunto regala Schegge (da 50 a 500), una volta sola.",
+      "In Difficile le vittorie danno più Fama (Facile la metà); le sconfitte tolgono la stessa Fama a ogni difficoltà.",
+      "All'ingresso della Fiera: il tuo rango con la barra verso il prossimo, l'elenco di tutti i ranghi e la tabella dei premi per ogni posto (Schegge e Fama).",
+      "A fine partita: la Fama guadagnata o persa, la barra del rango e il premio di ogni posto accanto a ogni campione.",
+      "Sotto ogni creatura del Banco c'è il cartellino con il costo; sotto quelle del tuo campo quanto ricevi vendendola.",
+      "Nell'anteprima della creatura testi più grandi e pulsanti chiari: «Compra · 3 oboli», «Vendi · ricevi 1 obolo»."
+    ]
+  },
+  {
+    "id": "2026-12-04-c",
+    "data": "4 dicembre 2026",
+    "titolo": "Controllo di tutte le carte: ogni effetto si vede",
+    "voci": [
+      "Ogni carta è stata provata una per una: tutti gli effetti scritti avvengono davvero.",
+      "Corretto: le creature prese al nemico con il Sindaco di Hollow Street, l'Ultima Legge e la Sposa del Canale ora possono attaccare subito, anche se avevano già attaccato nel turno avversario.",
+      "Corretto: l'Arlecchino Spezzato rivelato attaccando ha davvero il secondo attacco della Furia; la Gondola Funebre riporta anche le Leggendarie; la Marionetta di Bronzo conta anche la Marionetta Tarlata.",
+      "Quando un effetto si attiva da solo (Lascito, artefatti, inizio e fine turno, Rubavita, Acqua alta...) la carta che lo causa si illumina e compare un avviso con la sua miniatura e cosa succede.",
+      "I Segreti svelati e le carte rivelate (Telecamera di Sicurezza, Ladro di Volti, Ufficiale Giudiziario) compaiono in grande al centro.",
+      "Attacco e Difesa delle creature diventano verdi se aumentati e rossi se diminuiti; anche l'Attacco mostra +1/−1 quando cambia.",
+      "Mentre scegli il bersaglio, in alto c'è scritto cosa farà la carta o il potere; le creature bloccate o prese in prestito hanno il loro simbolo."
+    ]
+  },
+  {
+    "id": "2026-12-04-b",
+    "data": "4 dicembre 2026",
+    "titolo": "Gli incantesimi della Fiera hanno le loro illustrazioni",
+    "voci": [
+      "Tutti i 12 incantesimi del Banco della Fiera hanno ora un'illustrazione originale al posto dell'icona provvisoria.",
+      "Le illustrazioni compaiono nel medaglione del Banco, in quello della mano e nella carta grande che si apre quando tocchi l'incantesimo.",
+      "Nella carta grande l'illustrazione è più ampia, per vederla meglio.",
+      "Le immagini sono leggere e si scaricano insieme al gioco: funzionano anche senza connessione."
+    ]
+  },
+  {
+    "id": "2026-12-04-a",
+    "data": "4 dicembre 2026",
+    "titolo": "La Fiera del Velo si rifà il Banco",
+    "voci": [
+      "Nuovo Banco della Fiera, in stile taverna: tavola di legno, plance appese per Sali, Rinnova e Congela con il costo nella gemma e il tuo eroe al centro con le stelle del Livello di Fiera.",
+      "Le creature sono medaglioni ovali con le stelle del loro livello in alto, Attacco e Difesa in basso e le icone delle parole chiave sotto.",
+      "Alone verde: si accende su tutto ciò che puoi fare adesso con i tuoi oboli (comprare, giocare, rinnovare, usare il potere).",
+      "Tocca una creatura per vederla in grande con le sue regole e i pulsanti; oppure trascinala dal Banco al campo, dalla mano al campo o dal campo al Banco per venderla.",
+      "Incantesimi del Banco: 12 incantesimi nuovi, uno sempre a destra del Banco. Si comprano, vanno in mano e si usano quando vuoi.",
+      "Il Calice della Fiera diventa più forte ogni volta che lo usi; lo Sguardo oltre il Velo resta in mano per tre turni.",
+      "Il potere dell'eroe è un medaglione accanto agli oboli; in orizzontale potere, oboli e Combatti stanno in alto e tutto il Banco entra in una schermata."
+    ]
+  },
+  {
+    "id": "2026-12-03-i",
+    "data": "3 dicembre 2026",
+    "titolo": "Nuova modalità: La Fiera del Velo",
+    "voci": [
+      "La Fiera del Velo: otto campioni, un Banco di creature e combattimenti automatici. Resta l'ultimo in piedi! La trovi in Altre modalità.",
+      "Compra creature con gli oboli, sistemale nel tuo campo, sali di Livello di Fiera (da 1 a 6) e congela o rinnova il Banco.",
+      "28 creature nuove con le loro illustrazioni e le 72 creature dei set esistenti adattate alla Fiera, con nuove parole chiave: Guscio, Ritorno e Inizio combattimento.",
+      "Ascesa: tre copie della stessa creatura si fondono in una versione dorata più forte e ti fanno scegliere una creatura del livello superiore.",
+      "Ogni eroe ha un potere speciale nella Fiera: scegli il tuo campione tra due e sfida sette avversari del computer, ognuno con il suo stile (Facile, Normale o Difficile).",
+      "Premi: da 15 a 120 Schegge secondo il piazzamento, esperienza per il Percorso ricompense, nuove missioni e obiettivi e una lezione nel Tutorial.",
+      "La partita si salva da sola: puoi uscire e riprenderla quando vuoi."
+    ]
+  },
+  {
+    "id": "2026-12-03-h",
+    "data": "3 dicembre 2026",
+    "titolo": "Tavolo, Collezione e buste rinnovati",
+    "voci": [
+      "Tavolo come nei grandi giochi di carte anche in verticale e su tablet: eroe al centro con il potere accanto, mano a ventaglio più grande.",
+      "I due mazzi sono sempre in vista: una pila di carte sopra e sotto «Fine turno» (in verticale accanto all'eroe), con il numero di carte.",
+      "Collezione a libro: pagine con le frecce (o scorrendo col dito), schede delle fazioni, filtro per costo, ricerca e i tuoi mazzi sulla destra.",
+      "Storia: ora scegli il mazzo con cui giocare (il tuo o quello predefinito).",
+      "Le buste comprate restano chiuse in «Le tue buste»: le apri tu quando vuoi. Le carte trovate vanno nella Collezione, senza restare nel Negozio.",
+      "Il costo delle carte non è più coperto dal contorno della rarità.",
+      "Audio più limpido: niente più gracchiare quando musica ed effetti suonano insieme."
+    ]
+  },
+  {
+    "id": "2026-12-03-g",
+    "data": "3 dicembre 2026",
+    "titolo": "Niente più lampeggi",
+    "voci": [
+      "Corretto il lampeggio dello schermo quando si guarda da vicino una carta rara, epica o leggendaria (per esempio dopo aver aperto una busta)."
+    ]
+  },
+  {
+    "id": "2026-12-03-f",
+    "data": "3 dicembre 2026",
+    "titolo": "Rarità rifinite",
+    "voci": [
+      "Il contorno della rarità segue esattamente l'illustrazione di ogni carta (misurata carta per carta): non tocca più nome e testo.",
+      "La cornice di rame di ogni carta si accende con chiazze di luce del colore della sua rarità (verde, blu, viola, oro)."
+    ]
+  },
+  {
+    "id": "2026-12-03-e",
+    "data": "3 dicembre 2026",
+    "titolo": "Nuovo aspetto delle rarità",
+    "voci": [
+      "L'illustrazione di ogni carta ha un contorno del colore della sua rarità: bianco comune, verde non comune, blu rara, viola epica, oro leggendaria.",
+      "Le Leggendarie hanno in cima uno stemma alato con la corona e l'occhio del Velo.",
+      "Resta la gemma colorata in basso al centro."
+    ]
+  },
+  {
+    "id": "2026-12-03-d",
+    "data": "3 dicembre 2026",
+    "titolo": "Apertura delle buste e rarità",
+    "voci": [
+      "Aprire una busta ora è uno spettacolo: la busta si strappa con un lampo, le carte volano fuori a ventaglio e si girano una alla volta, con la luce del colore della rarità; la Leggendaria arriva con una pioggia d'oro.",
+      "Leggendarie più rare e davvero casuali: al massimo una per busta, in media una ogni 15 buste; dopo 25 buste di fila senza, la successiva ne contiene sicuramente una.",
+      "La rarità si riconosce subito: gemma in basso sulla carta (bianca comune, verde non comune, blu rara, viola epica, arancio con corona leggendaria) e cornice luminosa per Epiche e Leggendarie."
+    ]
+  },
+  {
+    "id": "2026-12-03-c",
+    "data": "3 dicembre 2026",
+    "titolo": "Buste illustrate",
+    "voci": [
+      "Tutte le buste del Negozio hanno una nuova grafica nello stile di quella di Venezia Sommersa: involucro metallizzato, cornice dorata, illustrazione e nastro con il nome.",
+      "Ogni busta ha i suoi colori: Velo cremisi, Archivi verde acqua, Reliquiario oro, Corte viola, Neon blu, Santi rosso, Sottocittà verde, Carnevale argento."
+    ]
+  },
+  {
+    "id": "2026-12-03-b",
+    "data": "3 dicembre 2026",
+    "titolo": "Mazzi, Missioni e Negozio rinnovati",
+    "voci": [
+      "Tavolo in orizzontale ancora più pulito: le due metà formano un unico tavolo, senza cornici separate.",
+      "Mazzi rifatti da capo: le scatole dei tuoi mazzi, la scelta della fazione con tre modelli di partenza (predefinito, crea per me, vuoto) e il costruttore con la collezione a sinistra, filtri per costo e ricerca, e la lista del mazzo a destra con N/30 e Fine.",
+      "Missioni in un pannello a schede: Missioni, Percorso ricompense e Imprese.",
+      "Nuovo Percorso ricompense al posto del Sentiero da 15 passi: 30 livelli ogni mese, un premio a ogni livello, esperienza da partite e missioni, titolo «Viandante del Velo» al livello 30.",
+      "Negozio a schede: In evidenza (con la novità Venezia Sommersa), Buste, Fazioni e Dorsi, con la scorta di buste e «Apri una busta» sempre in alto."
+    ]
+  },
+  {
+    "id": "2026-12-03-a",
+    "data": "3 dicembre 2026",
+    "titolo": "Nuovo tavolo in orizzontale",
+    "voci": [
+      "In orizzontale il tavolo è ridisegnato come nei grandi giochi di carte: un unico tavolo al centro, eroi al centro in alto e in basso con il potere accanto, creature più grandi, mano a ventaglio in basso, Essenza a destra e «Fine turno» a metà del lato destro.",
+      "Le tue carte restano in mano anche durante il turno dell'avversario.",
+      "A fine partita il pulsante «Torna al menu principale» sostituisce «Cambia eroe».",
+      "L'avviso «Soccorso del Velo» è più piccolo e non copre più il tavolo."
+    ]
+  },
+  {
+    "id": "2026-12-02-b",
+    "data": "2 dicembre 2026",
+    "titolo": "Correzioni dell'orizzontale",
+    "voci": [
+      "In orizzontale i menu si possono di nuovo scorrere: «Inizia partita» è raggiungibile.",
+      "Tenendo premuta una carta in partita, in orizzontale la spiegazione è a sinistra e la carta a destra."
+    ]
+  },
+  {
+    "id": "2026-12-02-a",
+    "data": "2 dicembre 2026",
+    "titolo": "Venezia Sommersa e gioco in orizzontale",
+    "voci": [
+      "Nuova fazione: il Carnevale degli Annegati, con 30 carte nuove del set «Venezia Sommersa» e 3 carte speciali.",
+      "Nuove regole: Maschera (la creatura entra nascosta e si rivela quando attacca o viene colpita), Acqua alta (sale a ogni creatura morta e potenzia le carte) e Missione (completa il Gran Ballo in Maschera e ottieni la Dogaressa Annegata).",
+      "Nuovo eroe: il Dottore della Peste, che trasforma i nemici in Marionette; dopo 3 usi il potere si evolve.",
+      "Nuovo tavolo, il Teatro Allagato, con un valzer cupo; nel Negozio la busta «Venezia Sommersa» e il dorso del Carnevale.",
+      "Il gioco segue la rotazione del telefono: in orizzontale tavolo e menu sono ridisegnati per lo schermo largo.",
+      "Fazioni riequilibrate con cinque fazioni in gioco (piccoli ritocchi ai poteri di Corte, Senza Santi e Sottocittà)."
+    ]
+  },
+  {
+    "id": "2026-11-30-e",
+    "data": "30 novembre 2026",
+    "titolo": "VEILBREAK su iPhone",
+    "voci": [
+      "Il gioco si può aprire da iPhone e iPad in Safari e aggiungere alla schermata Home come un’app.",
+      "Su iPhone e iPad il gioco è più leggero: effetti grafici pesanti sostituiti da sfondi pieni."
+    ]
+  },
+  {
+    "id": "2026-11-30-d",
+    "data": "30 novembre 2026",
+    "titolo": "Mira e carte giocabili",
+    "voci": [
+      "Freccia di mira tratteggiata: quando scegli il bersaglio di un incantesimo, del potere o di un attacco, la freccia parte dalla carta e segue il dito; sul bersaglio valido diventa rossa con il mirino.",
+      "Carte giocabili più visibili: bordo verde luminoso che pulsa; le carte che non puoi giocare sono scurite."
+    ]
+  },
+  {
+    "id": "2026-11-30-c",
+    "data": "30 novembre 2026",
+    "titolo": "Le novità ti avvisano",
+    "voci": [
+      "Prima di aggiornare vedi l’elenco di cosa cambia; dopo l’aggiornamento compare «Novità di questa versione».",
+      "Nelle Impostazioni c’è il pulsante «Novità» per rileggere le ultime versioni."
+    ]
+  },
+  {
+    "id": "2026-11-30-b",
+    "data": "30 novembre 2026",
+    "titolo": "Nuovo stile, nuova musica, nuovo logo",
+    "voci": [
+      "Ogni fazione ha il suo colore: Senza Santi rosso, Patto Neon blu, Sottocittà verde, Corte di Hollow viola.",
+      "Buste del Negozio ridisegnate come carte da collezione, con cornice d’argento e stemma.",
+      "Musica più cupa e ritmata: archi gravi, tamburi da guerra e un tema che ritorna.",
+      "Nuovo logo dell’app."
+    ]
+  },
+  {
+    "id": "2026-11-30-a",
+    "data": "30 novembre 2026",
+    "titolo": "Partite più combattute",
+    "voci": [
+      "Il computer ragiona prima di giocare e si adatta a come giochi.",
+      "Soccorso del Velo: se sei molto indietro sul tavolo peschi una carta in più.",
+      "Le cure possono portare l’eroe oltre i 25 punti vita.",
+      "Costruzione del mazzo guidata in 4 passi, limite di 2 fazioni sempre in vista.",
+      "Contatore dei premi sul pulsante Missioni e pulsante AGGIORNA ORA per gli aggiornamenti."
+    ]
+  }
+]
