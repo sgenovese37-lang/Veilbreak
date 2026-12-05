@@ -38,7 +38,7 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   console.log('introduzione visibile:', await page.locator('.recap').first().innerText().then(t => t.startsWith('Capitolo 1')));
   await page.click('text=Conferma mano');
   for (let turn = 0; turn < 40; turn++) {
-    await page.waitForFunction(() => !(document.querySelector('#table [role=status]')?.textContent ?? '').includes('avversario'), null, { timeout: 15000 });
+    await page.waitForFunction(() => !(document.querySelector('#table [role=status]')?.textContent ?? '').includes('avversario'), null, { timeout: 30000 });
     let s = await status();
     if (s === 'Vittoria!' || s === 'Sconfitta' || s === 'Pareggio') break;
     for (let k = 0; k < 10; k++) {

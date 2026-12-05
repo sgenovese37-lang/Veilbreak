@@ -174,6 +174,9 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 ## Simboli veri di Schegge e buste (5 dicembre, 0.1.63)
 - `shardArt`/`packArt` in `icons.mjs` (in app.mjs `shardArt` è importato come `shardIcon`, il nome era già usato): portafoglio, chip delle ricompense, Percorso, Negozio. Testi di Missioni e Percorso più grandi.
 
+## Collezione in orizzontale (5 dicembre, 0.1.64)
+- `.coll-page` in orizzontale: colonne larghe `--cw = min((100dvh - 7.6rem)/2 × 2/3, 10.5rem)`, 4×2 sempre visibili; ridisegno alla rotazione (`matchMedia` orientation). E2e: attesa del turno avversario portata a 30 s per la pausa di riflessione.
+
 ## Stile carta su menu e pannelli — ANTEPRIMA DA APPROVARE (5 dicembre)
 - Anteprima mandata all'utente (prima/dopo su Partita, Percorso, Missioni, Negozio). CSS in `tools/anteprima-stile-carta.css` (classe `body.stile-carta`, non caricato dall'app): cornici di rame a più strati con filo d'oro e angoli in filigrana, titoli come la targa del nome delle carte, riquadri come piccole carte, numeri del Percorso come la gemma del costo, schede/pulsanti come targhe, barra in basso con bordo di rame.
 - Se approvata: portarla in `style.css` (senza classe), estenderla a Storia, Collezione, Mazzi, Fiera, Discesa, Rissa, impostazioni e finestre; controllare orizzontale e risparmio energetico.

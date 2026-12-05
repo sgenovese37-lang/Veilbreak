@@ -3247,3 +3247,11 @@ body.energy-save .hero-portrait .thinking, body.energy-save .hero-portrait .thin
 .q-bar.big span { font-size: .98rem; }
 .q-xp { font-size: .78rem; }
 .tr-node.locked .tr-prize { filter: grayscale(.35) brightness(.75); }
+
+/* 5 dicembre: in orizzontale le carte del libro sono più piccole, come nei grandi giochi di carte:
+   4 per riga e 2 righe sempre visibili per intero (la larghezza segue l'altezza dello schermo). */
+@media (orientation: landscape) {
+  .coll-page { --cw: min(calc((100dvh - 7.6rem) / 2 * .6667), 10.5rem); grid-template-columns: repeat(var(--per-row, 4), var(--cw)); justify-content: center; gap: 1.5rem clamp(.6rem, 2.2vw, 1.6rem); padding-top: .4rem; }
+  .coll-book.cards.catalogue { padding-bottom: 1.2rem; }
+  .coll-copies { bottom: -1.15rem; font-size: .72rem; }
+}

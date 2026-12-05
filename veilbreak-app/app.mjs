@@ -558,6 +558,11 @@ function drawCatalogue() {
 }
 let collPage = 0, collCost = null, collQuery = "", collTurn = 0;
 const collPerPage = () => (matchMedia("(orientation: portrait)").matches ? 9 : 8);
+// 5 dicembre: girando il telefono la pagina del libro si ridisegna (9 carte in verticale, 8 in orizzontale)
+matchMedia("(orientation: portrait)").addEventListener("change", () => {
+  const book = get("cards");
+  if (book?.querySelector(".coll-page") && book.offsetParent) { collPage = 0; drawCatalogue(); }
+});
 function turnPage(step) {
   const before = collPage;
   collPage += step;
