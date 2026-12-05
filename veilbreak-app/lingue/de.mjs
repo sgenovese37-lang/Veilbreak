@@ -1576,5 +1576,6 @@ export default {
  "Imbonitore": "Marktschreier",
  "Banditore": "Auktionator",
  "Gran Maestro della Fiera": "Großmeister des Marktes",
- "Signore del Velo": "Herr des Schleiers"
+ "Signore del Velo": "Herr des Schleiers",
+ "L’avversario sta pensando…": "Der Gegner denkt nach…"
 };

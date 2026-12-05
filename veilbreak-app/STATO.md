@@ -167,6 +167,10 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 - `fiera-rango.mjs`: 8 ranghi (Vagabondo 0 → Signore del Velo 3600 Fama), Fama per posto [+80,+55,+35,+15,-5,-10,-20,-25], vittorie ×0.5 Facile / ×1.5 Difficile, pavimento del rango raggiunto, premio in Schegge una volta per rango. Salvato in `profile.fiera.fame` e `topRank`. Test: `tests/fiera-rango.test.mjs`.
 - Cartellini con moneta sotto le creature (Banco: costo; campo: vendita, `sellValue` in fiera.mjs), tabella dei premi all'ingresso e premi accanto a ogni posto a fine partita, anteprima con testi più grandi.
 
+## Avversario che pensa ed eroi posseduti (5 dicembre, 0.1.62)
+- `playComputer`: pausa iniziale (900 ms + 220 per mossa + 120 per carta in mano, max 2,6 s, ×1,2 in Difficile, ±15%) e breve pausa prima di ogni carta giocata dopo la prima, con il fumetto `.thinking` a sinistra del ritratto nemico.
+- `heroChoices(..., showLocked)`: in Partita solo eroi posseduti; gli eroi bloccati compaiono solo nella Storia.
+
 ## Solo orizzontale: DA FARE nei prossimi giorni (proposta accettata dall'utente il 4 dicembre)
 - Bloccare la rotazione in orizzontale nell'app Android (`sensorLandscape` in AndroidManifest, così si gira di 180°) e `"orientation": "landscape"` nel manifest web.
 - Nel browser (iPhone/Safari non si blocca): schermata «Gira il telefono» quando è in verticale.

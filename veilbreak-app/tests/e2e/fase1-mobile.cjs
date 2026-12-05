@@ -12,9 +12,9 @@ const url = 'http://127.0.0.1:8000/veilbreak-app/';
   page.on('dialog', d => d.accept());
   await page.goto(url);
 
-  // Eroi della Storia: bloccati all'inizio
+  // Eroi della Storia: all'inizio in Partita si vedono solo quelli posseduti (5 dicembre)
   const locked = page.locator('#pick-first .hero-choice.locked');
-  console.log('eroi bloccati:', await locked.count(), '|', (await locked.first().innerText()).replace(/\n/g, ' · '));
+  console.log('eroi bloccati in Partita (attesi 0):', await locked.count(), '| eroi visibili:', await page.locator('#pick-first .hero-choice').count());
   console.log('pulsante musica:', await page.locator('#music-toggle').innerText(), '| lingua:', await page.locator('#lang-select').inputValue());
 
   // Due giocatori: il secondo riceve una carta in più e il Frammento di Essenza

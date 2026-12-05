@@ -1576,5 +1576,6 @@ export default {
  "Imbonitore": "Pregonero",
  "Banditore": "Subastador",
  "Gran Maestro della Fiera": "Gran Maestro de la Feria",
- "Signore del Velo": "Señor del Velo"
+ "Signore del Velo": "Señor del Velo",
+ "L’avversario sta pensando…": "El rival está pensando…"
 };

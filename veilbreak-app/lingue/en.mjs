@@ -1576,5 +1576,6 @@ export default {
  "Imbonitore": "Barker",
  "Banditore": "Auctioneer",
  "Gran Maestro della Fiera": "Grand Master of the Fair",
- "Signore del Velo": "Lord of the Veil"
+ "Signore del Velo": "Lord of the Veil",
+ "L’avversario sta pensando…": "Your opponent is thinking…"
 };

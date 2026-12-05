@@ -266,13 +266,14 @@ form.elements.second.selectedIndex = 1;
 // compaiono bloccati finché non si vince il capitolo che li sblocca.
 const chosenHero = { first: factions[0], second: factions[1] ?? factions[0] };
 const unlockChapter = id => chapters.findIndex(chapter => chapter.reward.hero === id);
-function heroChoices(current, onPick, id, only = null) {
+// 5 dicembre: gli eroi da sbloccare si vedono solo nella Storia (showLocked), non in Partita.
+function heroChoices(current, onPick, id, only = null, showLocked = false) {
   const grid = element("div", undefined, "hero-picker");
   if (id) grid.id = id;
   const unlocked = unlockedHeroes();
   for (const faction of only ? [only] : factions) {
     const list = heroesOf(faction, unlocked);
-    for (const locked of lockedHeroesOf(faction)) if (!unlocked.includes(locked.id)) list.push({ ...heroWithId(locked.id), unavailable: true });
+    if (showLocked) for (const locked of lockedHeroesOf(faction)) if (!unlocked.includes(locked.id)) list.push({ ...heroWithId(locked.id), unavailable: true });
     if (!list.length) list.push({ id: faction, faction, name: faction });
     for (const hero of list) {
       const choice = button(undefined, () => onPick(hero), `hero-choice${hero.unavailable ? " locked" : ""}`);
@@ -1091,7 +1092,12 @@ async function playComputer() {
   if (!frames.length || real.phase === "mulligan") { render(); return; }
   replaying = true;
   try {
-    for (const frame of frames) {
+    // 5 dicembre: il computer «pensa» prima di muovere, più a lungo se ha più scelte e al livello Difficile
+    const ponder = Math.min(2600, 900 + 220 * frames.length + 120 * (real.players[1].hand?.length ?? 0)) * (level === "Difficile" ? 1.2 : 1);
+    await think(ponder * (0.85 + Math.random() * 0.3));
+    if (run !== replayRun) return;
+    for (const [i, frame] of frames.entries()) {
+      if (i > 0 && frame.action.kind === "play") { await think(350 + Math.random() * 450); if (run !== replayRun) return; }
       await showAction(frame.action);
       if (run !== replayRun) return;
       game = frame.state;
@@ -1104,6 +1110,19 @@ async function playComputer() {
   if (run !== replayRun) return;
   game = real;
   render();
+}
+
+// Fumetto «sta pensando…» accanto al ritratto dell'avversario
+async function think(ms) {
+  const host = document.querySelector('.hero-portrait[data-side="1"]');
+  let bubble = null;
+  if (host) {
+    bubble = element("span", undefined, "thinking");
+    bubble.setAttribute("aria-label", t("L’avversario sta pensando…"));
+    bubble.append(element("i"), element("i"), element("i"));
+    host.append(bubble);
+  }
+  try { await wait(ms); } finally { bubble?.remove(); }
 }
 
 async function showAction(action) {
@@ -2517,7 +2536,7 @@ function renderStory() {
   }
   pickFaction.append(element("h3", "Il tuo mazzo"), decks);
   if (heroesOf(storyFaction, unlockedHeroes()).length + lockedHeroesOf(storyFaction).length > 1)
-    pickFaction.append(element("h3", "Il tuo eroe"), heroChoices(storyHero, hero => { storyFaction = hero.faction; storyHero = hero.id; sound("select"); renderStory(); }, undefined, storyFaction));
+    pickFaction.append(element("h3", "Il tuo eroe"), heroChoices(storyHero, hero => { storyFaction = hero.faction; storyHero = hero.id; sound("select"); renderStory(); }, undefined, storyFaction, true));
   const start = button("Gioca il capitolo", () => playChapter(storyPick), "primary");
   if (storyPick < cleared && scenes[storyPick]) {
     const again = button("Rivedi i dialoghi", async () => { await playScene(scenes[storyPick].before, chapter); await playScene(scenes[storyPick].after, chapter); });
