@@ -29,7 +29,7 @@ import { sound, soundEnabled, setSound, buzz, cardSound, startAmbience, stopAmbi
 import { environments, environmentFor } from "./environments.mjs";
 import { playMusic, musicEnabled, setMusic } from "./music.mjs";
 import { t, languages, currentLang, setLang, translatePage } from "./i18n.mjs";
-import { icon, mountIcons } from "./icons.mjs";
+import { icon, mountIcons, shardArt as shardIcon, packArt } from "./icons.mjs";
 import { voiceOf } from "./voci.mjs";
 import { playIntro } from "./intro.mjs";
 import { descentState, descentBest, startDescent, recordDescent, pickDescentCard, skipDescentCard, abandonDescent, maxLosses } from "./descent.mjs";
@@ -131,10 +131,10 @@ function updateQuestBadge(profile) {
 function updateWallet() {
   const profile = loadProfile();
   const shards = element("span", undefined, "res shards");
-  shards.append(icon("gem"), element("b", profile.shards), element("small", "Schegge"));
+  shards.append(shardIcon(), element("b", profile.shards), element("small", "Schegge"));
   const packs = element("span", undefined, "res packs");
   const nPacks = totalPacks(profile);
-  packs.append(icon("pack"), element("b", nPacks), element("small", nPacks === 1 ? "busta" : "buste"));
+  packs.append(packArt(), element("b", nPacks), element("small", nPacks === 1 ? "busta" : "buste"));
   get("wallet").replaceChildren(shards, packs);
   updateQuestBadge(profile);
   const toggle = get("sound-toggle");
@@ -2565,8 +2565,8 @@ const untilText = date => {
 };
 function rewardChips(r) {
   const box = element("span", undefined, "rw");
-  if (r.shards) { const c = element("span", undefined, "rw-chip shards"); c.append(icon("gem"), element("b", r.shards)); box.append(c); }
-  if (r.packs) { const c = element("span", undefined, "rw-chip packs"); c.append(icon("pack"), element("b", `×${r.packs}`)); box.append(c); }
+  if (r.shards) { const c = element("span", undefined, "rw-chip shards"); c.append(shardIcon(), element("b", r.shards)); box.append(c); }
+  if (r.packs) { const c = element("span", undefined, "rw-chip packs"); c.append(packArt(), element("b", `×${r.packs}`)); box.append(c); }
   if (r.title) { const c = element("span", undefined, "rw-chip title"); c.append(icon("crown"), element("b", t(titles[r.title]?.name ?? ""))); box.append(c); }
   return box;
 }
@@ -2629,7 +2629,7 @@ function trackPanel() {
     const node = element("li", undefined, `tr-node${r.final ? " final" : r.packs ? " big" : ""}${r.claimed ? " claimed" : r.ready ? " ready" : r.reached ? "" : " locked"}`);
     node.append(element("span", r.level, "tr-num"));
     const prize = element("div", undefined, "tr-prize");
-    prize.append(icon(r.final ? "crown" : r.packs ? "pack" : "gem"), rewardChips(r));
+    prize.append(r.final ? icon("crown") : r.packs ? packArt("pack-art-big") : shardIcon("shard-art big"), rewardChips(r));
     node.append(prize);
     if (r.ready) node.append(button("Riscatta", () => {
       const got = claimTrackReward(r.level);
@@ -3029,9 +3029,9 @@ function drawShop() {
   // barra in alto: monete, scorta di buste e apertura sempre a portata di mano
   const bar = element("div", undefined, "shop-bar");
   const title = element("h2", "Negozio");
-  const coins = element("span", undefined, "shop-coins"); coins.append(icon("gem"), element("b", profile.shards), element("small", "Schegge"));
+  const coins = element("span", undefined, "shop-coins"); coins.append(shardIcon(), element("b", profile.shards), element("small", "Schegge"));
   const nPacks = totalPacks(profile);
-  const stock = element("span", undefined, "shop-coins packs"); stock.append(icon("pack"), element("b", nPacks), element("small", nPacks === 1 ? "busta" : "buste"));
+  const stock = element("span", undefined, "shop-coins packs"); stock.append(packArt(), element("b", nPacks), element("small", nPacks === 1 ? "busta" : "buste"));
   bar.append(title, coins, stock);
   // 0.1.55: le carte trovate vanno nella Collezione; nel Negozio non restano in evidenza
   const showResult = async (cardsWon, offerId = "busta") => {
@@ -3082,7 +3082,7 @@ function drawShop() {
       showToast(r.stored === 1 ? t("Busta aggiunta a «Le tue buste»: aprila quando vuoi.") : t("Aggiunte alla tua scorta: {n} buste.", { n: r.stored }));
       drawShop();
     }, "primary shop-price");
-    buy.append(icon("gem"), element("span", offer.price));
+    buy.append(shardIcon(), element("span", offer.price));
     buy.disabled = profile.shards < offer.price;
     buy.setAttribute("aria-label", t("Compra {name} per {n} Schegge", { name, n: offer.price }));
     const art = element("div", undefined, "offer-stage");

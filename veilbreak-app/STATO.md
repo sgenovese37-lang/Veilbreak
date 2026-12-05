@@ -171,6 +171,13 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 - `playComputer`: pausa iniziale (900 ms + 220 per mossa + 120 per carta in mano, max 2,6 s, ×1,2 in Difficile, ±15%) e breve pausa prima di ogni carta giocata dopo la prima, con il fumetto `.thinking` a sinistra del ritratto nemico.
 - `heroChoices(..., showLocked)`: in Partita solo eroi posseduti; gli eroi bloccati compaiono solo nella Storia.
 
+## Simboli veri di Schegge e buste (5 dicembre, 0.1.63)
+- `shardArt`/`packArt` in `icons.mjs` (in app.mjs `shardArt` è importato come `shardIcon`, il nome era già usato): portafoglio, chip delle ricompense, Percorso, Negozio. Testi di Missioni e Percorso più grandi.
+
+## Stile carta su menu e pannelli — ANTEPRIMA DA APPROVARE (5 dicembre)
+- Anteprima mandata all'utente (prima/dopo su Partita, Percorso, Missioni, Negozio). CSS in `tools/anteprima-stile-carta.css` (classe `body.stile-carta`, non caricato dall'app): cornici di rame a più strati con filo d'oro e angoli in filigrana, titoli come la targa del nome delle carte, riquadri come piccole carte, numeri del Percorso come la gemma del costo, schede/pulsanti come targhe, barra in basso con bordo di rame.
+- Se approvata: portarla in `style.css` (senza classe), estenderla a Storia, Collezione, Mazzi, Fiera, Discesa, Rissa, impostazioni e finestre; controllare orizzontale e risparmio energetico.
+
 ## Solo orizzontale: DA FARE nei prossimi giorni (proposta accettata dall'utente il 4 dicembre)
 - Bloccare la rotazione in orizzontale nell'app Android (`sensorLandscape` in AndroidManifest, così si gira di 180°) e `"orientation": "landscape"` nel manifest web.
 - Nel browser (iPhone/Safari non si blocca): schermata «Gira il telefono» quando è in verticale.

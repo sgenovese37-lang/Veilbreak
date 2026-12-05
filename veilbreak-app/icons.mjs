@@ -56,3 +56,32 @@ export function icon(name, cls = "ico") {
 export function mountIcons(root = document) {
   for (const el of root.querySelectorAll("i[data-icon]")) el.replaceWith(icon(el.dataset.icon, el.className || "ico"));
 }
+
+// 5 dicembre: simboli «veri» a colori per le ricompense: la Scheggia (cristallo sfaccettato)
+// e la busta (l'immagine della busta del Velo, la stessa del negozio).
+let shardIds = 0;
+export function shardArt(cls = "shard-art") {
+  const id = `sh${++shardIds}`;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", cls);
+  svg.innerHTML = `<defs><linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fbff"/><stop offset=".45" stop-color="#6fd6ff"/><stop offset="1" stop-color="#1d5fd0"/></linearGradient>`
+    + `<linearGradient id="${id}b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa9f5"/><stop offset="1" stop-color="#123a8f"/></linearGradient></defs>`
+    + `<path d="M13.2 1.2 19.6 8.4 15.4 22.6 5.2 15.6 7.4 6.2z" fill="url(#${id}b)" stroke="#0b2a66" stroke-width=".6" stroke-linejoin="round"/>`
+    + `<path d="M13.2 1.2 7.4 6.2 11.6 12.6z" fill="#c9f3ff"/>`
+    + `<path d="M13.2 1.2 19.6 8.4 11.6 12.6z" fill="url(#${id}a)"/>`
+    + `<path d="M7.4 6.2 5.2 15.6 11.6 12.6z" fill="#2f8fe6"/>`
+    + `<path d="M11.6 12.6 19.6 8.4 15.4 22.6z" fill="#1f6fd6"/>`
+    + `<path d="M5.2 15.6 11.6 12.6 15.4 22.6z" fill="#164fae"/>`
+    + `<path d="M12.6 3.4 9.4 6.6 11.3 9.4z" fill="#fff" opacity=".85"/>`;
+  return svg;
+}
+export function packArt(cls = "pack-art-mini") {
+  const img = document.createElement("img");
+  img.src = "assets/buste/velo.webp";
+  img.alt = "";
+  img.decoding = "async";
+  img.className = cls;
+  return img;
+}
