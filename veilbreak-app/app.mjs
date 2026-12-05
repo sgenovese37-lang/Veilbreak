@@ -2278,6 +2278,8 @@ function renderTable() {
     for (let i = 0; i < 6; i++) amb.append(element("i"));
     amb.append(element("b", undefined, "env-flash"));
     arena.append(amb);
+    // 5 dicembre: plancia di gioco solida (in verticale); l'ambientazione resta intorno
+    arena.append(element("div", undefined, "slab"));
     if (mull) arena.append(element("div", `${t("Ambientazione")} · ${t(environments[matchEnv].name)}`, "env-name"));
   }
   if (mull && !cpu) {

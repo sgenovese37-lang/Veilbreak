@@ -21,7 +21,7 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
     for (let k = 0; k < 6; k++) {
       const c = page.locator('.hand .hand-card.playable');
       if (!(await c.count())) break;
-      await c.first().click();
+      { const b = await c.first().boundingBox(); await c.first().click({ position: { x: b.width * .2, y: b.height * .3 } }); }   // nel ventaglio si vede il lato sinistro della carta
       if (await page.locator('.banner', { hasText: 'bersaglio' }).count()) {
         const t = page.locator('.token.target, .hero-portrait.target');
         if (await t.count()) await t.first().click(); else await page.click('text=Annulla');

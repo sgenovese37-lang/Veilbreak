@@ -49,8 +49,8 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   assert.match(await page.locator('.fair-coins').innerText(), /\/4$/, 'quattro oboli al secondo turno');
   // vendi e rinnova
   await page.click('.fair-board .fair-unit >> nth=0');
-  const gain = Number((await page.locator('.fair-preview >> text=Vendi').innerText()).match(/(\d+) obol/)[1]);   // 1 (2 per il Ladruncolo)
-  await page.click('.fair-preview >> text=Vendi');
+  const gain = Number((await page.locator('.fair-preview button:has-text("Vendi")').innerText()).match(/(\d+) obol/)[1]);   // 1 (2 per il Ladruncolo)
+  await page.click('.fair-preview button:has-text("Vendi")');
   assert.match(await page.locator('.fair-coins').innerText(), new RegExp(`${coins2 + gain}/4`), 'vendere rende oboli');
   const refresh = Number(await page.locator('.fair-plaque:has-text("Rinnova") .fp-gem').innerText());
   await page.click('.fair-plaque:has-text("Rinnova")');

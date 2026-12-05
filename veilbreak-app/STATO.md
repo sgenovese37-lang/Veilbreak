@@ -177,6 +177,9 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 ## Collezione in orizzontale (5 dicembre, 0.1.64)
 - `.coll-page` in orizzontale: colonne larghe `--cw = min((100dvh - 7.6rem)/2 × 2/3, 10.5rem)`, 4×2 sempre visibili; ridisegno alla rotazione (`matchMedia` orientation). E2e: attesa del turno avversario portata a 30 s per la pausa di riflessione.
 
+## Plancia solida (5 dicembre, 0.1.65)
+- Tavolo opaco: `--slab-bg` (pietra con rumore SVG, venature, colore `--felt`/`--felt-hi` per ambientazione, linea centrale, angoli in filigrana) e `--slab-frame` (cornice di rame). Orizzontale: `.veil-line::after`; verticale: nuovo `.slab` in `.arena` (le metà `.zone::before` sono spente). Sigillo del Velo al centro. L'ambientazione intorno è più chiara. E2e: clic sulla mano a sinistra della carta (attacco-multiplo), «Vendi» cercato come pulsante (fiera).
+
 ## Stile carta su menu e pannelli — ANTEPRIMA DA APPROVARE (5 dicembre)
 - Anteprima mandata all'utente (prima/dopo su Partita, Percorso, Missioni, Negozio). CSS in `tools/anteprima-stile-carta.css` (classe `body.stile-carta`, non caricato dall'app): cornici di rame a più strati con filo d'oro e angoli in filigrana, titoli come la targa del nome delle carte, riquadri come piccole carte, numeri del Percorso come la gemma del costo, schede/pulsanti come targhe, barra in basso con bordo di rame.
 - Se approvata: portarla in `style.css` (senza classe), estenderla a Storia, Collezione, Mazzi, Fiera, Discesa, Rissa, impostazioni e finestre; controllare orizzontale e risparmio energetico.
