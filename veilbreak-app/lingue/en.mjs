@@ -1577,5 +1577,9 @@ export default {
  "Banditore": "Auctioneer",
  "Gran Maestro della Fiera": "Grand Master of the Fair",
  "Signore del Velo": "Lord of the Veil",
- "L’avversario sta pensando…": "Your opponent is thinking…"
+ "L’avversario sta pensando…": "Your opponent is thinking…",
+ "Effetto tuo": "Your effect",
+ "Effetto dell’avversario": "Opponent's effect",
+ "+{n} XP Percorso": "+{n} Reward Track XP",
+ "Percorso ricompense: livello {n} raggiunto, riscatta il premio in Missioni!": "Reward Track: level {n} reached, claim your reward in Quests!"
 };

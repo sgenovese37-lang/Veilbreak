@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-07-a",
+    "data": "7 dicembre 2026",
+    "titolo": "Ogni effetto si vede, uno alla volta",
+    "voci": [
+      "Gli effetti delle carte ora vanno in fila: uno alla volta, in grande, con l'immagine della carta, il nome e cosa fa.",
+      "Ogni riquadro dice se l'effetto è tuo (verde) o dell'avversario (rosso), e la carta che lo provoca si illumina sul tavolo.",
+      "La partita aspetta: finché l'effetto è sullo schermo non si gioca la mossa successiva, né tu né il computer.",
+      "Gli effetti di fine turno (artefatti, segreti, creature) si vedono tutti prima che il computer cominci a giocare.",
+      "In orizzontale restano sotto gli ultimi effetti come promemoria; in verticale si vede quello in corso, fra le due file di creature.",
+      "A fine partita (anche nella Fiera) vedi quanta esperienza hai guadagnato per il Percorso ricompense e se hai raggiunto un nuovo livello."
+    ]
+  },
+  {
     "id": "2026-12-05-d",
     "data": "5 dicembre 2026",
     "titolo": "Una vera plancia di gioco",

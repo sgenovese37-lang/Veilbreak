@@ -157,6 +157,7 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 - **Sì ai nuovi tipi di carta Rituale e Luogo.**
 - Carte richieste dall'utente: potenziamenti (+1/+1, +2/+2, +2/+1, +1/+2, +3/+3 a una o a tutte), «Uccidi una creatura», «Distruggi tutti gli artefatti nemici», rimozioni, anti-segreti.
 - Tipi di creatura con identità (Umani aure, Non Morti Ritorno/Lascito, Spettri Velato/pesca, Bestie branco, Costrutti Guscio/artefatti, Demoni potere a costo dell'eroe, Aberrazioni trasformazioni, Annegati Acqua alta), icona del tipo sul tavolo e filtri.
+- **Mazzi che finiscono** (richiesta del 7 dicembre): l'utente arriva spesso a mazzo vuoto. Misura con 600 partite simulate computer contro computer: 12% dei giocatori a mazzo vuoto, 11% con fatica, in media 10,8 carte rimaste, ~10 turni a testa. Nel quarto set servono carte che **aggiungono carte al mazzo** (es. «Mescola 2 copie di… nel tuo mazzo», «Lascito: mescola questa creatura nel tuo mazzo», un Rituale che rimette 3 carte dal cimitero nel mazzo, un Luogo che a ogni turno mette una carta nel mazzo) e meno pescate gratuite. In attesa della decisione dell'utente su una regola subito (vedi risposta del 7 dicembre).
 - Ordine: elenco completo delle carte (nomi, costi, regole) da far approvare → PDF dei prompt delle illustrazioni (volti tutti diversi) → realizzazione (carte, parole chiave, IA, bilanciamento, icone e filtri dei tipi, tutorial, traduzioni, APK, nota del sito).
 
 ## Controllo delle carte (4 dicembre, 0.1.60)
@@ -179,6 +180,11 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 
 ## Plancia solida (5 dicembre, 0.1.65)
 - Tavolo opaco: `--slab-bg` (pietra con rumore SVG, venature, colore `--felt`/`--felt-hi` per ambientazione, linea centrale, angoli in filigrana) e `--slab-frame` (cornice di rame). Orizzontale: `.veil-line::after`; verticale: nuovo `.slab` in `.arena` (le metà `.zone::before` sono spente). Sigillo del Velo al centro. L'ambientazione intorno è più chiara. E2e: clic sulla mano a sinistra della carta (attacco-multiplo), «Vendi» cercato come pulsante (fiera).
+
+## Effetti in fila e XP a fine partita (7 dicembre, 0.1.66)
+- `queueEffect`/`fxIdle` in app.mjs: un effetto alla volta (1,9 s, 1,3 s in risparmio energetico, × velocità), `body.fx-busy` blocca tavolo e mano; il computer aspetta la fila dopo ogni mossa e prima di iniziare il turno. In verticale solo l'effetto in corso, al 47% dell'altezza.
+- XP: verificato che si salva (+50 vittoria, +25 sconfitta). L'utente vedeva 0/150 perché aveva esattamente 600 XP; ora la fine partita e la Fiera mostrano «+N XP Percorso» e l'eventuale nuovo livello.
+- YouTube non raggiungibile dal contenitore (e i video non si possono guardare): idee per la Fiera proposte all'utente da conoscenza generale.
 
 ## Stile carta su menu e pannelli — ANTEPRIMA DA APPROVARE (5 dicembre)
 - Anteprima mandata all'utente (prima/dopo su Partita, Percorso, Missioni, Negozio). CSS in `tools/anteprima-stile-carta.css` (classe `body.stile-carta`, non caricato dall'app): cornici di rame a più strati con filo d'oro e angoli in filigrana, titoli come la targa del nome delle carte, riquadri come piccole carte, numeri del Percorso come la gemma del costo, schede/pulsanti come targhe, barra in basso con bordo di rame.

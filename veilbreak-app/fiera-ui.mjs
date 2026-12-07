@@ -5,7 +5,7 @@ import { t } from "./i18n.mjs";
 import { icon, mountIcons } from "./icons.mjs";
 import { heroWithId } from "./heroes.mjs";
 import { loadProfile, saveProfile, addShards } from "./profile.mjs";
-import { recordEvent } from "./missions.mjs";
+import { recordEvent, trackState, xpFor } from "./missions.mjs";
 import { recordAchievements } from "./achievements.mjs";
 import { fairCard, fairKeywords, fairName } from "./fiera-dati.mjs";
 import {
@@ -775,8 +775,10 @@ function finish() {
   saveProfile(profile);
   if (fame.reward) addShards(fame.reward, t("La Fiera del Velo: nuovo rango"));
   const event = { won: place <= 4, level: g.difficulty, kind: "fiera", hero: null, faction: null, fieraPlace: place, turns: g.turn, stats: { cards: 0, creatures: 0, spells: 0, heroDamage: 0, kills: 0, powers: 0 } };
+  const levelBefore = trackState().level;
   recordEvent(event);
   recordAchievements(event);
+  const levelNow = trackState().level;
   D.updateWallet();
   try { localStorage.removeItem(saveKey); } catch { /* ok */ }
   D.sound(place === 1 ? "win" : place <= 4 ? "reward" : "lose");
@@ -784,7 +786,8 @@ function finish() {
   const crest = el("img"); crest.src = "assets/fiera/simbolo-fiera.webp"; crest.alt = ""; crest.className = "fair-end-crest";
   view.append(crest, el("h2", place === 1 ? t("Hai vinto la Fiera del Velo!") : t("{n}° posto", { n: place })),
     el("p", place <= 4 ? t("Sei tra i primi quattro: la Fiera ti ricorderà.") : t("La Fiera si è presa la tua anima. Per stanotte."), "muted"),
-    el("p", t("+{n} Schegge", { n: shards }), "reward-line"));
+    el("p", t("+{n} Schegge", { n: shards }), "reward-line"),
+    el("p", t("+{n} XP Percorso", { n: event.won ? xpFor.win : xpFor.loss }) + (levelNow > levelBefore ? ` · ${t("Percorso ricompense: livello {n} raggiunto, riscatta il premio in Missioni!", { n: levelNow })}` : ""), "reward-line"));
   // rango: Fama guadagnata o persa, barra verso il prossimo rango, promozione
   const rank = el("div", undefined, `fair-rank end${fame.promoted ? " promoted" : ""}`);
   const pr = rankProgress(fame.after);

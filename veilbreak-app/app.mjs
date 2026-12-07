@@ -1066,8 +1066,13 @@ function settleOutcome() {
     if (granted?.final) outcome.lines.push(t("Premio finale della Storia: {reward} e il titolo {title}", { reward: rewardText(granted.final), title: t(titles[finalReward.title].name) }));
   }
   Object.assign(event, matchExtras?.(won) ?? {});   // Discesa nel Velo e Rissa aggiungono i loro dati
+  const levelBefore = trackState().level;
   recordEvent(event);
   recordAchievements(event);
+  // 7 dicembre: l'esperienza guadagnata per il Percorso si vede a fine partita
+  outcome.lines.push(t("+{n} XP Percorso", { n: won ? xpFor.win : xpFor.loss }));
+  const levelNow = trackState().level;
+  if (levelNow > levelBefore) outcome.lines.push(t("Percorso ricompense: livello {n} raggiunto, riscatta il premio in Missioni!", { n: levelNow }));
   updateWallet();
 }
 let matchExtras = null;
@@ -1082,7 +1087,9 @@ function afterTurn() {
   handover = mode === "local" && game.phase !== "finished";
   render();
   if (mode === "cpu" && game.active === 1 && game.phase !== "finished") {
-    timer = setTimeout(playComputer, (game.phase === "mulligan" ? 300 : 900) * speed());
+    // prima si vedono gli effetti di fine turno, poi il computer comincia
+    const run = replayRun;
+    timer = setTimeout(async () => { await fxIdle(); if (run === replayRun && game?.active === 1) playComputer(); }, (game.phase === "mulligan" ? 300 : 900) * speed());
   }
 }
 
@@ -1108,6 +1115,8 @@ async function playComputer() {
       game = frame.state;
       render();
       await wait(frame.action.kind === "play" ? 650 : 450);
+      await fxIdle();
+      if (run !== replayRun) return;
     }
   } finally {
     replaying = false;
@@ -2125,9 +2134,24 @@ function showEffects() {
   if (list.length < fxSeen) fxSeen = 0;   // nuova partita
   const fresh = list.slice(fxSeen);
   fxSeen = list.length;
-  fresh.forEach((e, i) => setTimeout(() => effectNote(e), i * 420 * speed()));
+  for (const e of fresh) queueEffect(e);
 }
-function effectNote(e) {
+// 7 dicembre: gli effetti vanno in fila, uno alla volta, in grande; la partita (e il computer)
+// aspetta che la fila si svuoti, così si vede sempre cosa succede e perché.
+let fxPending = 0;
+const fxHold = () => (document.body.classList.contains("energy-save") ? 1300 : 1900);   // wait() applica già la velocità
+function queueEffect(e) {
+  fxPending++;
+  document.body.classList.add("fx-busy");
+  fxChain = fxChain.then(() => effectNote(e)).catch(() => {}).finally(() => {
+    if (--fxPending <= 0) { fxPending = 0; document.body.classList.remove("fx-busy"); }
+  });
+}
+async function fxIdle() {
+  while (fxPending > 0) await fxChain;
+}
+async function effectNote(e) {
+  if (!game) return;
   const c = byId.get(e.card);
   const mine = mode !== "cpu" ? e.side === game.active : e.side === 0;
   // la sorgente si illumina: creatura (uid), artefatto o segreto accanto all'eroe, altrimenti il ritratto dell'eroe
@@ -2135,26 +2159,29 @@ function effectNote(e) {
     || document.querySelector(`.hero-strip .perm[data-card="${e.card}"]`)
     || document.querySelector(`.hero-portrait[data-side="${e.side}"]`);
   source?.classList.remove("fx-glow"); void source?.offsetWidth; source?.classList.add("fx-glow");
-  setTimeout(() => source?.classList.remove("fx-glow"), 1600 * speed());
+  setTimeout(() => source?.classList.remove("fx-glow"), 1800 * speed());
   if (e.kind === "secret" || e.kind === "reveal") {
     const shown = byId.get(e.kind === "secret" ? e.card : e.show);
     if (shown) {
       sound(e.kind === "secret" ? "reward" : "cast");
-      fxChain = fxChain.then(() => castPreview(shown, e.kind === "secret" ? (mine ? "Il tuo Segreto si attiva" : "Segreto dell’avversario svelato") : e.text, document.body.classList.contains("energy-save") ? 900 : 1500));
+      await castPreview(shown, e.kind === "secret" ? (mine ? "Il tuo Segreto si attiva" : "Segreto dell’avversario svelato") : e.text, document.body.classList.contains("energy-save") ? 1100 : 1700);
     }
-  }
+  } else sound("select");
   let stack = document.querySelector(".fx-stack");
   if (!stack) { stack = element("div", undefined, "fx-stack"); stack.setAttribute("aria-live", "polite"); document.body.append(stack); }
-  const box = element("div", undefined, `fx-note ${mine ? "mine" : "enemy"}${e.kind ? ` ${e.kind}` : ""}`);
+  for (const old of stack.querySelectorAll(".fx-note.now")) old.classList.remove("now");
+  const box = element("div", undefined, `fx-note now ${mine ? "mine" : "enemy"}${e.kind ? ` ${e.kind}` : ""}`);
   const art = c && illustrationFor(c.id);
   if (art) { const img = element("img"); img.src = art.thumb; img.alt = ""; box.append(img); }
   const words = element("span");
-  words.append(element("b", c?.name ?? ""), element("small", e.text));
+  words.append(element("em", mine ? t("Effetto tuo") : t("Effetto dell’avversario")), element("b", c?.name ?? ""), element("small", e.text));
   box.append(words);
   stack.append(box);
   while (stack.children.length > 3) stack.firstChild.remove();
-  setTimeout(() => box.classList.add("leaving"), 3000 * speed());
-  setTimeout(() => box.remove(), 3400 * speed());
+  setTimeout(() => box.classList.add("leaving"), 5200 * speed());
+  setTimeout(() => box.remove(), 5600 * speed());
+  await wait(fxHold());
+  box.classList.remove("now");
 }
 
 // Annuncio grande al cambio di turno.

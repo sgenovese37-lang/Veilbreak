@@ -1577,5 +1577,9 @@ export default {
  "Banditore": "Subastador",
  "Gran Maestro della Fiera": "Gran Maestro de la Feria",
  "Signore del Velo": "Señor del Velo",
- "L’avversario sta pensando…": "El rival está pensando…"
+ "L’avversario sta pensando…": "El rival está pensando…",
+ "Effetto tuo": "Tu efecto",
+ "Effetto dell’avversario": "Efecto del rival",
+ "+{n} XP Percorso": "+{n} PX del Camino",
+ "Percorso ricompense: livello {n} raggiunto, riscatta il premio in Missioni!": "Camino de recompensas: nivel {n} alcanzado, ¡reclama el premio en Misiones!"
 };

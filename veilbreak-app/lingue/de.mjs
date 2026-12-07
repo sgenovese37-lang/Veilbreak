@@ -1577,5 +1577,9 @@ export default {
  "Banditore": "Auktionator",
  "Gran Maestro della Fiera": "Großmeister des Marktes",
  "Signore del Velo": "Herr des Schleiers",
- "L’avversario sta pensando…": "Der Gegner denkt nach…"
+ "L’avversario sta pensando…": "Der Gegner denkt nach…",
+ "Effetto tuo": "Dein Effekt",
+ "Effetto dell’avversario": "Effekt des Gegners",
+ "+{n} XP Percorso": "+{n} EP Belohnungspfad",
+ "Percorso ricompense: livello {n} raggiunto, riscatta il premio in Missioni!": "Belohnungspfad: Stufe {n} erreicht, hol dir die Belohnung unter Missionen!"
 };

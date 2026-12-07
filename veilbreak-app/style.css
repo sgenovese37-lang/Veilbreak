@@ -3286,3 +3286,31 @@ body.energy-save .hero-portrait .thinking, body.energy-save .hero-portrait .thin
     border-radius: 1.8rem; background: var(--slab-sigil), var(--slab-bg); box-shadow: var(--slab-frame); }
   .arena:not(.mulligan) > .zone::before { display: none !important; }
 }
+
+/* 7 dicembre: l'effetto in corso è grande e illuminato; gli altri restano sotto come promemoria.
+   Mentre la fila degli effetti scorre, tavolo e mano non si toccano (il Menu sì). */
+.fx-note { transition: opacity .4s, transform .3s, padding .3s; }
+.fx-note em { font-style: normal; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.fx-note.mine em { color: #9dffb4; } .fx-note.enemy em { color: #ff9d9d; }
+.fx-note.now { padding: .6rem .8rem; transform: scale(1.04); box-shadow: 0 0 0 2px currentColor, 0 0 1.4rem #ffd98a66, 0 .6rem 1.4rem #000c; animation: fx-in .3s ease-out; }
+.fx-note.now.mine { color: #7fe29a; } .fx-note.now.enemy { color: #ff7d7d; }
+.fx-note.now b, .fx-note.now small, .fx-note.now em { color: inherit; }
+.fx-note.now b { font-size: 1.02rem; color: #ffe1a8; }
+.fx-note.now small { font-size: .95rem; color: #f6ead6; }
+.fx-note.now img { width: 3.4rem; height: 4.7rem; }
+.fx-note:not(.now) { opacity: .78; }
+.fx-note:not(.now).leaving { opacity: 0; }
+@keyframes fx-in { from { opacity: 0; transform: translateX(-1rem) scale(.95); } }
+body.fx-busy .arena .hand, body.fx-busy .arena .zone, body.fx-busy .arena .veil-line { pointer-events: none; }
+@media (orientation: landscape) and (max-height: 600px) {
+  .fx-note.now img { width: 2.8rem; height: 3.9rem; }
+  .fx-note.now small { font-size: .86rem; }
+}
+@media (orientation: portrait) {
+  /* in verticale solo l'effetto in corso, compatto, nello spazio fra le due file di creature */
+  .fx-stack { top: 47%; width: min(calc(100vw - 8rem), 21rem); }
+  .fx-note:not(.now) { display: none; }
+  .fx-note.now { padding: .4rem .6rem; transform: none; }
+  .fx-note.now img { width: 2.5rem; height: 3.5rem; }
+  .fx-note.now b { font-size: .92rem; } .fx-note.now small { font-size: .85rem; }
+}
