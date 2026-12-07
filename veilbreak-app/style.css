@@ -3314,3 +3314,121 @@ body.fx-busy .arena .hand, body.fx-busy .arena .zone, body.fx-busy .arena .veil-
   .fx-note.now img { width: 2.5rem; height: 3.5rem; }
   .fx-note.now b { font-size: .92rem; } .fx-note.now small { font-size: .85rem; }
 }
+
+
+/* ==================== 7 dicembre · MENU IN STILE CARTA (approvato dall'utente) ====================
+   Cornici di rame a più strati con filo d'oro e angoli in filigrana, titoli come la targa del nome,
+   riquadri come piccole carte, numeri come la gemma del costo. Testi sempre su fondo scuro e pieno. */
+body {
+  --corners: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20transform%3D%22%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M3%2041V12Q3%203%2012%203h29%22%20stroke%3D%22%23f2b886%22%20stroke-width%3D%221.8%22/%3E%3Cpath%20d%3D%22M8%2033V14q0-6%206-6h19%22%20stroke%3D%22%23b8723f%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M13%2013c5%200%207%203%207%207M13%2013c0%205%203%207%207%207%22%20stroke%3D%22%23e6ad73%22%20stroke-width%3D%221.1%22/%3E%3Cpath%20d%3D%22M3%2022c3%200%204%202%204%204M22%203c0%203%202%204%204%204%22%20stroke%3D%22%23e6ad73%22%20stroke-width%3D%221%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%222.6%22%20fill%3D%22%23f2b886%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%221.1%22%20fill%3D%22%235b2c12%22/%3E%3C/g%3E%3C/svg%3E") top left / 2.6rem no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20transform%3D%22translate%2844%200%29%20scale%28-1%201%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M3%2041V12Q3%203%2012%203h29%22%20stroke%3D%22%23f2b886%22%20stroke-width%3D%221.8%22/%3E%3Cpath%20d%3D%22M8%2033V14q0-6%206-6h19%22%20stroke%3D%22%23b8723f%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M13%2013c5%200%207%203%207%207M13%2013c0%205%203%207%207%207%22%20stroke%3D%22%23e6ad73%22%20stroke-width%3D%221.1%22/%3E%3Cpath%20d%3D%22M3%2022c3%200%204%202%204%204M22%203c0%203%202%204%204%204%22%20stroke%3D%22%23e6ad73%22%20stroke-width%3D%221%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%222.6%22%20fill%3D%22%23f2b886%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%221.1%22%20fill%3D%22%235b2c12%22/%3E%3C/g%3E%3C/svg%3E") top right / 2.6rem no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20transform%3D%22translate%280%2044%29%20scale%281%20-1%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M3%2041V12Q3%203%2012%203h29%22%20stroke%3D%22%23f2b886%22%20stroke-width%3D%221.8%22/%3E%3Cpath%20d%3D%22M8%2033V14q0-6%206-6h19%22%20stroke%3D%22%23b8723f%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M13%2013c5%200%207%203%207%207M13%2013c0%205%203%207%207%207%22%20stroke%3D%22%23e6ad73%22%20stroke-width%3D%221.1%22/%3E%3Cpath%20d%3D%22M3%2022c3%200%204%202%204%204M22%203c0%203%202%204%204%204%22%20stroke%3D%22%23e6ad73%22%20stroke-width%3D%221%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%222.6%22%20fill%3D%22%23f2b886%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%221.1%22%20fill%3D%22%235b2c12%22/%3E%3C/g%3E%3C/svg%3E") bottom left / 2.6rem no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20transform%3D%22translate%2844%2044%29%20scale%28-1%20-1%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M3%2041V12Q3%203%2012%203h29%22%20stroke%3D%22%23f2b886%22%20stroke-width%3D%221.8%22/%3E%3Cpath%20d%3D%22M8%2033V14q0-6%206-6h19%22%20stroke%3D%22%23b8723f%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M13%2013c5%200%207%203%207%207M13%2013c0%205%203%207%207%207%22%20stroke%3D%22%23e6ad73%22%20stroke-width%3D%221.1%22/%3E%3Cpath%20d%3D%22M3%2022c3%200%204%202%204%204M22%203c0%203%202%204%204%204%22%20stroke%3D%22%23e6ad73%22%20stroke-width%3D%221%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%222.6%22%20fill%3D%22%23f2b886%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%221.1%22%20fill%3D%22%235b2c12%22/%3E%3C/g%3E%3C/svg%3E") bottom right / 2.6rem no-repeat;
+  --corners-s: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2022%2022%22%3E%3Cg%20transform%3D%22%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M2%2020V8q0-6%206-6h12%22%20stroke%3D%22%23f2b886%22%20stroke-width%3D%221.6%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%227%22%20r%3D%221.8%22%20fill%3D%22%23f2b886%22/%3E%3C/g%3E%3C/svg%3E") top 3px left 3px / 1.1rem no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2022%2022%22%3E%3Cg%20transform%3D%22translate%2822%200%29%20scale%28-1%201%29%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M2%2020V8q0-6%206-6h12%22%20stroke%3D%22%23f2b886%22%20stroke-width%3D%221.6%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%227%22%20r%3D%221.8%22%20fill%3D%22%23f2b886%22/%3E%3C/g%3E%3C/svg%3E") top 3px right 3px / 1.1rem no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2022%2022%22%3E%3Cg%20transform%3D%22translate%280%2022%29%20scale%281%20-1%29%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M2%2020V8q0-6%206-6h12%22%20stroke%3D%22%23f2b886%22%20stroke-width%3D%221.6%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%227%22%20r%3D%221.8%22%20fill%3D%22%23f2b886%22/%3E%3C/g%3E%3C/svg%3E") bottom 3px left 3px / 1.1rem no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2022%2022%22%3E%3Cg%20transform%3D%22translate%2822%2022%29%20scale%28-1%20-1%29%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M2%2020V8q0-6%206-6h12%22%20stroke%3D%22%23f2b886%22%20stroke-width%3D%221.6%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%227%22%20r%3D%221.8%22%20fill%3D%22%23f2b886%22/%3E%3C/g%3E%3C/svg%3E") bottom 3px right 3px / 1.1rem no-repeat;
+  --plate: linear-gradient(180deg, #3a1d14 0%, #23110c 55%, #170a08 100%);
+  --cframe: 0 0 0 1px #1a0b05, 0 0 0 2.5px #f2b886, 0 0 0 4.5px #b8723f, 0 0 0 6px #5b2c12, 0 0 0 7px #1a0b05, 0 .7rem 1.6rem #000d;
+}
+/* grandi pannelli: cornice di rame a più strati, filo d'oro interno e angoli in filigrana come le carte */
+.sheet, #settings, #settings-panel { background: var(--corners), radial-gradient(ellipse at 50% 0, #3a223088, transparent 70%), linear-gradient(#1d171c, #0f0c10) !important;
+  box-shadow: var(--cframe), inset 0 0 0 7px #0d0a0c, inset 0 0 0 8px #e6ad7366, inset 0 0 2.4rem #000b !important; border-radius: .9rem !important; }
+/* titoli di sezione come la targa del nome sulle carte */
+.sheet h2:not(.plain), #settings-panel h2 { display: block; width: fit-content; margin-inline: auto; padding: .35rem 2.2rem .4rem !important; text-align: center;
+  background: var(--plate); clip-path: polygon(1.1rem 0, calc(100% - 1.1rem) 0, 100% 50%, calc(100% - 1.1rem) 100%, 1.1rem 100%, 0 50%);
+  box-shadow: inset 0 0 0 1.5px #f2b886, inset 0 0 0 3px #5b2c12; filter: drop-shadow(0 .2rem .3rem #000);
+  color: #ffe1bd; letter-spacing: .06em; white-space: normal; text-wrap: balance; line-height: 1.15; font-size: clamp(1.02rem, 4.8vw, 1.55rem); max-width: calc(100% - .5rem); }
+.sheet h2:not(.plain)::after { display: none; }
+.sheet h2:not(.plain) + * { margin-top: .9rem; }
+.sheet h3:not(.plain) { display: flex; align-items: center; gap: .6rem; color: #f2c89a; letter-spacing: .14em; }
+.sheet h3:not(.plain)::after { content: ""; flex: 1; height: .9rem; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2014%22%3E%3Cpath%20d%3D%22M0%207h48M72%207h48%22%20stroke%3D%22%23b8723f%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M60%201l6%206-6%206-6-6z%22%20fill%3D%22%23f2b886%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%227%22%20r%3D%221.6%22%20fill%3D%22%23e6ad73%22/%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%227%22%20r%3D%221.6%22%20fill%3D%22%23e6ad73%22/%3E%3C/svg%3E") left center / 100% 100% no-repeat; opacity: .8; }
+/* riquadri (missioni, premi, eroi, offerte, modalità) come piccole carte */
+:is(.q-tile, .tr-prize, .tr-head, .achv) {
+  background: var(--corners-s), linear-gradient(165deg, #2a1d22, #120d11) !important; }
+:is(.q-tile, .tr-prize, .tr-head, .achv, .hero-choice, .offer, .mode-tile, .chapter-tile, .story-deck, .chapter, .coll-decks, .fair-rank) {
+  box-shadow: 0 0 0 1px #1a0b05, 0 0 0 2.5px #d08a52, 0 0 0 4px #5b2c12, inset 0 0 0 4px #0d0a0c, inset 0 0 0 5px #e6ad7355, inset 0 0 1.4rem #000a, 0 .5rem 1rem #000c !important; }
+.q-reward { margin: -.6rem -.6rem 0; background: var(--plate) !important; box-shadow: inset 0 -1.5px 0 #f2b886, inset 0 -3px 0 #5b2c12 !important; }
+.tr-head { background: var(--corners-s), linear-gradient(90deg, #2c1a30, #140d14) !important; }
+.tr-node.big .tr-prize { box-shadow: 0 0 0 1px #1a0b05, 0 0 0 2.5px #ffd98a, 0 0 0 4px #8f4d22, inset 0 0 0 5px #ffd98a66, 0 0 1.2rem #f0c27b55, 0 .5rem 1rem #000c !important; }
+/* numeri del percorso come la gemma del costo delle carte */
+.tr-num { width: 2.3rem; height: 2.3rem; border-radius: 0; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  background: radial-gradient(circle at 40% 30%, #9fd2ff, #3b6fe0 55%, #1b2f8a) !important; box-shadow: none !important; text-shadow: 0 1px 2px #000; }
+.tr-path::before { border-top: 2px solid #b8723f; box-shadow: 0 2px 0 #5b2c12; }
+/* schede e pulsanti come targhe di rame */
+.q-tabs button, [data-mode], .difficulty button { background: var(--plate) !important; border: 0 !important;
+  box-shadow: 0 0 0 1px #1a0b05, 0 0 0 2px #c07a45, 0 0 0 3.5px #4a230e, inset 0 1px 0 #f2b88655, 0 .3rem .6rem #000b !important; }
+.q-tabs button[aria-pressed="true"], [data-mode][aria-pressed="true"], .difficulty button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #7a2a1c, #3a0f0c) !important; box-shadow: 0 0 0 1px #1a0b05, 0 0 0 2.5px #ffd9a8, 0 0 0 4px #8f4d22, 0 0 1rem #f0a86c66, inset 0 1px 0 #fff4 !important; }
+/* barra di navigazione: bordo di rame con fregio centrale */
+nav.dock { box-shadow: 0 -1px 0 #1a0b05, 0 -2.5px 0 #f2b886, 0 -4px 0 #b8723f, 0 -5px 0 #5b2c12, 0 -1rem 2rem #000c !important;
+  background: radial-gradient(ellipse at 50% 120%, #3a1d1499, transparent 70%), linear-gradient(#1b1418, #0c090b) !important; }
+nav.dock button[aria-pressed="true"] { background: radial-gradient(ellipse at 50% 40%, #e6ad7333, transparent 70%) !important; }
+nav.dock button[aria-pressed="true"] svg { filter: drop-shadow(0 0 .45rem #f0a86c); }
+/* contatori in alto come piccole targhe */
+.res, .icon-button { background: var(--plate) !important; box-shadow: 0 0 0 1px #1a0b05, 0 0 0 2px #d08a52, 0 0 0 3.5px #4a230e, 0 .3rem .6rem #000b !important; }
+
+/* ---------- Fiera: Anomalia, Missione, Ninnoli, Compagno, coppia (7 dicembre) ---------- */
+.fair-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; padding: 0 .3rem; }
+.fair-screen .fair-chip { position: relative; display: inline-flex; align-items: center; gap: .3rem; min-height: 1.9rem; padding: .15rem .6rem .15rem .35rem; border-radius: 1rem;
+  background: linear-gradient(#3a2a2c, #21171b); border: 1px solid #a9783f; color: #f3dfbd; font: 600 .74rem var(--display, Georgia); box-shadow: inset 0 1px 0 rgba(255,220,160,.18), 0 1px 3px rgba(0,0,0,.5); overflow: hidden; }
+.fair-chip svg { width: 1rem; height: 1rem; color: #f0c27b; flex: none; }
+.fair-chip img { width: 1.5rem; height: 1.5rem; border-radius: 50%; object-fit: cover; border: 1px solid #c99a52; flex: none; }
+.fair-chip span { max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fair-chip.anomaly { border-color: #8f7bd0; background: linear-gradient(#2e2740, #1a1524); }
+.fair-chip.anomaly svg { color: #c7b8ff; }
+.fair-chip.quest.done { border-color: #59b46a; color: #c9f1cf; }
+.fair-chip.quest.soon { opacity: .75; }
+.fair-chip .fc-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--share, 0%); background: linear-gradient(90deg, #c99a52, #ffd27a); }
+.fair-chip.quest.done .fc-bar { background: #59b46a; }
+.fair-chip.trinket.major { border-color: #ffd27a; box-shadow: 0 0 6px rgba(255,210,122,.35); }
+.fair-screen .fair-chip.companion.can { border-color: #6fdc84; box-shadow: 0 0 8px rgba(111,220,132,.55); }
+.fair-chip.ally img { border-color: #7cc4ff; }
+.fair-chip.ally { border-color: #5d8fc0; }
+
+.fair-offer-box { max-width: 44rem; text-align: center; }
+.fair-offers { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.fair-screen .fair-offer { display: grid; justify-items: center; align-content: start; gap: .35rem; padding: .7rem .45rem; border-radius: .7rem; text-align: center;
+  background: radial-gradient(circle at 50% 0, #3b2a26, #1f1519 70%); border: 1px solid #a9783f; box-shadow: inset 0 0 0 3px rgba(0,0,0,.35), inset 0 0 0 4px rgba(201,154,82,.35); color: #f3dfbd; }
+.fair-offer strong { font: 700 .88rem var(--display, Georgia); color: #ffe2a8; line-height: 1.2; }
+.fair-offer small { font-size: .76rem; line-height: 1.3; color: #e6d3b3; }
+.fair-offer .fo-prize { font-size: .75rem; color: #9fe0aa; }
+.fair-offer.major { border-color: #ffd27a; }
+.fair-orn-icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6d4c2f, #2a1a14); border: 2px solid #c99a52; box-shadow: 0 0 0 2px #1a1013, 0 2px 6px rgba(0,0,0,.6); }
+.fair-orn-icon svg { width: 1.45rem; height: 1.45rem; color: #ffd27a; }
+.fair-info { max-width: 26rem; }
+.fair-info-head { display: flex; align-items: center; gap: .6rem; }
+.fair-info-head h3 { margin: 0; color: #f0c27b; }
+.fair-info p { margin: 0; line-height: 1.4; }
+.fair-info .fair-info-name { font: 700 1rem var(--display, Georgia); color: #ffe2a8; }
+.fair-info-card { width: 6.5rem; flex: none; }
+.fair-info .actions { justify-content: flex-end; }
+
+.fair-board-list li.ally button { border-color: #7cc4ff; box-shadow: 0 0 6px rgba(124,196,255,.5); }
+.fair-board-list li.lb-sep { width: .35rem; flex: none; }
+.fair-final li.ally { border-color: #7cc4ff; }
+.fair-ally-line { display: block; margin-top: .25rem; font-size: .78rem; color: #cfe6ff; }
+.fair-mode-note { margin: .2rem 0 0; }
+@media (max-width: 420px) {
+  .fair-offers { grid-template-columns: 1fr; }
+  .fair-screen .fair-offer { grid-template-columns: auto 1fr; justify-items: start; text-align: left; column-gap: .6rem; }
+  .fair-offer .fair-orn-icon { grid-row: span 3; }
+}
+@media (orientation: landscape) and (min-width: 700px) {
+  .fair-board-list li.lb-sep { height: .25rem; width: auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* le etichette restano nel pulsante (per chi legge lo schermo) e nella finestra che si apre toccandolo */
+  .fair-shop-view > .fair-extras { grid-column: 3; grid-row: 4; justify-content: flex-end; flex-wrap: nowrap; padding: 0; }
+  .fair-shop-view > .fair-status { grid-column: 2; }
+  .fair-screen .fair-chip { min-height: 1.5rem; font-size: .66rem; padding: .1rem .45rem .1rem .3rem; }
+  .fair-chip:not(.quest) span { display: none; }
+  .fair-chip.quest span { max-width: 5.5rem; }
+  .fair-chip img { width: 1.2rem; height: 1.2rem; }
+  .fair-modal-box.fair-offer-box { max-height: 96vh; padding: .6rem; gap: .35rem; }
+  .fair-screen .fair-offer { padding: .45rem .4rem; }
+}
+.fair-info .actions, .fair-offer-box .actions { border: 0; background: none; box-shadow: none; padding: 0; margin: 0; }
+/* presentazione delle modalità: sui telefoni in orizzontale il riquadro scorre e il pulsante resta raggiungibile */
+.mode-intro-box { max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .mode-intro { padding: .5rem; }
+  .mode-intro-box { width: min(34rem, 100%); max-height: calc(100dvh - 1rem); gap: .4rem; padding: .8rem 1rem; }
+  .mode-intro-box svg { width: 1.8rem; height: 1.8rem; }
+  .mode-intro-box h3 { font-size: 1.1rem; }
+  .mode-intro-box ul { gap: .25rem; font-size: .9rem; }
+}

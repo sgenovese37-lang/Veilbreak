@@ -186,9 +186,21 @@ L'utente ha mandato foto di Hearthstone come riferimento di ORGANIZZAZIONE (non 
 - XP: verificato che si salva (+50 vittoria, +25 sconfitta). L'utente vedeva 0/150 perché aveva esattamente 600 XP; ora la fine partita e la Fiera mostrano «+N XP Percorso» e l'eventuale nuovo livello.
 - YouTube non raggiungibile dal contenitore (e i video non si possono guardare): idee per la Fiera proposte all'utente da conoscenza generale.
 
-## Stile carta su menu e pannelli — ANTEPRIMA DA APPROVARE (5 dicembre)
-- Anteprima mandata all'utente (prima/dopo su Partita, Percorso, Missioni, Negozio). CSS in `tools/anteprima-stile-carta.css` (classe `body.stile-carta`, non caricato dall'app): cornici di rame a più strati con filo d'oro e angoli in filigrana, titoli come la targa del nome delle carte, riquadri come piccole carte, numeri del Percorso come la gemma del costo, schede/pulsanti come targhe, barra in basso con bordo di rame.
-- Se approvata: portarla in `style.css` (senza classe), estenderla a Storia, Collezione, Mazzi, Fiera, Discesa, Rissa, impostazioni e finestre; controllare orizzontale e risparmio energetico.
+## Menu in stile carta e novità della Fiera (7 dicembre, 0.1.67)
+- **Menu in stile carta** (approvato dall'utente): l'anteprima di `tools/anteprima-stile-carta.css` è ora in `style.css` senza classe. Cornici di rame con angoli in filigrana su pannelli e impostazioni, titoli come la targa del nome delle carte (vanno a capo se lunghi), sottotitoli con rombo, riquadri come piccole carte, numeri del Percorso come gemma blu, schede e pulsanti come targhe, barra in basso con bordo di rame. Controllati tutti i menu in verticale e orizzontale.
+- **Presentazione delle modalità** in orizzontale sul telefono: il riquadro ora scorre e il pulsante «Ho capito» resta raggiungibile (prima usciva dallo schermo).
+- **Fiera, motore (`fiera.mjs`)**: `createGame({ extras: true, mode, anomaly })`. Senza `extras` la Fiera è quella di prima (i vecchi test restano validi).
+  - *Anomalia della notte* (`anomalies`, `g.anomaly`): 10 regole, una a caso per partita (saldi, doppio riflesso, marea di luna, Banco affollato, borse piene, bancarelle girevoli, notte crudele, notte lunga, mercato degli incanti, eco del Velo).
+  - *Ninnoli* (`trinkets`, `p.trinkets`, `p.trinketOffer`, `pickTrinket`): 1 su 3 al turno 5 (minori) e al turno 9 (maggiori); quelli «di tribù» usano il tipo più numeroso del giocatore.
+  - *Missione della Fiera* (`quests`, `questRewards`, `p.quest`, `pickQuest`): 3 proposte al turno 4, ognuna con un premio diverso; avanzano con compra/tipo/rinnova/vendi/incantesimi/vittorie/oboli spesi/livello.
+  - *Compagno dell'eroe* (`companions`, `callCompanion`): una creatura esistente diversa per ognuno dei 12 eroi, dal turno 2, una volta sola, +1/+1 per Livello di Fiera; non si fonde in Ascesa e venduta non torna nel Banco.
+  - *Fiera in coppia* (`mode: "coppia"`): coppie 0-1, 2-3, 4-5, 6-7; vita in comune 55 (`rules.pairLife`, allineata con `syncTeams`); ogni turno una coppia contro un'altra, uno contro uno; posti 1-4, Schegge `rules.pairPlaces`, Fama e missioni come il posto 1°/3°/5°/7° da soli.
+  - Scelte lasciate aperte si chiudono da sole a fine turno; partite salvate prima delle novità si caricano con i valori di partenza.
+- **IA (`fiera-ia.mjs`)**: sceglie ninnoli e missioni con un punteggio, chiama il Compagno dal livello 3 (turno 6) o quando è in difficoltà.
+- **Schermata (`fiera-ui.mjs`)**: nell'ingresso scelta «Da soli / In coppia» con premi a 4 posti; all'inizio finestra con l'Anomalia (e l'alleato); sotto la classifica una fila di gettoni (Anomalia, Missione con barra, Ninnoli, Compagno, Alleato) che si toccano per la spiegazione; in orizzontale sul telefono i gettoni sono solo icone accanto al messaggio. Dopo il combattimento la riga col risultato dell'alleato e la vita della coppia.
+- Simulazione (300 partite per modalità): da soli 13,9 turni medi, in coppia 10,8; vita sempre uguale tra compagni; tutti i posti assegnati. Per le prove automatiche la chiave `veilbreak-fiera-anomalia-prova` in localStorage sceglie l'Anomalia («nessuna» la toglie).
+- Test: `tests/fiera-novita.test.mjs` (10 prove), `tests/e2e/fiera-novita.cjs` (coppia completa fino alla classifica, anche con `LANDSCAPE=1`).
+- Ancora da valutare con l'utente: regola immediata per il mazzo vuoto (es. 5 carte dal cimitero la prima volta) oppure carte che aggiungono carte nel quarto set.
 
 ## Solo orizzontale: DA FARE nei prossimi giorni (proposta accettata dall'utente il 4 dicembre)
 - Bloccare la rotazione in orizzontale nell'app Android (`sensorLandscape` in AndroidManifest, così si gira di 180°) e `"orientation": "landscape"` nel manifest web.

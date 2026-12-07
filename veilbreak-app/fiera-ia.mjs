@@ -1,7 +1,7 @@
 // La Fiera del Velo: i sette avversari del computer. Ognuno ha un carattere (persona) che decide
 // quando salire di livello e cosa comprare; la difficoltà cambia quanto bene sceglie.
 import { fairCard } from "./fiera-dati.mjs";
-import { rules, handRoom, fairSpells, buySpell, castSpell, canCast, spellNeedsTarget, buy, sell, roll, play, levelUp, levelCost, buyCost, rollCost, usePower, canUsePower, pickDiscover, toggleFreeze, fairPowers } from "./fiera.mjs";
+import { rules, handRoom, fairSpells, buySpell, castSpell, canCast, spellNeedsTarget, buy, sell, roll, play, levelUp, levelCost, buyCost, rollCost, usePower, canUsePower, pickDiscover, toggleFreeze, fairPowers, spellCost, trinkets, pickTrinket, pickQuest, quests, canCallCompanion, callCompanion } from "./fiera.mjs";
 
 // valore aggiunto degli effetti (oltre alle statistiche)
 const effectValue = {
@@ -84,8 +84,32 @@ function castAll(g, p) {
   }
 }
 
+// Ninnoli: preferisce i bonus di combattimento per il suo tipo, poi le monete
+const trinketScore = { gonfalone: 9, corona: 8, clessidra: 7, arpione: 6, lanterna: 6, biglietto: 7, stendardo: 6, borsello: 5, latta: 5, campanella: 4, lente: 4, ferro: 3 };
+// Missioni: le più facili da completare per come gioca il computer
+const questScore = { compra: 6, oboli: 6, livello: 5, rinnova: 4, tipo: 4, vittorie: 3, vendi: 2, incanti: 2 };
+function chooseOffers(g, p) {
+  if (p.trinketOffer) {
+    const best = p.trinketOffer.map((x, i) => [(trinketScore[x.id] ?? 1) + (x.id === "ferro" && p.life < 15 ? 6 : 0) + (g.difficulty === "Facile" ? g.r() * 6 : 0), i]).sort((a, b) => b[0] - a[0]);
+    pickTrinket(g, p, best[0][1]);
+    if (p.discover) chooseDiscover(g, p);
+  }
+  if (p.questOffer) {
+    const best = p.questOffer.map((q, i) => [(questScore[q.id] ?? 1) + g.r(), i]).sort((a, b) => b[0] - a[0]);
+    pickQuest(g, p, best[0][1]);
+  }
+  while (p.discover) chooseDiscover(g, p);
+}
+// Compagno: lo chiama quando è già forte (livello 4) o a fine partita, se c'è posto
+function maybeCompanion(g, p) {
+  if (!canCallCompanion(g, p)) return;
+  if ((p.level >= 3 && g.turn >= 6 || p.level >= 4 || p.life <= 10) && p.board.length + p.hand.length < rules.boardMax) callCompanion(g, p);
+}
+
 export function aiTurn(g, p) {
   const r = g.r;
+  chooseOffers(g, p);
+  maybeCompanion(g, p);
   const easy = g.difficulty === "Facile", hard = g.difficulty === "Difficile";
   const noise = () => (easy ? (r() - 0.5) * 12 : hard ? 0 : (r() - 0.5) * 3);
   if (p.persona === "tribale" && !p.favor && p.board.length >= 3) {
@@ -100,7 +124,7 @@ export function aiTurn(g, p) {
   for (let guard = 0; guard < 60; guard++) {
     playHand(g, p);
     if (p.discover) { chooseDiscover(g, p); continue; }
-    const cost = buyCost(p);
+    const cost = buyCost(p, g);
     const offers = p.shop.map((u, i) => [unitValue(g, p, u, { buying: true }) + noise(), i]).sort((a, b) => b[0] - a[0]);
     const room = p.board.length + p.hand.length < rules.boardMax;
     if (offers.length && p.gold >= cost && handRoom(p)) {
@@ -110,14 +134,14 @@ export function aiTurn(g, p) {
         if (offers[0][0] > weakest[0] + 2) { sell(g, p, weakest[1]); buy(g, p, offers[0][1]); continue; }
       }
     }
-    const rc = rollCost(p);
+    const rc = rollCost(p, g);
     const rollBonus = p.board.some(u => [204, 205, 72, 26].includes(u.id));
     if (rolls < maxRolls && p.gold >= rc && (p.gold >= rc + cost || (rollBonus && p.gold >= rc)) && (room || !easy)) { roll(g, p); rolls++; continue; }
     if (p.level < 6 && p.gold >= levelCost(p) && wantLevel(g, p)) { levelUp(g, p); continue; }
     break;
   }
   // con gli oboli avanzati: incantesimo del Banco (usato subito), poi potere dell'eroe
-  if (p.spellShop && wantSpell(g, p, p.spellShop.id) && p.gold >= fairSpells[p.spellShop.id].cost && !(easy && r() < 0.5)) buySpell(g, p);
+  if (p.spellShop && wantSpell(g, p, p.spellShop.id) && p.gold >= spellCost(g, p.spellShop.id) && !(easy && r() < 0.5)) buySpell(g, p);
   castAll(g, p);
   // poi il potere dell'eroe e il Banco congelato se c'è una terza copia
   if (canUsePower(p) && fairPowers[p.hero].cost > 0) usePower(g, p);

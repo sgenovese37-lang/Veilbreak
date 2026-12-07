@@ -10,6 +10,7 @@ export const rules = {
   copies: [0, 16, 15, 13, 11, 9, 7],  // copie di ogni creatura nel Banco comune, per livello
   tribesPerGame: 5,
   places: [0, 120, 90, 70, 50, 15, 15, 15, 15],   // Schegge per piazzamento
+  pairLife: 55, pairPlaces: [0, 120, 80, 40, 15],  // Fiera in coppia: vita in comune e Schegge per piazzamento della coppia
 };
 // danni massimi all'eroe in un combattimento: pochi nei primi turni
 export const damageCap = turn => (turn <= 3 ? 5 : turn <= 7 ? 10 : turn <= 14 ? 15 : 99);
@@ -59,6 +60,151 @@ export function spellText(p, s) {
   return { text: sp.text, n };
 }
 
+
+// ---------- Novità della Fiera (7 dicembre): Anomalia, Ninnoli, Missione, Compagno ----------
+// Anomalia della notte: una regola speciale a caso per tutta la partita (uguale per tutti i campioni).
+export const anomalies = {
+  saldi: { name: "Saldi di mezzanotte", text: "Comprare una creatura costa 2 oboli invece di 3." },
+  riflesso: { name: "Doppio riflesso", text: "Giocare una creatura Ascesa fa scegliere due creature invece di una." },
+  marea: { name: "Marea di luna", text: "All'inizio di ogni turno ogni campione riceve +1 Acqua alta." },
+  affollato: { name: "Banco affollato", text: "Il Banco mostra sempre una creatura in più." },
+  borse: { name: "Borse piene", text: "Ogni campione riceve 1 obolo in più a ogni turno." },
+  girevoli: { name: "Bancarelle girevoli", text: "Il primo rinnovo del Banco di ogni turno è gratuito." },
+  crudele: { name: "Notte crudele", text: "Chi perde un combattimento subisce 2 danni in più." },
+  lunga: { name: "Notte lunga", text: "Gli eroi iniziano con 10 punti vita in più." },
+  incanti: { name: "Mercato degli incanti", text: "Gli incantesimi del Banco costano 1 obolo in meno." },
+  eco: { name: "Eco del Velo", text: "Inizio combattimento: la creatura più a sinistra di ogni campione ottiene Guscio." },
+};
+export const anomalyIds = Object.keys(anomalies);
+
+// Ninnoli: al turno 5 (minori) e al turno 9 (maggiori) si sceglie 1 oggetto su 3 con un bonus fisso.
+// {tribe} nel testo: il tipo scelto per quel ninnolo (il più numeroso tra le tue creature).
+export const trinketTurns = [5, 9];
+export const trinkets = {
+  stendardo: { major: false, tribe: true, icon: "star", name: "Stendardo di tribù", text: "Inizio combattimento: le tue creature di tipo {tribe} ottengono +1/+1." },
+  borsello: { major: false, icon: "coin", name: "Borsello cucito", text: "+1 obolo all'inizio di ogni turno." },
+  lente: { major: false, icon: "roll", name: "Lente del rigattiere", text: "Il primo rinnovo del Banco di ogni turno è gratuito." },
+  latta: { major: false, icon: "shield", name: "Scudo di latta", text: "Inizio combattimento: la tua creatura più a sinistra ottiene Guscio." },
+  ferro: { major: false, icon: "heart", name: "Ferro di cavallo", text: "Subito: cura 8 punti vita al tuo eroe." },
+  campanella: { major: false, icon: "bell", name: "Campanella del banco", text: "La prima creatura che compri in ogni turno costa 1 obolo in meno." },
+  gonfalone: { major: true, tribe: true, icon: "crown", name: "Gonfalone di tribù", text: "Inizio combattimento: le tue creature di tipo {tribe} ottengono +3/+3." },
+  corona: { major: true, icon: "crown", name: "Corona di cartapesta", text: "Inizio combattimento: le tue creature ottengono +2/+1." },
+  clessidra: { major: true, icon: "coin", name: "Clessidra d'ottone", text: "+2 oboli all'inizio di ogni turno." },
+  lanterna: { major: true, icon: "candle", name: "Lanterna del becchino", text: "Inizio combattimento: le tue due creature più a destra ottengono Ritorno." },
+  arpione: { major: true, icon: "bolt", name: "Arpione del canale", text: "Inizio combattimento: infligge 4 danni a due creature nemiche a caso." },
+  biglietto: { major: true, icon: "pack", name: "Biglietto d'oro", text: "Subito: scopri due creature del livello superiore al tuo." },
+};
+
+// Missione della Fiera: al turno 4 si sceglie una missione; completarla dà un premio forte.
+export const questTurn = 4;
+export const quests = {
+  compra: { goal: 12, text: "Compra {n} creature." },
+  tipo: { goal: 7, tribe: true, text: "Compra {n} creature di tipo {tribe}." },
+  rinnova: { goal: 14, text: "Rinnova il Banco {n} volte." },
+  vendi: { goal: 8, text: "Vendi {n} creature." },
+  incanti: { goal: 5, text: "Usa {n} incantesimi del Banco." },
+  vittorie: { goal: 4, text: "Vinci {n} combattimenti." },
+  oboli: { goal: 50, text: "Spendi {n} oboli." },
+  livello: { goal: 5, text: "Raggiungi il Livello di Fiera {n}." },
+};
+export const questRewards = {
+  tesoro: { name: "Tesoro della Fiera", text: "+3 oboli all'inizio di ogni turno." },
+  ascesa: { name: "Dono dell'Ascesa", text: "Subito: una creatura Ascesa a caso del tuo Livello di Fiera in mano." },
+  benedizione: { name: "Benedizione del Banditore", text: "Alla fine di ogni tuo turno: le tue creature ottengono +1/+1." },
+  custodi: { name: "Custodi del Velo", text: "Inizio combattimento: le tue tre creature più a sinistra ottengono Guscio." },
+  ristoro: { name: "Ristoro dell'alba", text: "Subito: cura 15 punti vita al tuo eroe." },
+  banco: { name: "Banco reale", text: "Il Banco mostra una creatura in più e il primo rinnovo di ogni turno è gratuito." },
+};
+
+// Compagno dell'eroe: una creatura personale che si chiama una volta per partita, dal turno 2.
+// Arriva in mano con +1/+1 per ogni tuo Livello di Fiera: più aspetti, più è forte.
+export const companionFrom = 2;
+export const companions = {
+  "Corte di Hollow": 64, "Patto Neon": 72, "Senza Santi": 32, "Sottocittà": 47, "Carnevale degli Annegati": 107,
+  "orfeo-grimm": 62, "dex-halogen": 71, "ottavia": 77, "nonna-ines": 88, "vittoria-sale": 61, "kira-statica": 26, "padre-lazzaro": 80,
+};
+export const companionOf = p => companions[p.hero] ?? null;
+export const companionPreview = p => ({ id: companionOf(p), bonus: p.level });
+export const canCallCompanion = (g, p) => Boolean(g.extras && companionOf(p) && !p.companionUsed && g.turn >= companionFrom && handRoom(p) && !p.discover);
+export function callCompanion(g, p) {
+  if (!canCallCompanion(g, p)) return false;
+  const u = makeUnit(g, companionOf(p));
+  buff(u, p.level, p.level);
+  u.companion = true;
+  p.companionUsed = true;
+  p.hand.push(u);
+  return true;
+}
+
+const hasTrinket = (p, id) => (p.trinkets ?? []).some(x => x.id === id);
+const trinketsOf = (p, id) => (p.trinkets ?? []).filter(x => x.id === id);
+const hasReward = (p, id) => p.quest?.done && p.quest.reward === id;
+const anomaly = (g, id) => g.anomaly === id;
+// tipo più numeroso tra campo e mano (altrimenti un tipo a caso della partita)
+function favouriteTribe(g, p) {
+  const n = {};
+  for (const u of [...p.board, ...p.hand]) if (u.tribe && g.tribes.includes(u.tribe)) n[u.tribe] = (n[u.tribe] ?? 0) + 1;
+  return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] ?? pickOne(g.r, g.tribes);
+}
+export function trinketText(x) {
+  return { text: trinkets[x.id].text, tribe: x.tribe ?? null };
+}
+function offerTrinkets(g, p, major) {
+  const ids = shuffle(g.r, Object.keys(trinkets).filter(id => trinkets[id].major === major && !hasTrinket(p, id))).slice(0, 3);
+  const tribe = favouriteTribe(g, p);
+  p.trinketOffer = ids.map(id => ({ id, tribe: trinkets[id].tribe ? tribe : null }));
+}
+export function pickTrinket(g, p, i) {
+  const x = p.trinketOffer?.[i];
+  if (!x) return false;
+  p.trinketOffer = null;
+  p.trinkets.push(x);
+  if (x.id === "ferro") healHero(p, 8);
+  if (x.id === "campanella") p.discount = Math.max(p.discount, 1);
+  if (x.id === "biglietto") { p.moreDiscover = (p.moreDiscover ?? 0) + 1; offerDiscover(g, p, Math.min(6, p.level + 1), true); }
+  return true;
+}
+function offerQuests(g, p) {
+  const kinds = shuffle(g.r, Object.keys(quests)).slice(0, 3);
+  const prizes = shuffle(g.r, Object.keys(questRewards)).slice(0, 3);
+  const tribe = favouriteTribe(g, p);
+  p.questOffer = kinds.map((id, i) => ({ id, goal: quests[id].goal, reward: prizes[i], tribe: quests[id].tribe ? tribe : null }));
+}
+export function pickQuest(g, p, i) {
+  const q = p.questOffer?.[i];
+  if (!q) return false;
+  p.questOffer = null;
+  p.quest = { ...q, progress: q.id === "livello" ? p.level : 0, done: false };
+  if (p.quest.progress >= p.quest.goal) completeQuest(g, p);
+  return true;
+}
+// avanzamento della missione: kind = evento, n = quanto, info = { tribe }
+function questStep(g, p, kind, n = 1, info = {}) {
+  const q = p.quest;
+  if (!q || q.done) return;
+  if (q.id === "tipo" ? kind === "compra" && info.tribe === q.tribe : q.id === kind) {
+    q.progress = kind === "livello" ? n : q.progress + n;
+    if (q.progress >= q.goal) completeQuest(g, p);
+  }
+}
+function completeQuest(g, p) {
+  const q = p.quest;
+  q.progress = Math.min(q.progress, q.goal);
+  q.done = true;
+  q.doneTurn = g.turn;
+  if (q.reward === "ristoro") healHero(p, 15);
+  if (q.reward === "ascesa" && handRoom(p)) {
+    const ids = Object.keys(g.pool).map(Number).filter(id => fairCard(id).tier === p.level);
+    if (ids.length) p.hand.push(makeUnit(g, pickOne(g.r, ids), true));
+  }
+}
+const spend = (g, p, n) => { if (n > 0) questStep(g, p, "oboli", n); };
+// monete in più a inizio turno da Anomalia, Ninnoli e premi
+const extraGold = (g, p) => (anomaly(g, "borse") ? 1 : 0) + (hasTrinket(p, "borsello") ? 1 : 0) + (hasTrinket(p, "clessidra") ? 2 : 0) + (hasReward(p, "tesoro") ? 3 : 0);
+const shopSizeFor = (g, p) => rules.shopSize[p.level] + (anomaly(g, "affollato") ? 1 : 0) + (hasReward(p, "banco") ? 1 : 0);
+const firstRollFree = (g, p) => anomaly(g, "girevoli") || hasTrinket(p, "lente") || hasReward(p, "banco");
+export const spellCost = (g, id) => Math.max(0, fairSpells[id].cost - (g && anomaly(g, "incanti") ? 1 : 0));
+
 // ---------- Casualità ripetibile ----------
 export function makeRandom(seed = Date.now()) {
   let a = seed >>> 0;
@@ -85,7 +231,11 @@ export function loadGame(text) {
   try {
     const g = JSON.parse(text);
     if (!g || !Array.isArray(g.players) || g.over) return null;
-    for (const p of g.players) { p.spells ??= []; p.spellShop ??= null; p.chalices ??= 0; }   // partite salvate prima degli incantesimi
+    for (const p of g.players) {
+      p.spells ??= []; p.spellShop ??= null; p.chalices ??= 0;   // partite salvate prima degli incantesimi
+      p.trinkets ??= []; p.trinketOffer ??= null; p.quest ??= null; p.questOffer ??= null; p.companionUsed ??= false; p.maxLife ??= rules.life; p.team ??= null;
+    }
+    g.mode ??= "solo"; g.anomaly ??= null; g.extras ??= false;
     return attachRandom(g);
   } catch { return null; }
 }
@@ -114,8 +264,10 @@ export function heroOffer(seed = Date.now(), count = 2) {
 
 export const personas = ["equilibrato", "aggressivo", "costruttore", "tribale"];
 
-export function createGame({ seed = Date.now(), human = null, difficulty = "Normale", names = [] } = {}) {
-  const g = { seed, rs: seed >>> 0, uid: 1, turn: 0, difficulty, players: [], pool: {}, tribes: [], over: false, ghost: null, round: [] };
+// extras: Anomalia, Ninnoli, Missione e Compagno (la partita vera li attiva; i test di base no).
+// mode: "solo" (otto campioni) o "coppia" (quattro coppie con la vita in comune: 0 e 1, 2 e 3...).
+export function createGame({ seed = Date.now(), human = null, difficulty = "Normale", names = [], extras = false, mode = "solo", anomaly: forced = null } = {}) {
+  const g = { seed, rs: seed >>> 0, uid: 1, turn: 0, difficulty, players: [], pool: {}, tribes: [], over: false, ghost: null, round: [], extras, mode, anomaly: null };
   attachRandom(g);
   const r = g.r;
   g.tribes = shuffle(r, allTribes).slice(0, rules.tribesPerGame);
@@ -133,8 +285,13 @@ export function createGame({ seed = Date.now(), human = null, difficulty = "Norm
       life: rules.life, level: 1, upCost: rules.upCost[1], gold: 0, maxGold: 0, bonusGold: 0,
       shop: [], spellShop: null, spells: [], chalices: 0, frozen: false, board: [], hand: [], tide: 0, discount: 0, freeRolls: 0, rolls: 0, powerUsed: false,
       discover: null, place: null, lastOpp: null, alive: true, wins: 0, losses: 0, lastResult: null, history: [],
+      trinkets: [], trinketOffer: null, quest: null, questOffer: null, companionUsed: false, maxLife: rules.life, team: mode === "coppia" ? Math.floor(i / 2) : null,
     });
   }
+  if (extras) g.anomaly = forced ?? pickOne(r, anomalyIds);
+  else if (forced) g.anomaly = forced;
+  const startLife = (mode === "coppia" ? rules.pairLife : rules.life) + (g.anomaly === "lunga" ? 10 : 0);
+  for (const p of g.players) { p.life = startLife; p.maxLife = startLife; p.lifeMark = startLife; }
   return g;
 }
 
@@ -157,12 +314,12 @@ function drawFromPool(g, maxTier, count) {
   return out;
 }
 function returnToPool(g, unit) {
-  if (g.pool[unit.id] === undefined) return;   // pedine e creature di altri tipi
+  if (g.pool[unit.id] === undefined || unit.companion) return;   // pedine e creature di altri tipi
   g.pool[unit.id] += unit.golden ? 3 : 1;
 }
 function refreshShop(g, p) {
   for (const u of p.shop) returnToPool(g, u);
-  p.shop = drawFromPool(g, p.level, rules.shopSize[p.level]);
+  p.shop = drawFromPool(g, p.level, shopSizeFor(g, p));
   const ids = spellIds.filter(id => fairSpells[id].tier <= p.level);
   p.spellShop = { uid: g.uid++, id: pickOne(g.r, ids) };
 }
@@ -171,7 +328,7 @@ function refreshShop(g, p) {
 export const handRoom = p => p.hand.length + (p.spells?.length ?? 0) < rules.handMax;
 const hasOnBoard = (p, id) => p.board.some(u => u.id === id && !u.silenced);
 const countOnBoard = (p, id) => p.board.filter(u => u.id === id).reduce((s, u) => s + mult(u), 0);
-const healHero = (p, n) => { p.life = Math.min(rules.life, p.life + n); };
+const healHero = (p, n) => { p.life = Math.min(p.maxLife ?? rules.life, p.life + n); };
 const hurtHero = (p, n) => { p.life -= n; };
 const buff = (u, a, h) => { u.atk += a; u.hp += h; };
 const others = (list, u) => list.filter(x => x !== u);
@@ -180,8 +337,8 @@ export function levelCost(p) {
   if (p.level >= 6) return Infinity;
   return Math.max(0, p.upCost - (p.hero === "orfeo-grimm" ? 2 : 0));
 }
-export const rollCost = p => (p.freeRolls > 0 || (p.rolls === 0 && hasOnBoard(p, 206)) || (p.rolls < 2 && p.hero === "nonna-ines") ? 0 : rules.roll);
-export const buyCost = p => Math.max(0, rules.buy - p.discount);
+export const rollCost = (p, g = null) => (p.freeRolls > 0 || (p.rolls === 0 && (hasOnBoard(p, 206) || (g && firstRollFree(g, p)))) || (p.rolls < 2 && p.hero === "nonna-ines") ? 0 : rules.roll);
+export const buyCost = (p, g = null) => Math.max(0, rules.buy - p.discount - (g && anomaly(g, "saldi") ? 1 : 0));
 
 export function startTurn(g) {
   g.turn++;
@@ -192,23 +349,33 @@ export function startTurn(g) {
     p.bonusGold = 0;
     extra += countOnBoard(p, 2);                                     // Il Locatore
     if (p.tide >= 5 && p.board.some(u => u.id === 222)) extra += 1;  // Pescatore di Oboli
+    extra += extraGold(g, p);
     p.gold = p.maxGold + extra;
-    p.powerUsed = false; p.discount = 0; p.freeRolls = 0; p.rolls = 0;
+    p.powerUsed = false; p.discount = hasTrinket(p, "campanella") ? 1 : 0; p.freeRolls = 0; p.rolls = 0;
+    if (anomaly(g, "marea")) p.tide += 1;
     p.spells ??= []; p.chalices ??= 0;
     if (!p.frozen) refreshShop(g, p);
     p.frozen = false;
+    if (g.extras) {
+      if (g.turn === questTurn && !p.quest) offerQuests(g, p);
+      const k = trinketTurns.indexOf(g.turn);
+      if (k >= 0) offerTrinkets(g, p, k === 1);
+    }
+    p.lifeMark = p.life;
   }
   g.phase = "shop";
 }
 
 export function buy(g, p, index) {
   const u = p.shop[index];
-  const cost = buyCost(p);
+  const cost = buyCost(p, g);
   if (!u || p.gold < cost || !handRoom(p) || p.discover) return false;
   p.gold -= cost;
+  spend(g, p, cost);
   p.discount = 0;
   p.shop.splice(index, 1);
   p.hand.push(u);
+  questStep(g, p, "compra", 1, { tribe: u.tribe });
   for (const b of p.board) if (!b.silenced && b.id === 201 && isTribe(u, "Umano")) buff(b, mult(b), mult(b));   // Banditore
   checkTriple(g, p);
   return true;
@@ -222,6 +389,7 @@ export function sell(g, p, index) {
   if (!u || p.discover) return false;
   p.board.splice(index, 1);
   p.gold += sellValue(u);   // Ladruncolo del Velo: 2 (3 in Ascesa)
+  questStep(g, p, "vendi");
   if (u.id === 10) { const d = p.board.filter(x => isTribe(x, "Demone")); if (d.length) buff(pickOne(g.r, d), mult(u), mult(u)); }
   for (const b of p.board) if (b.id === 218) for (const d of p.board) if (isTribe(d, "Demone")) buff(d, 2 * mult(b), mult(b));
   returnToPool(g, u);
@@ -229,9 +397,11 @@ export function sell(g, p, index) {
 }
 
 export function roll(g, p) {
-  const cost = rollCost(p);
+  const cost = rollCost(p, g);
   if (p.gold < cost || p.discover) return false;
   p.gold -= cost;
+  spend(g, p, cost);
+  questStep(g, p, "rinnova");
   if (p.freeRolls > 0 && cost === 0) p.freeRolls--;
   p.rolls++;
   p.frozen = false;
@@ -257,8 +427,10 @@ export function levelUp(g, p) {
   const cost = levelCost(p);
   if (p.level >= 6 || p.gold < cost) return false;
   p.gold -= cost;
+  spend(g, p, cost);
   p.level++;
   p.upCost = rules.upCost[p.level];
+  questStep(g, p, "livello", p.level);
   return true;
 }
 
@@ -281,6 +453,7 @@ export function usePower(g, p) {
   if (!canUsePower(p)) return false;
   const pw = fairPowers[p.hero];
   p.gold -= pw.cost;
+  spend(g, p, pw.cost);
   p.powerUsed = true;
   if (p.hero === "Corte di Hollow") buff(pickOne(g.r, p.board), 1, 1);
   if (p.hero === "kira-statica") pickOne(g.r, p.board).atk += 2;
@@ -295,8 +468,10 @@ export function buySpell(g, p) {
   const s = p.spellShop;
   if (!s || p.discover || !handRoom(p)) return false;
   const sp = fairSpells[s.id];
-  if (p.gold < sp.cost) return false;
-  p.gold -= sp.cost;
+  const cost = spellCost(g, s.id);
+  if (p.gold < cost) return false;
+  p.gold -= cost;
+  spend(g, p, cost);
   p.spells.push({ uid: s.uid, id: s.id, uses: sp.uses ?? 1, usedTurn: 0 });
   p.spellShop = null;
   return true;
@@ -339,6 +514,7 @@ export function castSpell(g, p, i, target = null) {
   }
   s.uses--;
   s.usedTurn = g.turn;
+  questStep(g, p, "incanti");
   if (s.uses <= 0) p.spells.splice(i, 1);
   checkTriple(g, p);
   return true;
@@ -353,6 +529,7 @@ export function play(g, p, index, pos = p.board.length) {
   battlecry(g, p, u);
   if (u.golden && !u.discovered) {   // Ascesa: scegli una creatura del livello superiore
     u.discovered = true;
+    if (anomaly(g, "riflesso")) p.moreDiscover = (p.moreDiscover ?? 0) + 1;
     offerDiscover(g, p, Math.min(6, p.level + 1), true);
   }
   checkTriple(g, p);
@@ -362,7 +539,8 @@ export function play(g, p, index, pos = p.board.length) {
 function offerDiscover(g, p, tier, exact, min = exact ? tier : 1) {
   const ids = Object.keys(g.pool).map(Number).filter(id => g.pool[id] > 0 && fairCard(id).tier >= min && fairCard(id).tier <= tier);
   const choice = shuffle(g.r, ids).slice(0, 3);
-  if (choice.length) p.discover = choice;
+  if (choice.length) { p.discover = choice; p.discoverArgs = [tier, exact, min]; }
+  else p.moreDiscover = 0;
 }
 export function pickDiscover(g, p, i) {
   if (!p.discover) return false;
@@ -372,6 +550,7 @@ export function pickDiscover(g, p, i) {
   if (g.pool[id] > 0) g.pool[id]--;
   if (handRoom(p)) p.hand.push(makeUnit(g, id));
   checkTriple(g, p);
+  if (p.moreDiscover > 0 && !p.discover) { p.moreDiscover--; offerDiscover(g, p, ...(p.discoverArgs ?? [p.level, true])); }
   return true;
 }
 
@@ -412,7 +591,7 @@ function battlecry(g, p, u) {
 
 // Ascesa: tre copie normali della stessa creatura (campo + mano) diventano una versione dorata in mano.
 function checkTriple(g, p) {
-  const all = [...p.board, ...p.hand].filter(u => !u.golden);
+  const all = [...p.board, ...p.hand].filter(u => !u.golden && !u.companion);
   const counts = {};
   for (const u of all) counts[u.id] = (counts[u.id] ?? 0) + 1;
   const id = Object.keys(counts).map(Number).find(k => counts[k] >= 3 && !fairCard(k).token);
@@ -454,7 +633,11 @@ export function endTurnEffects(g, p) {
       case 88: for (let i = 0; i < m && p.board.length < rules.boardMax; i++) p.board.splice(p.board.indexOf(u) + 1, 0, makeUnit(g, 60)); break;
     }
   }
-  if (p.discover) pickDiscover(g, p, 0);   // una scelta lasciata aperta si chiude da sola
+  if (hasReward(p, "benedizione")) for (const x of p.board) buff(x, 1, 1);
+  // una scelta lasciata aperta si chiude da sola
+  if (p.trinketOffer) pickTrinket(g, p, 0);
+  if (p.questOffer) pickQuest(g, p, 0);
+  for (let k = 0; k < 4 && p.discover; k++) pickDiscover(g, p, 0);
 }
 
 // ---------- Combattimento ----------
@@ -601,6 +784,18 @@ export function fight(g, pa, pb, { record = false, r = g.r, ghost = false } = {}
     if (hero === "ottavia") for (const x of shuffle(r, foes()).slice(0, 2)) damage(enemy(s), x, 1, null, s);
     if (hero === "Sottocittà" && live(s).length) buff(live(s)[0], 2, 2);
     if (hero === "padre-lazzaro" && live(s).length) live(s).at(-1).kw.reborn = true;
+    // Ninnoli, premi delle missioni e Anomalia
+    const mine = live(s);
+    for (const x of s.p.trinkets ?? []) {
+      if (x.id === "stendardo") for (const u of mine) if (isTribe(u, x.tribe)) buff(u, 1, 1);
+      if (x.id === "gonfalone") for (const u of mine) if (isTribe(u, x.tribe)) buff(u, 3, 3);
+      if (x.id === "corona") for (const u of mine) buff(u, 2, 1);
+      if (x.id === "latta" && mine.length) mine[0].kw.shield = true;
+      if (x.id === "lanterna") for (const u of mine.slice(-2)) u.kw.reborn = true;
+      if (x.id === "arpione") for (const f of shuffle(r, foes()).slice(0, 2)) damage(enemy(s), f, 4, null, s);
+    }
+    if (s.p.quest?.done && s.p.quest.reward === "custodi") for (const u of mine.slice(0, 3)) u.kw.shield = true;
+    if (anomaly(g, "eco") && mine.length) mine[0].kw.shield = true;
   }
   for (const s of [sides[cur], sides[1 - cur]]) {
     for (const u of [...s.units]) {
@@ -690,34 +885,103 @@ function ghostOf(g) {
   return null;
 }
 
+// ---------- Fiera in coppia ----------
+// Le coppie sono 0-1, 2-3, 4-5, 6-7. I due compagni condividono la vita: ogni danno o cura
+// di uno vale per tutti e due. Ogni turno una coppia affronta un'altra coppia (uno contro uno).
+export const isPairs = g => g.mode === "coppia";
+export const teammate = (g, p) => (p.team === null || p.team === undefined ? null : g.players.find(x => x.team === p.team && x !== p) ?? null);
+const teamsAlive = g => [...new Set(alive(g).map(p => p.team))];
+// riporta su tutti e due i compagni le variazioni di vita di ciascuno dall'ultimo allineamento
+export function syncTeams(g) {
+  if (!isPairs(g)) return;
+  for (const t of teamsAlive(g)) {
+    const pair = g.players.filter(p => p.team === t);
+    const mark = pair[0].lifeMark ?? pair[0].life;
+    const life = Math.min(pair[0].maxLife, mark + pair.reduce((n, p) => n + (p.life - (p.lifeMark ?? p.life)), 0));
+    for (const p of pair) { p.life = life; p.lifeMark = life; }
+  }
+}
+function pairTeams(g) {
+  const list = teamsAlive(g);
+  let best = null;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const order = shuffle(g.r, list);
+    const pairs = [];
+    for (let i = 0; i + 1 < order.length; i += 2) pairs.push([order[i], order[i + 1]]);
+    const repeats = pairs.filter(([a, b]) => g.lastTeamOpp?.[a] === b).length;
+    if (!best || repeats < best.repeats) best = { pairs, extra: order.length % 2 ? order.at(-1) : null, repeats };
+    if (!repeats) break;
+  }
+  return best;
+}
+
 // Combattimenti del turno. record: indice del giocatore di cui conservare i fotogrammi (di solito l'umano).
 export function playRound(g, { record = null } = {}) {
   for (const p of alive(g)) endTurnEffects(g, p);
-  const { pairs, extra } = pairings(g);
+  syncTeams(g);
   const results = [];
   const apply = (p, opp, res, side, ghost = false) => {
     p.tide = res.tide[side];
     healHero(p, res.heal[side]);
     const won = res.winner === side, lost = res.winner === 1 - side;
-    if (lost) hurtHero(p, res.damage);
-    if (won) { p.wins++; if (p.hero === "dex-halogen") p.bonusGold += 2; }
+    if (lost) hurtHero(p, res.damage + (anomaly(g, "crudele") ? 2 : 0));
+    if (won) { p.wins++; if (p.hero === "dex-halogen") p.bonusGold += 2; questStep(g, p, "vittorie"); }
     if (lost) p.losses++;
     p.lastResult = won ? "win" : lost ? "loss" : "draw";
     p.lastOpp = ghost ? null : opp.idx;
     p.history.push({ turn: g.turn, opp: opp.idx, result: p.lastResult, damage: res.damage, ghost });
   };
-  for (const [a, b] of pairs) {
+  const duel = (a, b) => {
     const rec = record !== null && (a.idx === record || b.idx === record);
     const res = fight(g, a, b, { record: rec });
     apply(a, b, res, 0); apply(b, a, res, 1);
     results.push({ a: a.idx, b: b.idx, ...res });
+  };
+  const ghostDuel = (p, ghost) => {
+    const res = fight(g, p, ghost, { record: record === p.idx, ghost: true });
+    apply(p, ghost, res, 0, true);
+    results.push({ a: p.idx, b: -1, ghost: true, ghostOf: ghost.ghostOf ?? null, ...res });
+  };
+  const emptyGhost = { idx: -1, name: "Fantasma", hero: null, board: [], level: 1, tide: 0 };
+  if (isPairs(g)) {
+    const { pairs, extra } = pairTeams(g);
+    g.lastTeamOpp ??= {};
+    for (const [ta, tb] of pairs) {
+      const A = shuffle(g.r, alive(g).filter(p => p.team === ta)), B = shuffle(g.r, alive(g).filter(p => p.team === tb));
+      for (let i = 0; i < Math.max(A.length, B.length); i++) {
+        if (A[i] && B[i]) duel(A[i], B[i]);
+        else ghostDuel(A[i] ?? B[i], emptyGhost);
+      }
+      g.lastTeamOpp[ta] = tb; g.lastTeamOpp[tb] = ta;
+    }
+    if (extra !== null) {
+      const ghosts = g.ghosts ?? [];
+      alive(g).filter(p => p.team === extra).forEach((p, i) => ghostDuel(p, ghosts[i] ?? ghosts[0] ?? emptyGhost));
+    }
+    // vita in comune: i danni dei due combattimenti si sommano
+    syncTeams(g);
+    const before = teamsAlive(g).length;
+    const fallen = teamsAlive(g).filter(t => g.players.find(p => p.team === t).life <= 0)
+      .sort((x, y) => g.players.find(p => p.team === y).life - g.players.find(p => p.team === x).life);
+    fallen.forEach((t, i) => {
+      const pair = g.players.filter(p => p.team === t);
+      for (const p of pair) { p.alive = false; p.place = before - fallen.length + 1 + i; }
+      g.ghosts = pair.map(p => ({ idx: p.idx, name: p.name, hero: p.hero, board: p.board.map(cloneUnit), level: p.level, tide: p.tide, ghostOf: p.idx }));
+      g.ghost = g.ghosts[0];
+    });
+    const rest = teamsAlive(g);
+    if (rest.length <= 1 || g.turn >= 40) {
+      rest.sort((x, y) => g.players.find(p => p.team === y).life - g.players.find(p => p.team === x).life)
+        .forEach((t, i) => { for (const p of g.players) if (p.team === t) p.place = i + 1; });
+      g.over = true;
+    }
+    g.round = results;
+    g.phase = "combat";
+    return results;
   }
-  if (extra) {
-    const ghost = ghostOf(g) ?? { idx: -1, name: "Fantasma", hero: null, board: [], level: 1, tide: 0 };
-    const res = fight(g, extra, ghost, { record: record === extra.idx, ghost: true });
-    apply(extra, ghost, res, 0, true);
-    results.push({ a: extra.idx, b: -1, ghost: true, ...res });
-  }
+  const { pairs, extra } = pairings(g);
+  for (const [a, b] of pairs) duel(a, b);
+  if (extra) ghostDuel(extra, ghostOf(g) ?? emptyGhost);
   // eliminazioni: chi scende a 0 punti vita esce; tra gli eliminati dello stesso turno chi ha più vita si piazza meglio
   const before = alive(g).length;
   const fallen = alive(g).filter(p => p.life <= 0).sort((x, y) => y.life - x.life);

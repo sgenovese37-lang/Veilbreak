@@ -9,6 +9,7 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:8000/veilbreak-app/');
+  await page.evaluate(() => localStorage.setItem('veilbreak-fiera-anomalia-prova', 'nessuna'));   // regole di base: Banco e oboli come sempre
   await page.waitForSelector('#boot', { state: 'detached' });
   await page.click('.mode-tile.fiera');
   await page.click('.mode-intro >> text=Ho capito');
