@@ -7,7 +7,7 @@ export function startEmbers(canvas) {
   let w = 0, h = 0, dpr = 1, last = 0;
   const parts = [];
   const resize = () => {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = 1;   // le braci sono sfumate: a piena risoluzione costerebbero fino a 7 volte di più senza differenze visibili
     w = canvas.clientWidth; h = canvas.clientHeight;
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -24,16 +24,31 @@ export function startEmbers(canvas) {
   });
   resize();
   window.addEventListener("resize", resize);
-  const count = reduce ? 0 : Math.min(46, Math.round(w * h / 9000));
+  const count = reduce ? 0 : Math.min(36, Math.round(w * h / 11000));
   for (let i = 0; i < count; i++) parts.push(spawn(true));
+  // Ottimizzazione batteria: ogni brace è un piccolo disegno preparato una volta sola (prima si ricreava
+  // la sfumatura di ogni brace a ogni immagine) e le braci si ridisegnano 24 volte al secondo.
+  const sprites = new Map();
+  const sprite = hue => {
+    const key = Math.round(hue / 6) * 6;
+    if (sprites.has(key)) return sprites.get(key);
+    const size = 32, c = document.createElement("canvas");
+    c.width = c.height = size;
+    const x = c.getContext("2d"), g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0, `hsla(${key}, 100%, 70%, 0.9)`);
+    g.addColorStop(0.35, `hsla(${key}, 100%, 50%, 0.35)`);
+    g.addColorStop(1, "hsla(0, 0%, 0%, 0)");
+    x.fillStyle = g; x.fillRect(0, 0, size, size);
+    sprites.set(key, c);
+    return c;
+  };
   const frame = time => {
     const asleep = document.hidden || document.body.classList.contains("in-match") || document.body.classList.contains("energy-save") || !parts.length;
     // in partita, in risparmio energetico o con l'app nascosta: si controlla solo due volte al secondo
     if (asleep) { setTimeout(() => requestAnimationFrame(frame), 500); last = 0; return; }
     requestAnimationFrame(frame);
-    // 30 immagini al secondo bastano per le braci
-    if (last && time - last < 32) return;
-    const dt = Math.min(0.07, (time - last) / 1000 || 0);
+    if (last && time - last < 41) return;
+    const dt = Math.min(0.08, (time - last) / 1000 || 0);
     last = time;
     // dopo la partita la tela torna visibile: rimisurarla se la sua misura è cambiata
     if (canvas.clientWidth !== w || canvas.clientHeight !== h) resize();
@@ -44,16 +59,15 @@ export function startEmbers(canvas) {
       p.wob += dt * 1.3;
       p.y -= p.vy * dt;
       p.x += (p.vx + Math.sin(p.wob) * 10) * dt;
-      if (p.y < -10) Object.assign(p, spawn(false));
+      if (p.y < -10) { Object.assign(p, spawn(false)); p.img = null; }
       const fade = Math.max(0, Math.min(1, p.y / (h * 0.35))) * p.life;
       if (p.x > w + 20 || p.x < -20) p.x = Math.random() * w;
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
-      g.addColorStop(0, `hsla(${p.hue}, 100%, 70%, ${0.9 * fade})`);
-      g.addColorStop(0.35, `hsla(${p.hue}, 100%, 50%, ${0.35 * fade})`);
-      g.addColorStop(1, "hsla(0, 0%, 0%, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2); ctx.fill();
+      if (fade <= 0.02) continue;
+      const r = p.r * 4;
+      ctx.globalAlpha = fade;
+      ctx.drawImage(p.img ??= sprite(p.hue), p.x - r, p.y - r, r * 2, r * 2);
     }
+    ctx.globalAlpha = 1;
   };
   requestAnimationFrame(frame);
 }

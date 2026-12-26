@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-26-c",
+    "data": "26 dicembre 2026",
+    "titolo": "Meno batteria nei menu",
+    "voci": [
+      "Nei menu il gioco consuma circa la metà: le braci dello sfondo si disegnano in modo molto più leggero.",
+      "Nella Collezione il consumo scende di quasi due terzi.",
+      "Il bagliore del logo e del pulsante «Inizia partita» resta uguale ma pesa molto meno.",
+      "I pannelli dei menu sono un po' più scuri: le sfocature dietro ai pannelli, pesanti per il telefono, non ci sono più.",
+      "La crepa del Velo sul tavolo pulsa senza ridisegnare tutto lo schermo."
+    ]
+  },
+  {
     "id": "2026-12-26-b",
     "data": "26 dicembre 2026",
     "titolo": "Barra in basso anche in orizzontale e schermo intero",

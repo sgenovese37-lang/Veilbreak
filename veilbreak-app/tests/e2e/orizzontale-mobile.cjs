@@ -1,4 +1,4 @@
-// Fase 6 · telefono ruotato (iPhone 13 in orizzontale): menu con la colonna delle sezioni a sinistra,
+// Fase 6 · telefono ruotato (iPhone 13 in orizzontale): menu con la barra delle sezioni in basso,
 // nessuna pagina che scorre di lato, mano iniziale con il pulsante visibile, partita con Fine turno a portata di dito.
 const { chromium, devices } = require('playwright');
 const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
@@ -15,7 +15,10 @@ const shots = (process.env.SHOTS ?? require('os').tmpdir()) + '/';
   const view = page.viewportSize();
   const sideways = async name => { const w = await page.evaluate(() => document.documentElement.scrollWidth); if (w > view.width + 2) console.log('ERRORE: scorre di lato', name, w); };
   const dock = await page.locator('nav.dock').boundingBox();
-  console.log('colonna delle sezioni:', Math.round(dock.width), 'x', Math.round(dock.height), dock.x === 0 && dock.height > view.height * 0.9 ? 'a sinistra' : 'ERRORE posizione');
+  // 0.1.69: la barra delle sezioni resta in basso anche in orizzontale
+  const inBasso = dock.y + dock.height >= view.height - 1 && dock.width >= view.width * 0.95 && dock.height < view.height * 0.25;
+  console.log('barra delle sezioni:', Math.round(dock.width), 'x', Math.round(dock.height), inBasso ? 'in basso' : 'ERRORE posizione');
+  if (!inBasso) process.exitCode = 1;
   for (const id of ['#story-nav', '#quests-nav', '#decks', '#library', '#shop-nav', '#missions', '#match']) { await page.click(id); await page.waitForTimeout(300); await sideways(id); }
   // nei menu la pagina deve scorrere col dito (prima in orizzontale era bloccata e «Inizia partita» non si raggiungeva)
   await page.evaluate(() => scrollTo(0, 0));

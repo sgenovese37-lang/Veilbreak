@@ -227,15 +227,14 @@ Nello screenshot dell'utente restano bande nere (in basso e ai lati): l'app deve
 - Nel browser: tasto «Schermo intero» (Fullscreen API) nelle impostazioni o al primo tocco.
 - Da fare insieme al solo orizzontale e alla barra in basso.
 
-## Ottimizzazione RAM e batteria — PROSSIMO AGGIORNAMENTO (richiesta dell'utente del 4 dicembre)
-Già fatto: immagini in webp (507 file, ~73 MB in `assets`), modalità «Risparmio energetico», audio e braci che si fermano quando l'app va in secondo piano.
-Da fare:
-- Misurare prima e dopo (memoria JS e immagini decodificate, fps, CPU) con Chromium su tavolo, Collezione, Fiera e buste, per avere numeri veri.
-- Immagini: versioni ridotte per miniature e carte in mano (oggi molte usano l'immagine grande), caricamento solo quando servono (`loading="lazy"`, `decoding="async"`) e liberare quelle delle pagine della Collezione non visibili.
-- Animazioni: fermare tutto ciò che è fuori schermo o nascosto, limitare a 30 fps gli effetti di sfondo (braci, nebbia) e usare solo `transform`/`opacity`; meno ombre e sfocature pesanti (`backdrop-filter`, `box-shadow` grandi) sul tavolo.
-- Risparmio energetico automatico quando la batteria è sotto il 20% (dove il sistema lo dice) o quando il telefono è in modalità risparmio.
-- Pulizia della memoria: svuotare elenchi che crescono (registro della partita, `g.fx`, istantanee del computer) a fine partita e tra le partite; controllare che i listener vengano tolti quando si cambia schermata.
-- Android: niente lavoro in sottofondo, schermo che si spegne normalmente fuori dalla partita.
+## Ottimizzazione RAM e batteria (26 dicembre, 0.1.70)
+Misure con Chromium (telefono in orizzontale 915x412, CPU del processo principale a riposo per 8 secondi):
+home 12,8% → 7,7%; Collezione 19,1% → 7,3%; Negozio 10,9% → 8,4%; partita ferma 5,6% → 4,6%; memoria JS 3-4,5 MB (già bassa).
+- Braci (`embers.mjs`): sfumature preparate una volta sola (prima una nuova a ogni brace a ogni immagine), 24 immagini al secondo, tela a risoluzione 1x, al massimo 36 braci.
+- CSS «OTTIMIZZAZIONE BATTERIA» in fondo a style.css: niente `backdrop-filter` sui pannelli (sfondi più pieni), immagini di sfondo senza filtro (velo scuro fisso nella vignetta), logo e pulsante principale animati solo in opacità, crepa del Velo solo opacità.
+- Memoria tra le partite: nessun accumulo (nell'istantanea della memoria resta al massimo la schermata dell'ultima partita).
+- Già presenti: risparmio energetico automatico sotto il 20% di batteria e sui telefoni lenti, audio sospeso con l'app in secondo piano, braci ferme in partita.
+- Possibili passi futuri: bagliore di «Fine turno» (box-shadow animato) come livello a parte; miniature più piccole per le icone degli eroi (256px mostrate a 37px).
 
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
