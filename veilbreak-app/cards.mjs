@@ -1257,7 +1257,7 @@ export const cards = [
     "cost": 6,
     "type": "Creatura",
     "attack": 4,
-    "health": 6,
+    "health": 5,
     "text": "Urlo di battaglia: Prendi il controllo di una creatura nemica con 3 o meno Attacco.",
     "tribe": "Umano",
     "set": 3
@@ -1279,8 +1279,8 @@ export const cards = [
     "rarity": "Legendary",
     "cost": 7,
     "type": "Creatura",
-    "attack": 5,
-    "health": 6,
+    "attack": 4,
+    "health": 5,
     "text": "Urlo di battaglia: Prendi il controllo di una creatura nemica fino alla fine del tuo prossimo turno. Se a quel punto è ancora viva, resta tua per sempre.",
     "tribe": "Annegato",
     "set": 3

@@ -54,12 +54,12 @@ test("comprare costa 3, vendere rende 1, rinnovare costa 1; il Banco comune si s
   assert.equal(me.gold, 0);
 });
 
-test("Livello di Fiera: il costo scende di 1 a ogni turno; Orfeo paga 2 in meno", () => {
+test("Livello di Fiera: il costo scende di 1 a ogni turno; Orfeo paga 1 in meno", () => {
   const g = createGame({ seed: 1, human: { name: "Io", hero: "orfeo-grimm" } });
   startTurn(g); startTurn(g);
   const me = g.players[0];
   assert.equal(me.upCost, 4);
-  assert.equal(levelCost(me), 2);
+  assert.equal(levelCost(me), 3);
   assert.ok(levelUp(g, me));
   assert.equal(me.level, 2);
   assert.equal(me.shop.length, 3);
@@ -122,7 +122,7 @@ test("danni all'eroe: livello del vincitore + livelli delle creature rimaste, co
   assert.equal(fight(g, a, b).damage, 5);
 });
 
-test("poteri: dodici eroi con potere; Rogito Notturno dà 2 oboli e toglie 2 vita", () => {
+test("poteri: dodici eroi con potere; Rogito Notturno dà 2 oboli e toglie 1 vita", () => {
   assert.equal(fairHeroIds.length, 12);
   for (const pw of Object.values(fairPowers)) assert.ok(pw.name && pw.text);
   assert.equal(heroOffer(7).length, 2);
@@ -131,7 +131,7 @@ test("poteri: dodici eroi con potere; Rogito Notturno dà 2 oboli e toglie 2 vit
   const me = g.players[0];
   assert.ok(usePower(g, me));
   assert.equal(me.gold, 5);
-  assert.equal(me.life, 28);
+  assert.equal(me.life, 29);
   assert.ok(!usePower(g, me), "una volta per turno");
 });
 

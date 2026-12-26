@@ -1688,5 +1688,14 @@ export default {
  "Ristoro dell'alba": "Labsal der Morgenröte",
  "Subito: cura 15 punti vita al tuo eroe.": "Sofort: Heile deinen Helden um 15 Lebenspunkte.",
  "Banco reale": "Königlicher Stand",
- "Il Banco mostra una creatura in più e il primo rinnovo di ogni turno è gratuito.": "Der Stand zeigt eine Kreatur mehr und die erste Erneuerung jeder Runde ist gratis."
+ "Il Banco mostra una creatura in più e il primo rinnovo di ogni turno è gratuito.": "Der Stand zeigt eine Kreatur mehr und die erste Erneuerung jeder Runde ist gratis.",
+ "Passivo. Inizio combattimento: la tua creatura più a sinistra ottiene +2/+1.": "Passiv. Kampfbeginn: Deine Kreatur ganz links erhält +2/+1.",
+ "1 obolo: evoca una Marionetta 2/1 con Guscio e Provocazione.": "1 Obolus: Beschwöre eine 2/1-Marionette mit Panzer und Wache.",
+ "Passivo. Salire di Livello di Fiera costa 1 obolo in meno.": "Passiv. Der Aufstieg in der Marktstufe kostet 1 Obolus weniger.",
+ "Passivo. Dopo ogni combattimento vinto guadagni 3 oboli nel turno seguente.": "Passiv. Nach jedem gewonnenen Kampf erhältst du in der nächsten Runde 3 Obolen.",
+ "Passivo. I primi tre rinnovi del Banco di ogni turno sono gratuiti.": "Passiv. Die ersten drei Erneuerungen des Stands jeder Runde sind gratis.",
+ "0 oboli: guadagni 2 oboli e subisci 1 danno.": "0 Obolen: Erhalte 2 Obolen und erleide 1 Schaden.",
+ "1 obolo: una tua creatura a caso ottiene +2/+1.": "1 Obolus: Eine zufällige Kreatur von dir erhält +2/+1.",
+ "Subito: cura 12 punti vita al tuo eroe e ricevi 1 obolo.": "Sofort: Heile deinen Helden um 12 Lebenspunkte und erhalte 1 Obolus.",
+ "Ogni due turni, alla fine del turno: le tue creature ottengono +1/+1.": "Jede zweite Runde, am Rundenende: Deine Kreaturen erhalten +1/+1."
 };

@@ -23,14 +23,14 @@ export const fairPowers = {
   "Corte di Hollow": { name: "Decreto d'Investitura", text: "1 obolo: una tua creatura a caso ottiene +1/+1.", cost: 1 },
   "Patto Neon": { name: "Scarica Mirata", text: "Passivo. Inizio combattimento: infligge 3 danni a una creatura nemica a caso.", passive: true },
   "Senza Santi": { name: "Liturgia del Sangue", text: "2 oboli: le creature del tuo campo ottengono +1 Difesa.", cost: 2 },
-  "Sottocittà": { name: "Scatto dai Cunicoli", text: "Passivo. Inizio combattimento: la tua creatura più a sinistra ottiene +2/+2.", passive: true },
-  "Carnevale degli Annegati": { name: "Fili del Burattinaio", text: "1 obolo: evoca una Marionetta 1/1 con Guscio e Provocazione.", cost: 1 },
-  "orfeo-grimm": { name: "Sigillo d'Ufficio", text: "Passivo. Salire di Livello di Fiera costa 2 oboli in meno.", passive: true },
-  "dex-halogen": { name: "Sovraccarico", text: "Passivo. Dopo ogni combattimento vinto guadagni 2 oboli nel turno seguente.", passive: true },
+  "Sottocittà": { name: "Scatto dai Cunicoli", text: "Passivo. Inizio combattimento: la tua creatura più a sinistra ottiene +2/+1.", passive: true },
+  "Carnevale degli Annegati": { name: "Fili del Burattinaio", text: "1 obolo: evoca una Marionetta 2/1 con Guscio e Provocazione.", cost: 1 },
+  "orfeo-grimm": { name: "Sigillo d'Ufficio", text: "Passivo. Salire di Livello di Fiera costa 1 obolo in meno.", passive: true },
+  "dex-halogen": { name: "Sovraccarico", text: "Passivo. Dopo ogni combattimento vinto guadagni 3 oboli nel turno seguente.", passive: true },
   "ottavia": { name: "Lama Votiva", text: "Passivo. Inizio combattimento: infligge 1 danno a due creature nemiche a caso.", passive: true },
-  "nonna-ines": { name: "Richiamo dei Cunicoli", text: "Passivo. I primi due rinnovi del Banco di ogni turno sono gratuiti.", passive: true },
-  "vittoria-sale": { name: "Rogito Notturno", text: "0 oboli: guadagni 2 oboli e subisci 2 danni.", cost: 0 },
-  "kira-statica": { name: "Picco di Tensione", text: "1 obolo: una tua creatura a caso ottiene +2 Attacco.", cost: 1 },
+  "nonna-ines": { name: "Richiamo dei Cunicoli", text: "Passivo. I primi tre rinnovi del Banco di ogni turno sono gratuiti.", passive: true },
+  "vittoria-sale": { name: "Rogito Notturno", text: "0 oboli: guadagni 2 oboli e subisci 1 danno.", cost: 0 },
+  "kira-statica": { name: "Picco di Tensione", text: "1 obolo: una tua creatura a caso ottiene +2/+1.", cost: 1 },
   "padre-lazzaro": { name: "Seconda Veglia", text: "Passivo. Inizio combattimento: la tua creatura più a destra ottiene Ritorno.", passive: true },
 };
 export const fairHeroIds = Object.keys(fairPowers);
@@ -85,7 +85,7 @@ export const trinkets = {
   borsello: { major: false, icon: "coin", name: "Borsello cucito", text: "+1 obolo all'inizio di ogni turno." },
   lente: { major: false, icon: "roll", name: "Lente del rigattiere", text: "Il primo rinnovo del Banco di ogni turno è gratuito." },
   latta: { major: false, icon: "shield", name: "Scudo di latta", text: "Inizio combattimento: la tua creatura più a sinistra ottiene Guscio." },
-  ferro: { major: false, icon: "heart", name: "Ferro di cavallo", text: "Subito: cura 8 punti vita al tuo eroe." },
+  ferro: { major: false, icon: "heart", name: "Ferro di cavallo", text: "Subito: cura 12 punti vita al tuo eroe e ricevi 1 obolo." },
   campanella: { major: false, icon: "bell", name: "Campanella del banco", text: "La prima creatura che compri in ogni turno costa 1 obolo in meno." },
   gonfalone: { major: true, tribe: true, icon: "crown", name: "Gonfalone di tribù", text: "Inizio combattimento: le tue creature di tipo {tribe} ottengono +3/+3." },
   corona: { major: true, icon: "crown", name: "Corona di cartapesta", text: "Inizio combattimento: le tue creature ottengono +2/+1." },
@@ -110,7 +110,7 @@ export const quests = {
 export const questRewards = {
   tesoro: { name: "Tesoro della Fiera", text: "+3 oboli all'inizio di ogni turno." },
   ascesa: { name: "Dono dell'Ascesa", text: "Subito: una creatura Ascesa a caso del tuo Livello di Fiera in mano." },
-  benedizione: { name: "Benedizione del Banditore", text: "Alla fine di ogni tuo turno: le tue creature ottengono +1/+1." },
+  benedizione: { name: "Benedizione del Banditore", text: "Ogni due turni, alla fine del turno: le tue creature ottengono +1/+1." },
   custodi: { name: "Custodi del Velo", text: "Inizio combattimento: le tue tre creature più a sinistra ottengono Guscio." },
   ristoro: { name: "Ristoro dell'alba", text: "Subito: cura 15 punti vita al tuo eroe." },
   banco: { name: "Banco reale", text: "Il Banco mostra una creatura in più e il primo rinnovo di ogni turno è gratuito." },
@@ -159,7 +159,7 @@ export function pickTrinket(g, p, i) {
   if (!x) return false;
   p.trinketOffer = null;
   p.trinkets.push(x);
-  if (x.id === "ferro") healHero(p, 8);
+  if (x.id === "ferro") { healHero(p, 12); p.gold += 1; }
   if (x.id === "campanella") p.discount = Math.max(p.discount, 1);
   if (x.id === "biglietto") { p.moreDiscover = (p.moreDiscover ?? 0) + 1; offerDiscover(g, p, Math.min(6, p.level + 1), true); }
   return true;
@@ -335,9 +335,9 @@ const others = (list, u) => list.filter(x => x !== u);
 
 export function levelCost(p) {
   if (p.level >= 6) return Infinity;
-  return Math.max(0, p.upCost - (p.hero === "orfeo-grimm" ? 2 : 0));
+  return Math.max(0, p.upCost - (p.hero === "orfeo-grimm" ? 1 : 0));
 }
-export const rollCost = (p, g = null) => (p.freeRolls > 0 || (p.rolls === 0 && (hasOnBoard(p, 206) || (g && firstRollFree(g, p)))) || (p.rolls < 2 && p.hero === "nonna-ines") ? 0 : rules.roll);
+export const rollCost = (p, g = null) => (p.freeRolls > 0 || (p.rolls === 0 && (hasOnBoard(p, 206) || (g && firstRollFree(g, p)))) || (p.rolls < 3 && p.hero === "nonna-ines") ? 0 : rules.roll);
 export const buyCost = (p, g = null) => Math.max(0, rules.buy - p.discount - (g && anomaly(g, "saldi") ? 1 : 0));
 
 export function startTurn(g) {
@@ -456,10 +456,10 @@ export function usePower(g, p) {
   spend(g, p, pw.cost);
   p.powerUsed = true;
   if (p.hero === "Corte di Hollow") buff(pickOne(g.r, p.board), 1, 1);
-  if (p.hero === "kira-statica") pickOne(g.r, p.board).atk += 2;
+  if (p.hero === "kira-statica") buff(pickOne(g.r, p.board), 2, 1);
   if (p.hero === "Senza Santi") for (const u of p.board) u.hp += 1;
-  if (p.hero === "Carnevale degli Annegati") { const u = makeUnit(g, 122); u.kw.shield = true; u.kw.taunt = true; p.board.push(u); }
-  if (p.hero === "vittoria-sale") { p.gold += 2; hurtHero(p, 2); }
+  if (p.hero === "Carnevale degli Annegati") { const u = makeUnit(g, 122); u.atk += 1; u.kw.shield = true; u.kw.taunt = true; p.board.push(u); }
+  if (p.hero === "vittoria-sale") { p.gold += 2; hurtHero(p, 1); }
   return true;
 }
 
@@ -633,7 +633,7 @@ export function endTurnEffects(g, p) {
       case 88: for (let i = 0; i < m && p.board.length < rules.boardMax; i++) p.board.splice(p.board.indexOf(u) + 1, 0, makeUnit(g, 60)); break;
     }
   }
-  if (hasReward(p, "benedizione")) for (const x of p.board) buff(x, 1, 1);
+  if (hasReward(p, "benedizione") && g.turn % 2 === 0) for (const x of p.board) buff(x, 1, 1);
   // una scelta lasciata aperta si chiude da sola
   if (p.trinketOffer) pickTrinket(g, p, 0);
   if (p.questOffer) pickQuest(g, p, 0);
@@ -782,7 +782,7 @@ export function fight(g, pa, pb, { record = false, r = g.r, ghost = false } = {}
     const hero = s.p.hero;
     if (hero === "Patto Neon" && foes().length) damage(enemy(s), pickOne(r, foes()), 3, null, s);
     if (hero === "ottavia") for (const x of shuffle(r, foes()).slice(0, 2)) damage(enemy(s), x, 1, null, s);
-    if (hero === "Sottocittà" && live(s).length) buff(live(s)[0], 2, 2);
+    if (hero === "Sottocittà" && live(s).length) buff(live(s)[0], 2, 1);
     if (hero === "padre-lazzaro" && live(s).length) live(s).at(-1).kw.reborn = true;
     // Ninnoli, premi delle missioni e Anomalia
     const mine = live(s);
@@ -925,7 +925,7 @@ export function playRound(g, { record = null } = {}) {
     healHero(p, res.heal[side]);
     const won = res.winner === side, lost = res.winner === 1 - side;
     if (lost) hurtHero(p, res.damage + (anomaly(g, "crudele") ? 2 : 0));
-    if (won) { p.wins++; if (p.hero === "dex-halogen") p.bonusGold += 2; questStep(g, p, "vittorie"); }
+    if (won) { p.wins++; if (p.hero === "dex-halogen") p.bonusGold += 3; questStep(g, p, "vittorie"); }
     if (lost) p.losses++;
     p.lastResult = won ? "win" : lost ? "loss" : "draw";
     p.lastOpp = ghost ? null : opp.idx;

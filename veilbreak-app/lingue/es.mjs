@@ -1688,5 +1688,14 @@ export default {
  "Ristoro dell'alba": "Alivio del alba",
  "Subito: cura 15 punti vita al tuo eroe.": "Al instante: cura 15 puntos de vida a tu héroe.",
  "Banco reale": "Puesto real",
- "Il Banco mostra una creatura in più e il primo rinnovo di ogni turno è gratuito.": "El Puesto muestra una criatura más y la primera renovación de cada ronda es gratis."
+ "Il Banco mostra una creatura in più e il primo rinnovo di ogni turno è gratuito.": "El Puesto muestra una criatura más y la primera renovación de cada ronda es gratis.",
+ "Passivo. Inizio combattimento: la tua creatura più a sinistra ottiene +2/+1.": "Pasivo. Inicio del combate: tu criatura más a la izquierda obtiene +2/+1.",
+ "1 obolo: evoca una Marionetta 2/1 con Guscio e Provocazione.": "1 óbolo: invoca una Marioneta 2/1 con Caparazón y Guardia.",
+ "Passivo. Salire di Livello di Fiera costa 1 obolo in meno.": "Pasivo. Subir de Nivel de Feria cuesta 1 óbolo menos.",
+ "Passivo. Dopo ogni combattimento vinto guadagni 3 oboli nel turno seguente.": "Pasivo. Tras cada combate ganado, ganas 3 óbolos en la ronda siguiente.",
+ "Passivo. I primi tre rinnovi del Banco di ogni turno sono gratuiti.": "Pasivo. Las tres primeras renovaciones del Puesto de cada ronda son gratis.",
+ "0 oboli: guadagni 2 oboli e subisci 1 danno.": "0 óbolos: ganas 2 óbolos y recibes 1 de daño.",
+ "1 obolo: una tua creatura a caso ottiene +2/+1.": "1 óbolo: una criatura tuya al azar obtiene +2/+1.",
+ "Subito: cura 12 punti vita al tuo eroe e ricevi 1 obolo.": "Al instante: cura 12 puntos de vida a tu héroe y ganas 1 óbolo.",
+ "Ogni due turni, alla fine del turno: le tue creature ottengono +1/+1.": "Cada dos rondas, al final de la ronda: tus criaturas obtienen +1/+1."
 };

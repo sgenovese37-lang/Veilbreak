@@ -1688,5 +1688,14 @@ export default {
  "Ristoro dell'alba": "Dawn's Respite",
  "Subito: cura 15 punti vita al tuo eroe.": "Immediately: restore 15 health to your hero.",
  "Banco reale": "Royal Stall",
- "Il Banco mostra una creatura in più e il primo rinnovo di ogni turno è gratuito.": "The Stall shows one extra creature and the first refresh each round is free."
+ "Il Banco mostra una creatura in più e il primo rinnovo di ogni turno è gratuito.": "The Stall shows one extra creature and the first refresh each round is free.",
+ "Passivo. Inizio combattimento: la tua creatura più a sinistra ottiene +2/+1.": "Passive. Start of Combat: your leftmost creature gets +2/+1.",
+ "1 obolo: evoca una Marionetta 2/1 con Guscio e Provocazione.": "1 obol: summon a 2/1 Puppet with Shell and Guard.",
+ "Passivo. Salire di Livello di Fiera costa 1 obolo in meno.": "Passive. Raising your Fair Tier costs 1 obol less.",
+ "Passivo. Dopo ogni combattimento vinto guadagni 3 oboli nel turno seguente.": "Passive. After each combat you win, gain 3 obols next round.",
+ "Passivo. I primi tre rinnovi del Banco di ogni turno sono gratuiti.": "Passive. Your first three Stall refreshes each round are free.",
+ "0 oboli: guadagni 2 oboli e subisci 1 danno.": "0 obols: gain 2 obols and take 1 damage.",
+ "1 obolo: una tua creatura a caso ottiene +2/+1.": "1 obol: a random creature of yours gets +2/+1.",
+ "Subito: cura 12 punti vita al tuo eroe e ricevi 1 obolo.": "Immediately: restore 12 health to your hero and gain 1 obol.",
+ "Ogni due turni, alla fine del turno: le tue creature ottengono +1/+1.": "Every other round, at the end of the round: your creatures get +1/+1."
 };
