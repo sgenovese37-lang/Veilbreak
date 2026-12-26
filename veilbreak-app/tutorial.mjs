@@ -20,7 +20,7 @@ const missions = [
   },
   {
     title: "La mano iniziale",
-    lesson: "Chi inizia si decide a sorte con il lancio della moneta. Inizi con 6 carte. Con il mulligan puoi sostituirne fino a 2 prima che inizi la partita. Chi inizia non pesca nel primo turno; chi gioca per secondo pesca una carta in più e, dopo il cambio, riceve il Frammento di Essenza: costa 0 e dà 1 Essenza solo per quel turno.",
+    lesson: "Chi inizia si decide a sorte con il lancio della moneta. Inizi con 6 carte. Con il mulligan puoi sostituirne fino a 2 prima che inizi la partita. Chi inizia non pesca nel primo turno; chi gioca per secondo pesca una carta in più, parte con 2 punti vita in più e, dopo il cambio, riceve il Frammento di Essenza: costa 0 e dà 1 Essenza solo per quel turno.",
     prompt: "Quante delle tue 6 carte puoi sostituire?",
     choices: ["Tutte e 6.", "Esattamente 3.", "Da 0 a 2."],
     answer: 2,

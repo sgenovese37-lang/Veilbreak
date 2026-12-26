@@ -201,7 +201,7 @@ test("gli eroi della Storia giocano con il loro potere", () => {
   const d = createGame(["Patto Neon", "Corte di Hollow"], seeded(16), [], { heroes: ["dex-halogen", null] });
   mulligan(d, []); mulligan(d, []);
   assert.ok(useHeroPower(d));
-  assert.equal(d.players[1].life, rules.maxLife - 1);
+  assert.equal(d.players[1].life, d.players[1].maxLife - 1);
   const wrong = createGame(["Patto Neon", "Corte di Hollow"], seeded(17), [], { heroes: ["orfeo-grimm", null] });
   assert.equal(heroFor(wrong.players[0]).name, heroes["Patto Neon"].name, "un eroe di un'altra fazione non vale");
 });
@@ -234,7 +234,7 @@ test("Furia: attacca due volte nello stesso turno", () => {
   assert.ok(attack(g, 511, { side: 1, uid: null }));
   assert.ok(attack(g, 511, { side: 1, uid: null }));
   assert.equal(attack(g, 511, { side: 1, uid: null }), false, "non una terza volta");
-  assert.equal(g.players[1].life, rules.maxLife - 2);
+  assert.equal(g.players[1].life, g.players[1].maxLife - 2);
 });
 
 test("Lascito: effetti quando la creatura muore", () => {
@@ -310,7 +310,7 @@ test("Trappole: Firewall Infernale e Trappola a Ganascia", () => {
   assert.ok(!g.players[0].board.some(u => u.uid === 552), "la Ganascia uccide il Gatto 1/1");
   assert.ok(attack(g, 551, { side: 1, uid: null }));
   assert.ok(!g.players[0].board.some(u => u.uid === 551), "il Firewall distrugge chi attacca l'eroe");
-  assert.equal(g.players[1].life, rules.maxLife);
+  assert.equal(g.players[1].life, g.players[1].maxLife);
 });
 
 test("Resurrezione, Santa Lucrezia, Riflesso, Leviatano e Madre della Muffa", () => {

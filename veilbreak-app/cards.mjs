@@ -1254,7 +1254,7 @@ export const cards = [
     "name": "Cortigiana delle Maree",
     "faction": "Carnevale degli Annegati",
     "rarity": "Epic",
-    "cost": 6,
+    "cost": 7,
     "type": "Creatura",
     "attack": 4,
     "health": 5,

@@ -2312,7 +2312,7 @@ function renderTable() {
   if (mull && !cpu) {
     arena.append(element("p", view === 0
       ? "Giochi per primo: nel tuo primo turno non peschi."
-      : "Giochi per secondo: hai una carta in più e, dopo il cambio, ricevi il Frammento di Essenza (0 Essenza: +1 Essenza per un turno).", "order-note"));
+      : "Giochi per secondo: hai una carta in più, 2 punti vita in più e, dopo il cambio, ricevi il Frammento di Essenza (0 Essenza: +1 Essenza per un turno).", "order-note"));
   }
   const top = element("div", undefined, "topbar");
   top.append(button("☰ Menu", () => {

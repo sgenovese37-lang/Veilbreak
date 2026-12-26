@@ -104,7 +104,7 @@
   {"id": 115, "name": "Ondata dei Canali", "rarity": "Epic", "cost": 5, "type": "Incantesimo", "attack": null, "health": null,
    "text": "Infliggi 3 danni a tutte le creature nemiche. Consuma 6 Acqua alta: infliggi 3 danni anche all’eroe nemico.", "flavor": "Quando la laguna decide di entrare, nessuna porta la ferma.",
    "art": "un’onda enorme verde scuro che travolge una calle veneziana piena di figure mostruose; nella cresta dell’onda si vedono volti di annegati e maschere; spruzzi, finestre che esplodono, luce livida"},
-  {"id": 116, "name": "Cortigiana delle Maree", "rarity": "Epic", "cost": 6, "type": "Creatura", "tribe": "Umano", "attack": 4, "health": 5,
+  {"id": 116, "name": "Cortigiana delle Maree", "rarity": "Epic", "cost": 7, "type": "Creatura", "tribe": "Umano", "attack": 4, "health": 5,
    "text": "Urlo di battaglia: Prendi il controllo di una creatura nemica con 3 o meno Attacco.", "flavor": "Un sorriso, un ventaglio, e la tua lealtà è sua.",
    "face": "donna sui trent’anni, zigomi altissimi, occhi a mandorla nerissimi e ipnotici, sopracciglia folte e arcuate, rossetto nero, un neo sopra il labbro, capelli rosso rame a boccoli raccolti con spilloni di perla, pelle olivastra. Non deve somigliare a nessun’altra donna delle carte",
    "art": "la cortigiana veneziana in sontuoso abito di seta verde acqua e oro bagnato, ventaglio di piume nere aperto, affacciata a un balcone gotico sul Canal Grande; dal ventaglio partono fili di luce che legano il collo di un mostro sotto il balcone; fiaccole e nebbia"},

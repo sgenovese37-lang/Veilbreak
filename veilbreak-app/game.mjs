@@ -114,13 +114,15 @@ export function validDeck(name, deck, ally = deckAlly(deck)) {
 
 // options.lives: punti vita iniziali per lato (Storia). options.decks: mazzi già decisi, senza i limiti dell'editor.
 // options.first: chi inizia (0 o 1, di solito tirato a sorte; senza indicazione inizia il lato 0).
+export const secondLifeBonus = 2;
 export function createGame(names, random = Math.random, customDecks = [], options = {}) {
   const first = options.first === 1 ? 1 : 0;
   const players = names.map((name, side) => {
     const custom = customDecks[side];
     const forced = options.decks?.[side];
     const deck = shuffle(forced?.length ? [...forced] : validDeck(name, custom) ? [...deckCards(custom)] : defaultDeck(name), random);
-    const maxLife = options.lives?.[side] ?? rules.maxLife;
+    // chi gioca per secondo parte con 2 punti vita in più (bilanciamento: chi inizia vinceva il 58% delle partite)
+    const maxLife = options.lives?.[side] ?? rules.maxLife + (side !== first ? secondLifeBonus : 0);
     const player = { chooseDiscard: Boolean(options.chooseDiscard?.[side]), mustDiscard: 0, name, ally: !forced?.length && validDeck(name, custom) ? deckAlly(custom) : null, hero: options.heroes?.[side] ?? null, life: maxLife, maxLife, capacity: 0, essence: 0, deck, hand: [], discard: [], powerUsed: false, board: [], artifacts: [], secrets: [], discount: 0, fatigue: 0, peek: null };
     // chi gioca per secondo pesca una carta in più (e dopo la sostituzione riceve il Frammento di Essenza)
     draw(player, rules.openingHand + (side !== first ? 1 : 0));

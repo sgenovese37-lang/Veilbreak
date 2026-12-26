@@ -1697,5 +1697,7 @@ export default {
  "0 oboli: guadagni 2 oboli e subisci 1 danno.": "0 óbolos: ganas 2 óbolos y recibes 1 de daño.",
  "1 obolo: una tua creatura a caso ottiene +2/+1.": "1 óbolo: una criatura tuya al azar obtiene +2/+1.",
  "Subito: cura 12 punti vita al tuo eroe e ricevi 1 obolo.": "Al instante: cura 12 puntos de vida a tu héroe y ganas 1 óbolo.",
- "Ogni due turni, alla fine del turno: le tue creature ottengono +1/+1.": "Cada dos rondas, al final de la ronda: tus criaturas obtienen +1/+1."
+ "Ogni due turni, alla fine del turno: le tue creature ottengono +1/+1.": "Cada dos rondas, al final de la ronda: tus criaturas obtienen +1/+1.",
+ "Giochi per secondo: hai una carta in più, 2 punti vita in più e, dopo il cambio, ricevi il Frammento di Essenza (0 Essenza: +1 Essenza per un turno).": "Juegas segundo: tienes una carta más, 2 puntos de vida más y, después del cambio, recibes el Fragmento de Esencia (0 de Esencia: +1 de Esencia durante un turno).",
+ "Chi inizia si decide a sorte con il lancio della moneta. Inizi con 6 carte. Con il mulligan puoi sostituirne fino a 2 prima che inizi la partita. Chi inizia non pesca nel primo turno; chi gioca per secondo pesca una carta in più, parte con 2 punti vita in più e, dopo il cambio, riceve il Frammento di Essenza: costa 0 e dà 1 Essenza solo per quel turno.": "Quién empieza se decide lanzando una moneda. Empiezas con 6 cartas. Con el mulligan puedes cambiar hasta 2 antes de que empiece la partida. Quien empieza no roba en su primer turno; quien juega segundo roba una carta más, empieza con 2 puntos de vida más y, después del cambio, recibe el Fragmento de Esencia: cuesta 0 y da 1 de Esencia solo durante ese turno."
 };

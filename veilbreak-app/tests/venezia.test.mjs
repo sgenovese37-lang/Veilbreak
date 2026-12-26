@@ -67,7 +67,7 @@ test("Acqua alta: sale a ogni creatura morta e si consuma", () => {
   p.tide = 10; p.essence = 10;
   assert.ok(play(g, give(g, 0, 115)));
   assert.equal(p.tide, 4);
-  assert.equal(g.players[1].life, 22, "con 6 Acqua alta colpisce anche l’eroe");
+  assert.equal(g.players[1].life, g.players[1].maxLife - 3, "con 6 Acqua alta colpisce anche l’eroe");
 });
 
 test("Missione: 6 creature con Maschera danno la Dogaressa Annegata", () => {

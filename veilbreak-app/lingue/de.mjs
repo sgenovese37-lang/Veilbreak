@@ -1697,5 +1697,7 @@ export default {
  "0 oboli: guadagni 2 oboli e subisci 1 danno.": "0 Obolen: Erhalte 2 Obolen und erleide 1 Schaden.",
  "1 obolo: una tua creatura a caso ottiene +2/+1.": "1 Obolus: Eine zufällige Kreatur von dir erhält +2/+1.",
  "Subito: cura 12 punti vita al tuo eroe e ricevi 1 obolo.": "Sofort: Heile deinen Helden um 12 Lebenspunkte und erhalte 1 Obolus.",
- "Ogni due turni, alla fine del turno: le tue creature ottengono +1/+1.": "Jede zweite Runde, am Rundenende: Deine Kreaturen erhalten +1/+1."
+ "Ogni due turni, alla fine del turno: le tue creature ottengono +1/+1.": "Jede zweite Runde, am Rundenende: Deine Kreaturen erhalten +1/+1.",
+ "Giochi per secondo: hai una carta in più, 2 punti vita in più e, dopo il cambio, ricevi il Frammento di Essenza (0 Essenza: +1 Essenza per un turno).": "Du spielst als Zweiter: Du hast eine Karte mehr, 2 Lebenspunkte mehr und erhältst nach dem Tausch das Essenzfragment (0 Essenz: +1 Essenz für einen Zug).",
+ "Chi inizia si decide a sorte con il lancio della moneta. Inizi con 6 carte. Con il mulligan puoi sostituirne fino a 2 prima che inizi la partita. Chi inizia non pesca nel primo turno; chi gioca per secondo pesca una carta in più, parte con 2 punti vita in più e, dopo il cambio, riceve il Frammento di Essenza: costa 0 e dà 1 Essenza solo per quel turno.": "Ein Münzwurf entscheidet, wer beginnt. Du startest mit 6 Karten. Mit dem Mulligan kannst du vor Spielbeginn bis zu 2 davon austauschen. Wer beginnt, zieht im ersten Zug keine Karte; wer als Zweiter spielt, zieht eine Karte mehr, startet mit 2 Lebenspunkten mehr und erhält nach dem Austausch das Essenzfragment: Es kostet 0 und gibt nur in diesem Zug 1 Essenz."
 };

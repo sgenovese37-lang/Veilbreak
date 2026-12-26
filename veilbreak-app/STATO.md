@@ -244,3 +244,11 @@ Da fare:
 3. Terzo set per le 4 fazioni originali, Atto III della Storia, nuovi eroi.
 4. Più avanti: gioco online (solo se il gioco ha successo), poi Play Store per ultimo.
 - Correzioni dalle partite dell'utente in qualsiasi momento.
+
+## Bilanciamento con le simulazioni (26 dicembre, 0.1.68)
+
+- Strumenti: `tools/bilanciamento.mjs N` (duelli Difficile contro Difficile) e simulazioni della Fiera con le novità attive (3.000 partite, stessi semi prima/dopo).
+- Duelli: chi gioca per secondo parte con 2 punti vita in più (`secondLifeBonus` in game.mjs; non vale quando la modalità sceglie le vite). Chi inizia vinceva il 56,7-58,6%, ora 53,3%.
+- Carnevale: Sposa del Canale 4/5 (era 5/6), Cortigiana delle Maree costa 7 ed è 4/5 (era 6, 4/6). Fazioni ora tra 48% e 52,4% (prima 46,4-56,8%).
+- Fiera: Nonna Ines 3 rinnovi gratuiti; Marionetta del Carnevale 2/1; Dex +3 oboli; Vittoria Sale subisce 1 danno; Kira +2/+1; Orfeo −1 obolo al livello (era −2); Sottocittà +2/+1 (era +2/+2); Benedizione ogni due turni; Ferro di cavallo cura 12 e +1 obolo.
+- Posto medio degli eroi nella Fiera: prima da 3,95 a 4,96, ora da 4,29 a 4,77. Benedizione: vittorie dal 33% al 23%.
