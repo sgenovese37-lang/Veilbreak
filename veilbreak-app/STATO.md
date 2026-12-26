@@ -252,3 +252,9 @@ Da fare:
 - Carnevale: Sposa del Canale 4/5 (era 5/6), Cortigiana delle Maree costa 7 ed è 4/5 (era 6, 4/6). Fazioni ora tra 48% e 52,4% (prima 46,4-56,8%).
 - Fiera: Nonna Ines 3 rinnovi gratuiti; Marionetta del Carnevale 2/1; Dex +3 oboli; Vittoria Sale subisce 1 danno; Kira +2/+1; Orfeo −1 obolo al livello (era −2); Sottocittà +2/+1 (era +2/+2); Benedizione ogni due turni; Ferro di cavallo cura 12 e +1 obolo.
 - Posto medio degli eroi nella Fiera: prima da 3,95 a 4,96, ora da 4,29 a 4,77. Benedizione: vittorie dal 33% al 23%.
+
+## Barra in basso in orizzontale e schermo intero (26 dicembre, 0.1.69)
+
+- In orizzontale (altezza fino a 600px) `nav.dock` resta in basso come in verticale; via la colonna a sinistra e il padding di 5rem.
+- Bordi sicuri: `--sa-top/right/bottom/left` in cima a style.css = max(env(safe-area-inset-*), --cut-*). Tutti gli `env(safe-area-inset-*)` del CSS usano queste variabili; viewport con `viewport-fit=cover`.
+- Android: MainActivity nasconde barra di stato e navigazione (ricompaiono scorrendo dal bordo), disegna anche nella zona della fotocamera e passa gli spazi della fotocamera alla pagina come `--cut-*` in px CSS.

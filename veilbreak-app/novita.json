@@ -1,5 +1,16 @@
 [
   {
+    "id": "2026-12-26-b",
+    "data": "26 dicembre 2026",
+    "titolo": "Barra in basso anche in orizzontale e schermo intero",
+    "voci": [
+      "In orizzontale i tasti Partita, Storia, Missioni, Mazzi, Collezione, Negozio e Tutorial ora sono nella barra in basso, come in verticale.",
+      "Senza la colonna a sinistra, Collezione, Missioni e Negozio hanno più spazio in larghezza.",
+      "Nell'app Android il gioco è a schermo intero: niente barra dell'ora in alto né tasti di Android in basso. Per farli ricomparire scorri dal bordo.",
+      "Il gioco arriva fino ai bordi anche accanto alla fotocamera, senza che pulsanti e scritte finiscano sotto il foro."
+    ]
+  },
+  {
     "id": "2026-12-26-a",
     "data": "26 dicembre 2026",
     "titolo": "Partite più giuste: il primo bilanciamento con le simulazioni",
