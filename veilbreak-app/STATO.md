@@ -236,6 +236,33 @@ home 12,8% → 7,7%; Collezione 19,1% → 7,3%; Negozio 10,9% → 8,4%; partita 
 - Già presenti: risparmio energetico automatico sotto il 20% di batteria e sui telefoni lenti, audio sospeso con l'app in secondo piano, braci ferme in partita.
 - Possibili passi futuri: bagliore di «Fine turno» (box-shadow animato) come livello a parte; miniature più piccole per le icone degli eroi (256px mostrate a 37px).
 
+## ROADMAP (30 dicembre, richiesta dell'utente: «Metti in Roadmap tutto»)
+Da lavorare insieme all'utente (al PC). Per le novità grafiche mostrare prima un'anteprima. Ordine consigliato: A1 + B1 + B3, poi A2, poi il resto; il quarto set (A4) è il grande aggiornamento successivo.
+
+**A · Giocabilità**
+1. Mazzi che finiscono troppo presto (segnalato dall'utente): «Riflusso del Velo», una volta per partita gli scarti tornano nel mazzo quando finisce; solo dopo i danni da esaurimento. Rimisurare la durata con `tools/bilanciamento.mjs`.
+2. «Enigmi del Velo», nuova modalità: ogni giorno un tavolo già preparato con un obiettivo («Vinci in questo turno», «Sopravvivi con 3 carte»).
+3. Avversari con carattere: stile di gioco per eroe/fazione (Corte prudente, Patto Neon aggressivo, Senza Santi che rischia vita, ecc.).
+4. Quarto set: circa 40 carte, nuove parole chiave, carte Luogo/Rituale (restano sul tavolo e danno un effetto ogni turno), carte che aggiungono carte al mazzo.
+5. Bilanciamento ancora aperto: Ferro di cavallo (Fiera) ancora debole; alcune sfide tra fazioni a 70/30 (Carnevale contro Corte, Senza Santi contro Patto Neon).
+
+**B · Grafica e sensazioni**
+1. Musica che segue la partita: strati calma / tensione (vita bassa) / colpo finale (anteprima già vista nella pagina «Anteprime giocabilità»); più avanti brani veri con ACE-Step (serve GPU o servizio esterno, controllare la licenza).
+2. Apertura delle buste più spettacolare: la busta si strappa, le carte girano una alla volta con il bagliore della rarità, entrata speciale per le leggendarie.
+3. Colpo finale visibile: rallentatore, colpo in grande e schermo che trema quando una mossa vince la partita.
+4. Leggendarie «vive» nella Collezione: leggero movimento e riflesso di luce che scorre sulla carta.
+5. Oboli della Fiera animati (moneta che salta quando si guadagnano).
+
+**C · Solidità e qualità (strumenti)**
+1. ESLint nei test prima di ogni APK.
+2. Lighthouse + axe-core: controllo automatico di velocità e accessibilità (scritte piccole, contrasto, pulsanti stretti) e correzioni.
+3. sharp: miniature piccole per icone e ritratti (es. eroi 256px mostrati a 37px).
+4. App Android: `@capacitor/preferences` (salvataggi più sicuri), `@capacitor/app` (tasto Indietro: «Vuoi uscire dalla partita?», salvataggio quando l'app va in secondo piano), `@capacitor/local-notifications` solo se l'utente lo vuole (promemoria missioni, disattivabile).
+5. Skill frontend-design per i ritocchi grafici; Graphify già installato nell'ambiente (script di preparazione).
+6. Batteria, passi futuri: bagliore di «Fine turno» come livello a parte.
+
+**D · Più avanti**: Atto III della Storia e nuovi eroi; gioco online solo se il gioco ha successo; Play Store per ultimo.
+
 ## Prossimi passi (ordine concordato)
 1. Fase 5 in un unico APK: contatore della Collezione, richieste del 26 novembre (negozio, buste decorate, animazioni e suoni, tavolo proporzionato, vita più grande, mano piena, ambientazioni, pass settimanale), tipi di creatura (elenco da far approvare), regole per rarità, Rubavita, Scambio, poteri che si evolvono.
 2. ~~Fase 6 · gioco in orizzontale e Venezia Sommersa~~ (fatte il 2 dicembre, vedi sopra). Testo originale: **gioco in orizzontale**: il gioco deve seguire la rotazione automatica del telefono, come i grandi giochi di carte; tutto (partita e menu) impaginato anche in orizzontale. In partita: eroi al centro in alto e in basso, i due campi al centro, mano in basso a ventaglio, Essenza e mazzo ai lati, pulsante «Fine turno» a destra. Togliere il blocco verticale (`android:screenOrientation="portrait"` in `AndroidManifest.xml`) e usare l'orientamento del sensore. Anteprima mostrata all'utente il 26 novembre (prova con un foglio di stile aggiunto, non nel gioco).
