@@ -3,7 +3,7 @@ import {
   factions, byId, createGame, mulligan, canPlay, discardFromHand, playTargets, play,
   attackTargets, attack, endTurn, stats, cardOf, price, currentPower, powerCost, canTrade, tradeCard, hasLifesteal,
   defaultDeck, copyLimit, deckSize, validDeck, rules, powerTargets, canUseHeroPower, useHeroPower,
-  essenceShard, essenceShardId, isPact, isVeiled, maxAttacks, keywords, maskId, questId, maxTide, deckCards, deckAlly, maxFactions, brawls, chaosDeck,
+  essenceShard, essenceShardId, isPact, isVeiled, maxAttacks, keywords, maskId, questId, maxTide, deckCards, deckAlly, maxFactions, brawls, chaosDeck, reflowMax,
 } from "./game.mjs";
 
 import { renderTutorial } from "./tutorial.mjs";
@@ -27,7 +27,7 @@ import { fairBand } from "./fiera-dati.mjs";
 import { createBackup, readBackup, restoreBackup, saveBackupFile } from "./backup.mjs";
 import { sound, soundEnabled, setSound, buzz, cardSound, startAmbience, stopAmbience } from "./audio.mjs";
 import { environments, environmentFor } from "./environments.mjs";
-import { playMusic, musicEnabled, setMusic } from "./music.mjs";
+import { playMusic, musicEnabled, setMusic, setMusicMood } from "./music.mjs";
 import { t, languages, currentLang, setLang, translatePage } from "./i18n.mjs";
 import { icon, mountIcons, shardArt as shardIcon, packArt } from "./icons.mjs";
 import { voiceOf } from "./voci.mjs";
@@ -1841,7 +1841,7 @@ function heroStrip(side, own, allow) {
   info.append(element("strong", hero?.name ?? p.name), element("small", p.ally ? `${p.name} + ${p.ally}` : p.name));
   // Mazzo e mano sempre in vista: in rosso il mazzo vuoto (danni a ogni pescata) e la mano piena.
   const counts = element("div", undefined, "pile-counts");
-  const deckChip = element("span", p.deck.length ? t("Mazzo {n}", { n: p.deck.length }) : t("Mazzo vuoto: −{n} PV a turno", { n: (p.fatigue ?? 0) + 1 }),
+  const deckChip = element("span", p.deck.length ? t("Mazzo {n}", { n: p.deck.length }) : !p.reflowed ? t("Mazzo vuoto: arriva il Riflusso") : t("Mazzo vuoto: −{n} PV a turno", { n: (p.fatigue ?? 0) + 1 }),
     `pile pile-deck${p.deck.length === 0 ? " empty" : p.deck.length <= 3 ? " low" : ""}`);
   deckChip.prepend(icon("layers"));
   const handChip = element("span", t("Mano {n}/{max}", { n: p.hand.length, max: rules.handLimit }), `pile pile-hand${p.hand.length >= rules.handLimit ? " full" : ""}`);
@@ -2233,9 +2233,23 @@ function centerAlert(title, text, kind = "") {
   setTimeout(() => box.classList.add("leaving"), 3200);
   setTimeout(() => box.remove(), 3700);
 }
+// Musica che segue la partita: tensione quando un eroe ha poca vita, finale quando il campo
+// avversario può chiudere la partita in un turno (somma degli attacchi ≥ vita rimasta).
+function matchMood() {
+  if (!game || game.phase === "finished") { setMusicMood("calm"); return; }
+  let level = "calm";
+  game.players.forEach((p, side) => {
+    const foe = game.players[1 - side];
+    const threat = foe.board.reduce((sum, u) => sum + stats(game, 1 - side, u).attack, 0);
+    if (p.life > 0 && threat >= p.life) level = "finale";
+    else if (level === "calm" && p.life <= Math.ceil(p.maxLife * 0.4)) level = "tension";
+  });
+  setMusicMood(level);
+}
+
 function matchAlerts() {
   if (alertState?.game !== game) {
-    alertState = { game, fatigue: game.players.map(p => p.fatigue ?? 0), burned: game.players.map(p => p.burned ?? 0), empty: game.players.map(p => !p.deck.length) };
+    alertState = { game, fatigue: game.players.map(p => p.fatigue ?? 0), burned: game.players.map(p => p.burned ?? 0), empty: game.players.map(p => !p.deck.length), reflowed: game.players.map(p => Boolean(p.reflowed)) };
     return;
   }
   game.players.forEach((p, side) => {
@@ -2244,8 +2258,16 @@ function matchAlerts() {
     if ((p.fatigue ?? 0) > alertState.fatigue[side]) {
       centerAlert(t("Mazzo esaurito!"), t("{who}: nessuna carta da pescare, {damage}. Il danno aumenta di 1 a ogni turno.", { who, damage: p.fatigue === 1 ? t("1 danno") : t("{n} danni", { n: p.fatigue }) }), mine ? "" : "foe");
       sound("hit");
+    } else if (p.reflowed && !alertState.reflowed?.[side]) {
+      // Riflusso del Velo: una volta per partita le carte già usate tornano nel mazzo
+      centerAlert(t("Riflusso del Velo"), mine && mode === "cpu"
+        ? t("Il tuo mazzo era finito: {n} carte già usate tornano nel mazzo. Succede una volta sola: la prossima volta arriveranno i danni da esaurimento.", { n: game.reflow?.side === side ? game.reflow.n : reflowMax })
+        : t("{who}: il mazzo era finito, {n} carte già usate tornano nel mazzo.", { who, n: game.reflow?.side === side ? game.reflow.n : reflowMax }), mine ? "rescue" : "rescue foe");
+      sound("reward");
     } else if (!p.deck.length && !alertState.empty[side] && mine) {
-      centerAlert(t("Ultima carta pescata"), t("Il tuo mazzo è finito: da ora, a ogni turno senza carte da pescare subirai danni crescenti (1, poi 2, poi 3…)."), "");
+      centerAlert(t("Ultima carta pescata"), p.reflowed
+        ? t("Il tuo mazzo è finito di nuovo: da ora, a ogni turno senza carte da pescare subirai danni crescenti (1, poi 2, poi 3…).")
+        : t("Il tuo mazzo è finito: al prossimo turno il Riflusso del Velo rimescola nel mazzo fino a {n} carte già usate.", { n: reflowMax }), "");
     }
     else if (p.mustDiscard && mine && game.active === side && !alertState.asked?.[side]) {
       centerAlert(t("Mano piena"), t("Puoi tenere al massimo {max} carte: tocca la carta da scartare ({n}).", { max: rules.handLimit, n: p.mustDiscard }), "alert-hand");
@@ -2260,6 +2282,7 @@ function matchAlerts() {
       sound("reward");
     }
     alertState.rescues = { ...alertState.rescues, [side]: p.rescues ?? 0 };
+    alertState.reflowed = { ...alertState.reflowed, [side]: Boolean(p.reflowed) };
     if (!p.mustDiscard && alertState.asked?.[side]) alertState.asked = { ...alertState.asked, [side]: false };
     alertState.fatigue[side] = p.fatigue ?? 0;
     alertState.burned[side] = p.burned ?? 0;
@@ -2269,6 +2292,7 @@ function matchAlerts() {
 
 function renderTable() {
   matchAlerts();
+  matchMood();
   const active = game.active;
   const cpu = mode === "cpu" && (active === 1 || replaying);
   const finished = game.phase === "finished";

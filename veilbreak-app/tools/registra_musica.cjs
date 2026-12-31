@@ -1,6 +1,7 @@
 // Registra i temi musicali del gioco in file WAV per ascoltarli fuori dal gioco.
 // Serve il gioco su http://127.0.0.1:8000 (python3 -m http.server 8000 dalla radice del progetto).
 // Uso: node tools/registra_musica.cjs <cartella di uscita> [secondi=40] [temi separati da virgola, oppure «effetti»]
+// Un tema con l'umore della partita: «hollow:tension», «neon:finale» (0.1.71).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -19,7 +20,8 @@ const [outDir = '.', secondsArg = '40', list = 'menu,hollow,neon,saints,undercit
         buf = await renderEffects([4, 18, 37, 47].map(id => cards.find(c => c.id === id)), 44100, name === 'attacchi');
       } else {
         const { renderTheme } = await import('/veilbreak-app/music.mjs');
-        buf = await renderTheme(name, seconds);
+        const [theme, level = 'calm'] = name.split(':');
+        buf = await renderTheme(theme, seconds, 44100, level);
       }
       const ch = [buf.getChannelData(0), buf.getChannelData(1)];
       let peak = 0;
@@ -36,7 +38,7 @@ const [outDir = '.', secondsArg = '40', list = 'menu,hollow,neon,saints,undercit
       for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768));
       return [btoa(s), peak];
     }, [name, Number(secondsArg)]);
-    const file = path.join(outDir, `${name}.wav`);
+    const file = path.join(outDir, `${name.replace(':', '-')}.wav`);
     fs.writeFileSync(file, Buffer.from(b64[0], 'base64'));
     console.log(file, 'picco', b64[1].toFixed(3));
   }

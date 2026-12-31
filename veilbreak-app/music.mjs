@@ -187,7 +187,51 @@ function mixer(ctx, out, volume) {
   bus.connect(dry).connect(comp);
   bus.connect(verb).connect(wet).connect(comp);
   comp.connect(master).connect(out);
-  return { bus, master, nodes: [bus, dry, verb, wet, comp, master] };
+  // strato dell'umore: passa dallo stesso riverbero, con un volume a parte per le dissolvenze
+  const layer = ctx.createGain(); layer.gain.value = mood === "calm" ? 0.0001 : 1;
+  layer.connect(bus);
+  return { bus, layerBus: layer, layer, master, nodes: [bus, dry, verb, wet, comp, master, layer] };
+}
+
+// Musica che segue la partita (0.1.71). Sopra il tema dell'ambientazione si aggiunge uno strato:
+// «calm» niente; «tension» (vita bassa di uno dei due eroi) battito più fitto, bordone grave, archi tesi;
+// «finale» (un colpo può chiudere la partita) tamburi da guerra, coro e salite. Il tema resta lo stesso,
+// cambia solo quanto è teso, a ogni nuova battuta.
+export const moods = ["calm", "tension", "finale"];
+let mood = "calm";
+export const musicMood = () => mood;
+export function setMusicMood(next) {
+  if (!moods.includes(next) || next === mood) return;
+  mood = next;
+  if (current?.timer) {   // il cambio si sente subito: si riprogramma dalla prossima battuta
+    const { ctx } = current;
+    try {
+      const g = current.mix.layer.gain;
+      g.cancelScheduledValues(ctx.currentTime);
+      g.setValueAtTime(Math.max(g.value, 0.0001), ctx.currentTime);
+      g.linearRampToValueAtTime(next === "calm" ? 0.0001 : 1, ctx.currentTime + 1.2);
+    } catch { /* audio non disponibile */ }
+  }
+}
+
+function moodLayer(ctx, d, at, bar, theme, level) {
+  if (level === "calm" || !theme.chords) return;
+  const L = theme.bar;
+  const chord = theme.chords[bar % theme.chords.length];
+  const root = chord[0];
+  // battito: due colpi a battuta in tensione, quattro nel finale
+  const beats = level === "finale" ? 4 : 2;
+  for (let i = 0; i < beats; i++) heartbeat(ctx, d, at + i * L / beats, level === "finale" ? 0.32 : 0.26);
+  drone(ctx, d, root - 12, at, L * 1.05, { vol: level === "finale" ? 0.07 : 0.05 });
+  // archi tesi: la seconda minore sopra la radice, sempre un po' stonata rispetto all'accordo
+  strings(ctx, d, [root + 13, root + 24], at, L * 1.05, { vol: level === "finale" ? 0.02 : 0.014, cut: 1200, attack: L * 0.5 });
+  if (level === "finale") {
+    warDrum(ctx, d, at, 0.42);
+    warDrum(ctx, d, at + L * 0.5, 0.32);
+    warDrum(ctx, d, at + L * 0.75, 0.26);
+    choir(ctx, d, chord.slice(1).map(n => n + 12), at, L * 1.05, { vol: 0.03, vowel: "a" });
+    if (bar % 2 === 1) riser(ctx, d, at + L * 0.4, L * 0.6, 0.022);
+  } else if (bar % 4 === 3) riser(ctx, d, at + L * 0.5, L * 0.5, 0.014);
 }
 
 // Programma le battute fino al tempo «until».
@@ -195,6 +239,7 @@ function scheduleUntil(state, until) {
   const theme = themes[state.name];
   while (state.nextAt < until) {
     theme.play(state.ctx, state.mix.bus, state.nextAt, state.bar, state);
+    if (state.name !== "menu") moodLayer(state.ctx, state.mix.layerBus, state.nextAt, state.bar, theme, state.mood ?? mood);
     state.bar++;
     state.nextAt += theme.bar;
   }
@@ -214,6 +259,7 @@ export function playMusic(name) {
   if (!themes[name]) name = "menu";
   if (current?.name === name) return;
   stopMusic();
+  mood = "calm";
   if (!enabled) return;
   try {
     const ctx = audioContext();
@@ -255,9 +301,11 @@ export function setMusic(on, name) {
 }
 
 // Registra un tema in un AudioBuffer (per ascoltarlo fuori dal gioco: tools/registra_musica.cjs).
-export async function renderTheme(name, seconds = 40, sampleRate = 44100) {
+export async function renderTheme(name, seconds = 40, sampleRate = 44100, level = "calm") {
   const ctx = new OfflineAudioContext(2, Math.floor(seconds * sampleRate), sampleRate);
   const state = startState(ctx, ctx.destination, name, 0.05, 12345);
+  state.mood = level;
+  state.mix.layer.gain.value = level === "calm" ? 0.0001 : 1;
   scheduleUntil(state, seconds - 1);
   const g = state.mix.master.gain;
   g.setValueAtTime(themes[name].volume, seconds - 3);

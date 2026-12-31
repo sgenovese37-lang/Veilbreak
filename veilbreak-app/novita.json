@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-31-a",
+    "data": "31 dicembre 2026",
+    "titolo": "Riflusso del Velo e musica che segue la partita",
+    "voci": [
+      "Riflusso del Velo: la prima volta che il mazzo finisce, fino a 10 carte già usate tornano nel mazzo. Solo quando finisce di nuovo arrivano i danni da esaurimento.",
+      "Un avviso al centro dello schermo ti dice quando succede, a te o all'avversario; sul tavolo il mazzo vuoto mostra «arriva il Riflusso».",
+      "Nelle prove del computer le partite decise dai danni da esaurimento sono scese da circa 1 su 8 a 1 su 25.",
+      "La musica segue la partita: quando un eroe ha poca vita entrano battito e archi tesi; quando una mossa può chiudere la partita arrivano tamburi da guerra e coro.",
+      "Il tutorial «Mazzo vuoto e mano piena» spiega la nuova regola."
+    ]
+  },
+  {
     "id": "2026-12-26-c",
     "data": "26 dicembre 2026",
     "titolo": "Meno batteria nei menu",

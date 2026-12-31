@@ -240,14 +240,14 @@ home 12,8% → 7,7%; Collezione 19,1% → 7,3%; Negozio 10,9% → 8,4%; partita 
 Da lavorare insieme all'utente (al PC). Per le novità grafiche mostrare prima un'anteprima. Ordine consigliato: A1 + B1 + B3, poi A2, poi il resto; il quarto set (A4) è il grande aggiornamento successivo.
 
 **A · Giocabilità**
-1. Mazzi che finiscono troppo presto (segnalato dall'utente): «Riflusso del Velo», una volta per partita gli scarti tornano nel mazzo quando finisce; solo dopo i danni da esaurimento. Rimisurare la durata con `tools/bilanciamento.mjs`.
+1. ~~Mazzi che finiscono troppo presto~~ (fatto in 0.1.71, vedi sotto): «Riflusso del Velo», una volta per partita gli scarti tornano nel mazzo quando finisce; solo dopo i danni da esaurimento. Rimisurare la durata con `tools/bilanciamento.mjs`.
 2. «Enigmi del Velo», nuova modalità: ogni giorno un tavolo già preparato con un obiettivo («Vinci in questo turno», «Sopravvivi con 3 carte»).
 3. Avversari con carattere: stile di gioco per eroe/fazione (Corte prudente, Patto Neon aggressivo, Senza Santi che rischia vita, ecc.).
 4. Quarto set: circa 40 carte, nuove parole chiave, carte Luogo/Rituale (restano sul tavolo e danno un effetto ogni turno), carte che aggiungono carte al mazzo.
 5. Bilanciamento ancora aperto: Ferro di cavallo (Fiera) ancora debole; alcune sfide tra fazioni a 70/30 (Carnevale contro Corte, Senza Santi contro Patto Neon).
 
 **B · Grafica e sensazioni**
-1. Musica che segue la partita: strati calma / tensione (vita bassa) / colpo finale (anteprima già vista nella pagina «Anteprime giocabilità»); più avanti brani veri con ACE-Step (serve GPU o servizio esterno, controllare la licenza).
+1. ~~Musica che segue la partita~~ (fatto in 0.1.71, sintetizzata nel gioco): strati calma / tensione (vita bassa) / colpo finale (anteprima già vista nella pagina «Anteprime giocabilità»); più avanti brani veri con ACE-Step (serve GPU o servizio esterno, controllare la licenza).
 2. Apertura delle buste più spettacolare: la busta si strappa, le carte girano una alla volta con il bagliore della rarità, entrata speciale per le leggendarie.
 3. Colpo finale visibile: rallentatore, colpo in grande e schermo che trema quando una mossa vince la partita.
 4. Leggendarie «vive» nella Collezione: leggero movimento e riflesso di luce che scorre sulla carta.
@@ -270,6 +270,11 @@ Da lavorare insieme all'utente (al PC). Per le novità grafiche mostrare prima u
 3. Terzo set per le 4 fazioni originali, Atto III della Storia, nuovi eroi.
 4. Più avanti: gioco online (solo se il gioco ha successo), poi Play Store per ultimo.
 - Correzioni dalle partite dell'utente in qualsiasi momento.
+
+## Riflusso del Velo e musica che segue la partita (31 dicembre, 0.1.71)
+- **Riflusso del Velo** (`game.mjs`, `reflow`, `reflowMax = 10`): la prima volta che il mazzo è vuoto al momento di pescare (inizio turno o pescata da effetto), fino a 10 carte già usate tornano mescolate nel mazzo: creature morte (`graveyard`, che resta intatto per le carte che lo usano), incantesimi e Segreti giocati (nuovo elenco `p.used`, riempito in `play`) e carte scartate (`discard`, svuotato). Leggendarie al massimo 1 copia, niente Scheggia d'Essenza. Solo la seconda volta arriva l'esaurimento. Avviso al centro (`matchAlerts`), etichetta del mazzo «Mazzo vuoto: arriva il Riflusso», lezione del tutorial aggiornata. Test: `tests/riflusso.test.mjs`.
+- Misura (scratchpad `durata.mjs`, 600 partite Difficile contro Difficile): partite con danni da esaurimento 12,7% → 4,0%, turni medi 20,4 → 20,7, vince chi inizia 53,3% → 53,2%.
+- **Musica che segue la partita** (`music.mjs`, `setMusicMood`): sopra il tema dell'ambientazione uno strato con volume proprio, «tension» quando un eroe ha ≤ 40% della vita (battito, bordone grave, archi con la seconda minore), «finale» quando la somma degli attacchi del campo avversario ≥ vita rimasta (tamburi da guerra, coro, salite). Calcolo in `matchMood()` in `app.mjs` a ogni disegno del tavolo; dissolvenza di 1,2 s. `tools/registra_musica.cjs` registra anche «hollow:tension», «neon:finale».
 
 ## Bilanciamento con le simulazioni (26 dicembre, 0.1.68)
 

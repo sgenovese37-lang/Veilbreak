@@ -60,6 +60,7 @@ function shuffle(items, random) {
 }
 
 function draw(p, count, g) {
+  if (p.deck.length < count) reflowLater(g, p, count);
   const drawn = p.deck.splice(0, count);
   // Fase 5: il giocatore umano sceglie quale carta scartare quando supera il limite della mano
   if (p.chooseDiscard) {
@@ -76,6 +77,31 @@ function draw(p, count, g) {
   if (overflow.length && g) {
     note(g, t("{name} ha la mano piena: {n} carta pescata va persa.", { name: p.name, n: overflow.length }));
   }
+}
+
+// Riflusso del Velo (0.1.71): quando il mazzo finisce, una volta per partita fino a 10 carte già usate
+// (creature morte, incantesimi e Segreti giocati, carte scartate) vengono rimescolate nel mazzo.
+// Solo dopo arrivano i danni da esaurimento. Il cimitero resta com'è (serve ad alcune carte).
+export const reflowMax = 10;
+// pescate da effetti: se il mazzo non basta e finisce durante la pescata, il riflusso avviene subito
+function reflowLater(g, p, count) {
+  if (!g || p.reflowed) return;
+  if (!p.deck.length) { reflow(g, p); return; }
+  if (p.deck.length < count) { const rest = p.deck.splice(0); reflow(g, p); p.deck.unshift(...rest); }
+}
+export function reflow(g, p) {
+  if (!g || p.reflowed || p.deck.length) return false;
+  const pool = [...(p.graveyard ?? []), ...(p.used ?? []), ...p.discard].filter(id => byId.has(id) && id !== essenceShardId);
+  if (!pool.length) return false;
+  const seen = new Set();
+  const cardsBack = shuffle(pool, g.random).filter(id => byId.get(id).rarity !== "Legendary" || (!seen.has(id) && seen.add(id))).slice(0, reflowMax);
+  p.deck = shuffle(cardsBack, g.random);
+  p.discard = [];
+  p.reflowed = true;
+  const side = g.players.indexOf(p);
+  note(g, t("Riflusso del Velo: {n} carte già usate tornano nel mazzo di {name}.", { n: cardsBack.length, name: p.name }));
+  g.reflow = { side, n: cardsBack.length, round: g.round };
+  return true;
 }
 
 export const deckSize = 30;
@@ -623,6 +649,7 @@ export function play(g, index, target) {
   if (c.id !== essenceShardId) {
     tally[{ Creatura: "creatures", Incantesimo: "spells", Artefatto: "artifacts", Segreto: "secrets" }[c.type]]++;
     tally.played[c.id] = (tally.played[c.id] ?? 0) + 1;
+    if (c.type === "Incantesimo" || c.type === "Segreto") (p.used ??= []).push(c.id);   // per il Riflusso del Velo
     if (c.type === "Incantesimo" && !isPact(c)) p.discount = 0;
     // Spirito nel Cavo: +1 Attacco a ogni incantesimo
     if (c.type === "Incantesimo") for (const u of p.board) if (u.card === 72 && !u.silenced) { u.atkBonus = (u.atkBonus ?? 0) + 1; fx(g, side, 72, t("+1 Attacco."), { uid: u.uid }); }
@@ -767,7 +794,7 @@ function startTurn(g, side) {
   (g.turnStarts ??= []).push(g.log.length);
   note(g, t("Turno di {name}.", { name: p.name }));
   // chi gioca per primo (sempre il giocatore 0) non pesca nel suo primo turno: compensa il vantaggio di iniziare
-  if (g.round === 1 && side === (g.first ?? 0)) { /* niente pescata */ } else if (p.deck.length) draw(p, g.brawl === "double" ? 2 : 1, g);
+  if (g.round === 1 && side === (g.first ?? 0)) { /* niente pescata */ } else if (p.deck.length || reflow(g, p)) draw(p, g.brawl === "double" ? 2 : 1, g);
   else {
     p.fatigue++;
     damageHero(g, side, p.fatigue, false);

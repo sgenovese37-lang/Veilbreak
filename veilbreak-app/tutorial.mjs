@@ -77,7 +77,7 @@ const missions = [
   // Missioni aggiunte nella fase 4 (in fondo, così i progressi già salvati restano validi)
   {
     title: "Mazzo vuoto e mano piena",
-    lesson: "Quando il tuo mazzo è finito, a ogni turno in cui dovresti pescare subisci danni: 1 la prima volta, poi 2, poi 3 e così via. Un avviso al centro dello schermo te lo ricorda. Se hai già 10 carte in mano, la carta pescata viene scartata.",
+    lesson: "La prima volta che il tuo mazzo finisce arriva il Riflusso del Velo: fino a 10 carte già usate tornano nel mazzo. Quando finisce di nuovo, a ogni turno in cui dovresti pescare subisci danni: 1 la prima volta, poi 2, poi 3 e così via. Un avviso al centro dello schermo te lo ricorda. Se hai già 10 carte in mano, la carta pescata viene scartata.",
     prompt: "Il tuo mazzo è vuoto e hai già subito 2 danni da esaurimento. Quanti danni subisci alla prossima pescata?",
     choices: ["Nessuno.", "2.", "3."],
     answer: 2,
