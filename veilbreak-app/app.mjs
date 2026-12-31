@@ -1110,7 +1110,7 @@ async function playComputer() {
     if (run !== replayRun) return;
     for (const [i, frame] of frames.entries()) {
       if (i > 0 && frame.action.kind === "play") { await think(350 + Math.random() * 450); if (run !== replayRun) return; }
-      await showAction(frame.action);
+      await showAction(frame.action, frame.state);
       if (run !== replayRun) return;
       game = frame.state;
       render();
@@ -1139,7 +1139,7 @@ async function think(ms) {
   try { await wait(ms); } finally { bubble?.remove(); }
 }
 
-async function showAction(action) {
+async function showAction(action, after) {
   if (action.kind === "play") {
     cardSound(byId.get(action.card), "enter");
     if (isPact(byId.get(action.card))) popSymbols(document.querySelector(`.hero-portrait[data-side="${action.side}"]`), ["pact"]);
@@ -1148,7 +1148,9 @@ async function showAction(action) {
     else if (played?.rarity === "Legendary") await legendaryEntrance(played, action.side);
     else await castPreview(played, "L’avversario gioca", 1100);
   } else if (action.kind === "attack") {
-    await lunge(action.side, action.uid, action.target);
+    if (after && action.target?.uid == null && after.phase === "finished" && after.winner === action.side) {
+      await finishingBlow(action.side, action.uid, action.target, Math.max(0, game.players[action.target.side].life - after.players[action.target.side].life));
+    } else await lunge(action.side, action.uid, action.target);
   } else if (action.kind === "power") {
     sound("power");
     document.querySelector(".hero-strip.enemy .hero-power")?.classList.add("flash");
@@ -1284,8 +1286,16 @@ async function target(side, uid) {
         const stillThere = choice.uid === null || game.players[choice.side].board.some(u => u.uid === choice.uid);
         if (!stillThere || game.phase !== "play") break;
         if (!attackTargets(game, uid).some(t => t.side === choice.side && t.uid === choice.uid)) continue;
-        await lunge(game.active, uid, choice);
-        attack(game, uid, choice);
+        if (choice.uid === null) {
+          // contro l'eroe l'attacco si risolve prima: se vince la partita parte il colpo finale
+          const side = game.active, lifeBefore = game.players[choice.side].life;
+          attack(game, uid, choice);
+          if (game.phase === "finished" && game.winner === side) await finishingBlow(side, uid, choice, lifeBefore - game.players[choice.side].life);
+          else await lunge(side, uid, choice);
+        } else {
+          await lunge(game.active, uid, choice);
+          attack(game, uid, choice);
+        }
         if (action.uids.length > 1) { render(); await wait(180); }
       }
     }
@@ -1402,6 +1412,81 @@ async function lunge(side, uid, targetChoice) {
   }
   await from.animate([{ transform: hitPos }, { transform: "none" }], { duration: 220 * speed(), easing: "ease-out", fill: "forwards" }).finished;
   from.classList.remove("lunging");
+}
+
+// Colpo finale (0.1.72): quando un attacco vince la partita il tempo rallenta, la creatura carica
+// con una scia del colore della fazione, poi lampo, onde, crepe sul ritratto, danno gigante,
+// schermo che trema e titolo VITTORIA / SCONFITTA prima della schermata di fine partita.
+async function finishingBlow(side, uid, targetChoice, damage) {
+  const from = document.querySelector(`.token[data-side="${side}"][data-uid="${uid}"]`);
+  const to = document.querySelector(`.hero-portrait[data-side="${targetChoice.side}"]`);
+  if (!to) return lunge(side, uid, targetChoice);
+  const attacker = game.players[side]?.board.find(u => u.uid === uid);
+  const theme = heroFor(attacker?.card ? byId.get(attacker.card)?.faction : null)?.theme ?? "hollow";
+  const mine = mode !== "cpu" || side === 0;
+  const label = mode === "cpu" ? (side === 0 ? t("VITTORIA") : t("SCONFITTA")) : t("{name} VINCE", { name: game.players[side].name });
+  const lite = document.body.classList.contains("energy-save") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const k = speed();
+  const [hx, hy] = (r => [r.left + r.width / 2, r.top + r.height / 2])(to.getBoundingClientRect());
+  const layer = element("div", undefined, `finale finale-${theme}${mine ? "" : " foe"}`);
+  layer.setAttribute("aria-hidden", "true");
+  layer.style.setProperty("--x", `${hx}px`);
+  layer.style.setProperty("--y", `${hy}px`);
+  const veil = element("div", undefined, "finale-veil");
+  layer.append(veil);
+  document.body.append(layer);
+  const parts = [];
+  const add = (cls, style = {}, html = "") => { const el = element("div", undefined, cls); Object.assign(el.style, style); if (html) el.innerHTML = html; layer.append(el); parts.push(el); return el; };
+  const arena = document.querySelector(".arena");
+  let ghost = null;
+  try {
+    requestAnimationFrame(() => veil.classList.add("on"));
+    if (!lite && from && from.animate) {
+      // 1. il tempo rallenta e il tavolo si avvicina; 2. la creatura si stacca e carica
+      const a = from.getBoundingClientRect();
+      const [ax, ay] = [a.left + a.width / 2, a.top + a.height / 2];
+      arena?.animate([{ transform: "none" }, { transform: "scale(1.06)" }], { duration: 900 * k, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" })
+        .ready?.then(() => { if (arena) arena.style.transformOrigin = `${(ax + hx) / 2}px ${(ay + hy) / 2}px`; });
+      ghost = from.cloneNode(true);
+      ghost.classList.add("finale-ghost");
+      Object.assign(ghost.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+      layer.append(ghost);
+      from.style.visibility = "hidden";
+      if (attacker?.card) cardSound(byId.get(attacker.card), "attack");
+      await ghost.animate([{ transform: "none" }, { transform: "scale(1.25) rotate(-4deg)" }], { duration: 520 * k, easing: "ease-out", fill: "forwards" }).finished;
+      const dx = hx - ax, dy = hy - ay;
+      const trail = add("finale-trail", { left: `${ax}px`, top: `${ay - 5}px`, width: `${Math.hypot(dx, dy)}px` });
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      sound("finaleCharge");
+      trail.animate([{ opacity: 0, transform: `rotate(${ang}deg) scaleX(0)` }, { opacity: 1, transform: `rotate(${ang}deg) scaleX(1)` }], { duration: 900 * k, easing: "cubic-bezier(.7,0,.9,.4)", fill: "forwards" });
+      await ghost.animate([{ transform: "scale(1.25) rotate(-4deg)" }, { transform: `translate(${dx * .85}px, ${dy * .85}px) scale(1.15) rotate(3deg)` }], { duration: 900 * k, easing: "cubic-bezier(.7,0,.9,.4)", fill: "forwards" }).finished;
+      ghost.animate([{ transform: `translate(${dx * .85}px, ${dy * .85}px) scale(1.15)` }, { transform: `translate(${dx * .5}px, ${dy * .5}px) scale(1)`, opacity: 0 }], { duration: 600 * k, easing: "ease-out", fill: "forwards" });
+    } else await wait(350 * k);
+    // 3. impatto
+    sound("finaleHit");
+    buzz(220, "heavy");
+    add("finale-flash");
+    if (!lite) {
+      add("finale-ring");
+      setTimeout(() => add("finale-ring"), 120 * k);
+      add("finale-crack", { left: `${hx}px`, top: `${hy}px` }, `<svg viewBox="-100 -100 200 200"><path d="M0 0 L-30 -22 L-48 -60 M-30 -22 L-70 -18"/><path d="M0 0 L34 -14 L62 -44 M34 -14 L80 6"/><path d="M0 0 L8 36 L-10 70 M8 36 L40 62"/><path d="M0 0 L-38 20 L-74 34"/></svg>`);
+      if (damage > 0) add("finale-damage", { left: `${hx}px`, top: `${Math.max(hy + 70, innerHeight * .32)}px` }).textContent = `−${damage}`;
+      document.body.classList.add("finale-shake");
+      setTimeout(() => document.body.classList.remove("finale-shake"), 560);
+    }
+    await wait(700 * k);
+    ghost?.remove();
+    // 4. titolo
+    add("finale-title", {}, "<i></i><b></b>").querySelector("b").textContent = label;
+    await wait(1700 * k);
+  } finally {
+    if (from) from.style.visibility = "";
+    arena?.getAnimations().forEach(an => an.cancel());
+    if (arena) arena.style.transformOrigin = "";
+    document.body.classList.remove("finale-shake");
+    layer.classList.add("gone");
+    setTimeout(() => layer.remove(), 450);
+  }
 }
 
 // Tenere premuto: anteprima ingrandita della carta con le regole del catalogo.

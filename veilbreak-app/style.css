@@ -3460,3 +3460,37 @@ body.energy-save h1.logo, body.energy-save #settings > button.primary::after { a
 @media (prefers-reduced-motion: reduce) { h1.logo, #settings > button.primary::after { animation: none; } }
 /* tavolo: la crepa del Velo pulsa solo in opacità (prima anche con un filtro di luminosità, ridisegnato a ogni immagine) */
 @keyframes veil-pulse { 50% { opacity: .55; } }
+
+/* ===== COLPO FINALE (0.1.72) ===== */
+.finale { position: fixed; inset: 0; z-index: 1200; pointer-events: none; --glow: #ff9a3a; --core: #ffe2a8; transition: opacity .4s; }
+.finale.gone { opacity: 0; }
+.finale-neon { --glow: #3ad8ff; --core: #c9f6ff; }
+.finale-saints { --glow: #ffd45a; --core: #fff6cf; }
+.finale-undercity { --glow: #9be04a; --core: #e4ffc2; }
+.finale-venice { --glow: #3ac6b4; --core: #c8fff6; }
+.finale.foe { --glow: #7a8cff; --core: #dfe4ff; }
+.finale-veil { position: absolute; inset: 0; background: radial-gradient(ellipse at var(--x) var(--y), transparent 0 12%, #05030acc 55%); opacity: 0; transition: opacity .35s; }
+.finale-veil.on { opacity: 1; }
+.finale-ghost { position: fixed; margin: 0; border-radius: 12px; box-shadow: 0 0 0 2px var(--core), 0 0 34px 10px color-mix(in srgb, var(--glow) 60%, transparent); will-change: transform; }
+.finale-trail { position: fixed; height: 10px; border-radius: 10px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent, var(--glow), #fff); filter: blur(3px); opacity: 0; }
+.finale-flash { position: absolute; inset: 0; background: radial-gradient(circle at var(--x) var(--y), #fff 0 18%, var(--core) 35%, transparent 70%); animation: finale-flash .6s ease-out forwards; }
+@keyframes finale-flash { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+.finale-ring { position: absolute; left: var(--x); top: var(--y); width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 6px solid var(--core); animation: finale-ring .8s ease-out forwards; }
+@keyframes finale-ring { to { transform: scale(14); opacity: 0; border-width: 1px; } }
+.finale-crack { position: fixed; width: 180px; height: 180px; transform: translate(-50%, -50%); }
+.finale-crack svg { width: 100%; height: 100%; }
+.finale-crack path { fill: none; stroke: var(--core); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--glow)); stroke-dasharray: 200; stroke-dashoffset: 200; animation: finale-draw .35s ease-out forwards; }
+@keyframes finale-draw { to { stroke-dashoffset: 0; } }
+.finale-damage { position: fixed; font: 900 clamp(64px, 22vw, 150px)/1 "Cinzel", Georgia, serif; color: #fff; -webkit-text-stroke: 3px #7a1208; text-shadow: 0 0 30px var(--glow), 0 6px 0 #4a0a04; transform: translate(-50%, -50%) scale(.2); animation: finale-damage 1.1s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+@keyframes finale-damage { 40% { transform: translate(-50%, -50%) scale(1.15); } 70% { transform: translate(-50%, -52%) scale(1); } 100% { transform: translate(-50%, -65%) scale(.95); opacity: 0; } }
+.finale-title { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.finale-title b { position: relative; padding: 0 .4em; text-align: center; font: 900 clamp(40px, 12vw, 110px)/1 "Cinzel", Georgia, serif; letter-spacing: .04em; color: var(--core); text-shadow: 0 0 24px var(--glow), 0 0 80px var(--glow); opacity: 0; transform: scale(1.6); animation: finale-title 1.3s ease-out .1s forwards; }
+.finale-title i { position: absolute; width: 160vmax; height: 160vmax; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--glow) 16%, transparent) 0 6deg, transparent 6deg 18deg); opacity: 0; animation: finale-rays 6s linear infinite, finale-in .8s forwards; }
+.finale.foe .finale-title b { color: #dfe4ff; }
+@keyframes finale-title { 30% { opacity: 1; transform: scale(.95); } 45% { transform: scale(1.02); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes finale-rays { to { rotate: 360deg; } }
+@keyframes finale-in { to { opacity: 1; } }
+body.finale-shake { animation: finale-shake .55s cubic-bezier(.36, .07, .19, .97); }
+@keyframes finale-shake { 10%, 90% { transform: translate(-2px, 1px); } 20%, 80% { transform: translate(5px, -3px); } 30%, 50%, 70% { transform: translate(-9px, 4px) rotate(-.6deg); } 40%, 60% { transform: translate(9px, -4px) rotate(.6deg); } }
+body.energy-save .finale-title i { animation: finale-in .8s forwards; }
+@media (prefers-reduced-motion: reduce) { .finale-title i { animation: finale-in .8s forwards; } .finale-title b { animation-duration: .4s; } }

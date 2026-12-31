@@ -249,7 +249,7 @@ Da lavorare insieme all'utente (al PC). Per le novità grafiche mostrare prima u
 **B · Grafica e sensazioni**
 1. ~~Musica che segue la partita~~ (fatto in 0.1.71, sintetizzata nel gioco): strati calma / tensione (vita bassa) / colpo finale (anteprima già vista nella pagina «Anteprime giocabilità»); più avanti brani veri con ACE-Step (serve GPU o servizio esterno, controllare la licenza).
 2. Apertura delle buste più spettacolare: la busta si strappa, le carte girano una alla volta con il bagliore della rarità, entrata speciale per le leggendarie.
-3. Colpo finale visibile: rallentatore, colpo in grande e schermo che trema quando una mossa vince la partita.
+3. ~~Colpo finale visibile~~ (fatto in 0.1.72): rallentatore, colpo in grande e schermo che trema quando una mossa vince la partita.
 4. Leggendarie «vive» nella Collezione: leggero movimento e riflesso di luce che scorre sulla carta.
 5. Oboli della Fiera animati (moneta che salta quando si guadagnano).
 
@@ -270,6 +270,11 @@ Da lavorare insieme all'utente (al PC). Per le novità grafiche mostrare prima u
 3. Terzo set per le 4 fazioni originali, Atto III della Storia, nuovi eroi.
 4. Più avanti: gioco online (solo se il gioco ha successo), poi Play Store per ultimo.
 - Correzioni dalle partite dell'utente in qualsiasi momento.
+
+## Colpo finale (31 dicembre, 0.1.72)
+- `finishingBlow(side, uid, target, damage)` in `app.mjs`: quando un attacco all'eroe vince la partita. Partita tua: contro l'eroe l'attacco si risolve prima (`attack`), se `phase === "finished"` parte il colpo finale, altrimenti il solito `lunge`. Computer: in `showAction(action, after)` si guarda lo stato dopo la mossa (`frame.state`).
+- Sequenza (circa 4 s, × `speed()`): vignetta sul bersaglio e tavolo ingrandito 1,06; copia della creatura che si carica e parte con scia; lampo, 2 onde, crepe SVG, danno gigante, `body.finale-shake`, vibrazione 220 ms; titolo VITTORIA / SCONFITTA / «{nome} VINCE» (due giocatori) con raggi. Colori per fazione (`.finale-<tema>`, `--glow`/`--core`), avversario in blu freddo (`.foe`). Risparmio energetico o movimento ridotto: solo lampo e titolo.
+- Suoni nuovi in `sfx.mjs`: `finaleCharge`, `finaleHit`. CSS in fondo a `style.css` («COLPO FINALE»). Prova: `tests/e2e/colpo-finale-mobile.cjs`. Anteprima approvata: artifact «Anteprima colpo finale VEILBREAK».
 
 ## Riflusso del Velo e musica che segue la partita (31 dicembre, 0.1.71)
 - **Riflusso del Velo** (`game.mjs`, `reflow`, `reflowMax = 10`): la prima volta che il mazzo è vuoto al momento di pescare (inizio turno o pescata da effetto), fino a 10 carte già usate tornano mescolate nel mazzo: creature morte (`graveyard`, che resta intatto per le carte che lo usano), incantesimi e Segreti giocati (nuovo elenco `p.used`, riempito in `play`) e carte scartate (`discard`, svuotato). Leggendarie al massimo 1 copia, niente Scheggia d'Essenza. Solo la seconda volta arriva l'esaurimento. Avviso al centro (`matchAlerts`), etichetta del mazzo «Mazzo vuoto: arriva il Riflusso», lezione del tutorial aggiornata. Test: `tests/riflusso.test.mjs`.

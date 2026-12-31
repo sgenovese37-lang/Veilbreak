@@ -122,6 +122,17 @@ export const effects = {
     impact(ctx, d, at, { weight: 1.1, metal: false });
     thump(ctx, d, at + 0.06, { vol: 0.3, from: 60, to: 28, length: 0.9 });
   },
+  // colpo finale (0.1.72): salita d'aria durante la carica, poi colpo grave, boato e campana che riecheggia
+  finaleCharge: (ctx, d, at) => {
+    whoosh(ctx, d, at, 1.3, { from: 200, to: 2600, vol: 0.18, q: 1.5 });
+  },
+  finaleHit: (ctx, d, at) => {
+    impact(ctx, d, at, { weight: 1.6, metal: true });
+    thump(ctx, d, at, { vol: 0.55, from: 70, to: 24, length: 1.6 });
+    noise(ctx, d, at, 1.8, { type: "lowpass", from: 1400, to: 90, vol: 0.2, attack: 0.01, release: 1.7 });
+    bell(ctx, d, 45, at + 0.05, { vol: 0.09, length: 7 });
+    bell(ctx, d, 57, at + 0.35, { vol: 0.05, length: 6 });
+  },
   // morte: lamento che si spegne nel riverbero
   death: (ctx, d, at) => {
     wail(ctx, d, at, 62, 1.1, { vol: 0.1, drop: 0.45 });
